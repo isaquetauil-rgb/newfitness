@@ -8,6 +8,7 @@ import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/app/widgets/drawer_menu_button.dart';
 import 'package:newfitness/app/widgets/tab_switch_signal.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
+import 'package:newfitness/features/progress/logic/volume_comparison.dart';
 import 'package:newfitness/features/workout/logic/workout_provider.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/utils/format.dart';
@@ -192,6 +193,8 @@ class _WorkoutProgressTab extends StatelessWidget {
   }
 }
 
+/// Destaque do topo: o volume total levantado, contando do zero, em "mil kg",
+/// com toneladas e uma comparação ("≈ 8 elefantes").
 class _SummaryRow extends StatelessWidget {
   final List<Workout> workouts;
 
@@ -204,15 +207,136 @@ class _SummaryRow extends StatelessWidget {
       0,
       (sum, w) => sum + w.totalVolume,
     );
+    final best = workouts.fold<double>(
+      0,
+      (m, w) => w.totalVolume > m ? w.totalVolume : m,
+    );
+    final average = totalWorkouts == 0 ? 0.0 : totalVolume / totalWorkouts;
+    final comparison = VolumeComparison.pick(totalVolume);
+    final scheme = Theme.of(context).colorScheme;
+    final onCard = scheme.onPrimaryContainer;
 
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: _StatCard(label: 'Treinos', value: '$totalWorkouts'),
+        Container(
+          key: const Key('volume-hero'),
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                scheme.primaryContainer,
+                Color.lerp(scheme.primaryContainer, scheme.tertiary, 0.35)!,
+              ],
+            ),
+          ),
+          clipBehavior: Clip.hardEdge,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                right: -18,
+                bottom: -26,
+                child: Icon(
+                  Icons.emoji_events_rounded,
+                  size: 120,
+                  color: onCard.withValues(alpha: 0.10),
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.fitness_center, size: 18, color: onCard),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Você já levantou',
+                        style: TextStyle(
+                          color: onCard,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  // Conta do zero até o total ao abrir a tela.
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: totalVolume),
+                    duration: const Duration(milliseconds: 1400),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        formatKgCompact(value),
+                        style: TextStyle(
+                          fontSize: 40,
+                          fontWeight: FontWeight.w800,
+                          height: 1.1,
+                          color: onCard,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    'em $totalWorkouts treino${totalWorkouts == 1 ? '' : 's'}',
+                    style: TextStyle(color: onCard.withValues(alpha: 0.85)),
+                  ),
+                  if (comparison != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.surface.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${comparison.emoji}  O peso de '
+                        '${comparison.describe(totalVolume).replaceFirst('≈ ', '')}',
+                        key: const Key('volume-comparison'),
+                        style: TextStyle(
+                          color: onCard,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _StatCard(label: 'Volume total', value: formatKg(totalVolume)),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _StatCard(label: 'Treinos', value: '$totalWorkouts'),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatCard(
+                  label: 'Média por treino',
+                  value: formatKgCompact(average),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatCard(
+                  label: 'Melhor treino',
+                  value: formatKgCompact(best),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -228,17 +352,28 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              value,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
             const SizedBox(height: 4),
-            Text(label, style: TextStyle(color: Colors.grey.shade600)),
+            Text(
+              label,
+              style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+            ),
           ],
         ),
       ),
@@ -257,9 +392,34 @@ class _VolumeChart extends StatelessWidget {
       return FlSpot(entry.key.toDouble(), entry.value.totalVolume);
     }).toList();
 
+    final scale = _AxisScale.forMax(
+      points.fold<double>(0, (m, p) => p.y > m ? p.y : m),
+    );
+
     return LineChart(
       LineChartData(
-        gridData: const FlGridData(show: false),
+        minY: 0,
+        maxY: scale.max,
+        gridData: FlGridData(
+          drawVerticalLine: false,
+          horizontalInterval: scale.interval,
+          getDrawingHorizontalLine: (_) => FlLine(
+            color: Colors.grey.withValues(alpha: 0.15),
+            strokeWidth: 1,
+          ),
+        ),
+        lineTouchData: LineTouchData(
+          touchTooltipData: LineTouchTooltipData(
+            getTooltipItems: (spots) => [
+              for (final spot in spots)
+                LineTooltipItem(
+                  '${formatKgCompact(spot.y)}\n'
+                  '${DateFormat('dd/MM').format(workouts[spot.x.toInt()].date)}',
+                  const TextStyle(fontWeight: FontWeight.w600),
+                ),
+            ],
+          ),
+        ),
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(
             sideTitles: SideTitles(showTitles: false),
@@ -270,12 +430,23 @@ class _VolumeChart extends StatelessWidget {
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 48,
-              // Volume com ponto de milhar ("12.500"), como no resto do app.
-              getTitlesWidget: (value, meta) => Text(
-                formatKgNumber(value),
-                style: const TextStyle(fontSize: 10),
-              ),
+              reservedSize: 44,
+              interval: scale.interval,
+              // Só os degraus redondos ("2 mil", "4 mil"...): sem o valor do
+              // ponto mais alto encavalado em cima do degrau vizinho.
+              getTitlesWidget: (value, meta) {
+                final step = value / scale.interval;
+                if ((step - step.round()).abs() > 0.001) {
+                  return const SizedBox.shrink();
+                }
+                return SideTitleWidget(
+                  axisSide: meta.axisSide,
+                  child: Text(
+                    formatAxisKg(value),
+                    style: const TextStyle(fontSize: 10),
+                  ),
+                );
+              },
             ),
           ),
           bottomTitles: AxisTitles(
@@ -302,11 +473,53 @@ class _VolumeChart extends StatelessWidget {
           LineChartBarData(
             spots: points,
             isCurved: true,
+            preventCurveOverShooting: true,
             barWidth: 3,
             dotData: const FlDotData(show: true),
+            belowBarData: BarAreaData(
+              show: true,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0),
+                ],
+              ),
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Escala do eixo do volume: começa em 0 e sobe em degraus redondos
+/// (1, 2, 2,5 ou 5 × 10^n), com folga acima do maior treino.
+class _AxisScale {
+  const _AxisScale(this.max, this.interval);
+
+  final double max;
+  final double interval;
+
+  factory _AxisScale.forMax(double highest) {
+    if (highest <= 0) return const _AxisScale(1000, 250);
+    final raw = highest / 4;
+    var magnitude = 1.0;
+    while (magnitude * 10 <= raw) {
+      magnitude *= 10;
+    }
+    final interval = [
+      1.0,
+      2.0,
+      2.5,
+      5.0,
+      10.0,
+    ].map((f) => f * magnitude).firstWhere((step) => step >= raw);
+    final steps = (highest / interval).ceil();
+    return _AxisScale(
+      interval * (steps + (highest % interval == 0 ? 1 : 0)),
+      interval,
     );
   }
 }

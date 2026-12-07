@@ -44,3 +44,22 @@ String formatSeconds(int seconds) {
   final s = seconds % 60;
   return s == 0 ? '$m min' : '$m min $s s';
 }
+
+/// Peso grande de um jeito curto: "850 kg", "8.190 kg", "48,2 mil kg",
+/// "1,25 mi kg". Para totais (volume); carga de série continua [formatKg].
+String formatKgCompact(double kg) {
+  final abs = kg.abs();
+  if (abs < 10000) return formatKg(kg.roundToDouble());
+  if (abs < 1000000) {
+    return '${formatKgNumber((kg / 100).round() / 10)} mil kg';
+  }
+  return '${formatKgNumber((kg / 10000).round() / 100)} mi kg';
+}
+
+/// Rótulo curto de eixo: "800", "8 mil", "12,5 mil", "1,2 mi".
+String formatAxisKg(double kg) {
+  final abs = kg.abs();
+  if (abs < 1000) return formatKgNumber(kg.roundToDouble());
+  if (abs < 1000000) return '${formatKgNumber((kg / 100).round() / 10)} mil';
+  return '${formatKgNumber((kg / 100000).round() / 10)} mi';
+}
