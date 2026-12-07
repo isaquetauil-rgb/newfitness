@@ -308,6 +308,38 @@ class _SummaryRow extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (cementBags(totalVolume) case final bags?) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '🧱  $bags',
+                      key: const Key('volume-cement'),
+                      style: TextStyle(color: onCard.withValues(alpha: 0.9)),
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  InkWell(
+                    key: const Key('volume-help'),
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => _showVolumeHelp(context, workouts),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.help_outline, size: 16, color: onCard),
+                          const SizedBox(width: 4),
+                          Text(
+                            'O que é esse kg?',
+                            style: TextStyle(
+                              color: onCard,
+                              decoration: TextDecoration.underline,
+                              decorationColor: onCard,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -331,7 +363,9 @@ class _SummaryRow extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _StatCard(
-                  label: 'Melhor treino',
+                  label: average > 0 && best > average * 1.05
+                      ? 'Melhor treino\n+${((best / average - 1) * 100).round()}% da média'
+                      : 'Melhor treino',
                   value: formatKgCompact(best),
                 ),
               ),
@@ -494,6 +528,89 @@ class _VolumeChart extends StatelessWidget {
   }
 }
 
+/// Explica o volume com uma conta de verdade do último treino do aluno.
+void _showVolumeHelp(BuildContext context, List<Workout> workouts) {
+  VolumeExample? example;
+  for (final w in workouts.reversed) {
+    example = volumeExampleOf(w);
+    if (example != null) break;
+  }
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) {
+      final theme = Theme.of(ctx);
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            key: const Key('volume-help-sheet'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('O que é esse kg?', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 12),
+              const Text(
+                'É o volume do treino: em cada série, o peso vezes as '
+                'repetições, tudo somado. Não é o peso que você levantou de '
+                'uma vez — é o total que você moveu no treino inteiro.',
+              ),
+              if (example != null) ...[
+                const SizedBox(height: 16),
+                Text(
+                  'Exemplo do seu treino: ${example.exerciseName}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final (reps, kg) in example.terms)
+                        Text(
+                          '$reps repetições × ${formatKg(kg)} = '
+                          '${formatKg(reps * kg)}',
+                        ),
+                      const Divider(),
+                      Text(
+                        'Total: ${formatKg(example.totalKg)}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Somando todos os exercícios do treino, sai o número de '
+                  'cada treino no histórico.',
+                ),
+              ],
+              const SizedBox(height: 16),
+              const Text(
+                'Para que serve: se o volume sobe com o tempo (mais peso ou '
+                'mais repetições), você está evoluindo. Aquecimento não '
+                'entra na conta.',
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'As comparações (carro, elefante, ônibus...) usam pesos '
+                'aproximados, só para dar noção do tamanho.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
 /// Escala do eixo do volume: começa em 0 e sobe em degraus redondos
 /// (1, 2, 2,5 ou 5 × 10^n), com folga acima do maior treino.
 class _AxisScale {
@@ -532,6 +649,8 @@ class _WorkoutHistoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Toque abre os detalhes (séries, distância, tempo, RPE, anotações).
+    // Comparação para dar noção do tamanho ("🐘 ≈ 1,5 elefantes").
+    final comparison = VolumeComparison.forWorkout(workout.totalVolume);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
@@ -540,7 +659,8 @@ class _WorkoutHistoryTile extends StatelessWidget {
         title: Text(workout.name),
         subtitle: Text(
           '${DateFormat('dd/MM/yyyy').format(workout.date)} · ${workout.totalSets} séries'
-          '${workout.importLabel == null ? '' : ' · ${workout.importLabel}'}',
+          '${workout.importLabel == null ? '' : ' · ${workout.importLabel}'}'
+          '${comparison == null ? '' : '\n${comparison.emoji} ${comparison.describe(workout.totalVolume)}'}',
         ),
         trailing: Text(formatKg(workout.totalVolume)),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,

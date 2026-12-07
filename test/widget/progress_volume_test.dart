@@ -62,6 +62,9 @@ void main() {
   testWidgets('Progresso mostra o volume em destaque com comparação', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
     final auth = _MockAuth();
     final user = MockUser();
     when(() => user.uid).thenReturn('u1');
@@ -103,7 +106,53 @@ void main() {
     expect(find.text('em 3 treinos'), findsOneWidget);
     expect(find.textContaining('O peso de 3 elefantes'), findsOneWidget);
     expect(find.text('Média por treino'), findsOneWidget);
-    expect(find.text('Melhor treino'), findsOneWidget);
+    expect(find.textContaining('Melhor treino'), findsOneWidget);
+    expect(find.byKey(const Key('volume-cement')), findsOneWidget);
+    expect(find.textContaining('363 sacos de cimento'), findsOneWidget);
+    // Melhor treino (8.190) comparado à média (6.049).
+    expect(find.textContaining('+35% da média'), findsOneWidget);
+    // Cada treino do histórico tem a sua comparação.
+    expect(find.textContaining('≈ 8 carros populares'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('volume-help')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('volume-help-sheet')), findsOneWidget);
+    expect(find.text('Exemplo do seu treino: Agachamento'), findsOneWidget);
+    expect(find.text('10 repetições × 819 kg = 8.190 kg'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('sacos de cimento e exemplo da conta', () {
+    expect(cementBags(48175), '≈ 964 sacos de cimento de 50 kg');
+    expect(cementBags(50), '≈ 1 saco de cimento de 50 kg');
+    expect(cementBags(10), isNull);
+    final ex = volumeExampleOf(
+      Workout(
+        id: 'w',
+        userId: 'u1',
+        date: DateTime(2026),
+        name: 'Costas',
+        exercises: [
+          LoggedExercise(
+            exerciseId: 'rosca',
+            exerciseName: 'Rosca direta na polia',
+            sets: [
+              WorkoutSet(reps: 12, weightKg: 10, type: SetType.warmup),
+              WorkoutSet(reps: 9, weightKg: 25, completed: true),
+              WorkoutSet(reps: 9, weightKg: 30, completed: true),
+              WorkoutSet(reps: 9, weightKg: 25, completed: true),
+            ],
+          ),
+          LoggedExercise(
+            exerciseId: 'martelo',
+            exerciseName: 'Rosca martelo',
+            sets: [WorkoutSet(reps: 11, weightKg: 12, completed: true)],
+          ),
+        ],
+      ),
+    )!;
+    expect(ex.exerciseName, 'Rosca direta na polia');
+    expect(ex.terms, [(9, 25.0), (9, 30.0), (9, 25.0)]);
+    expect(ex.totalKg, 720);
   });
 }
