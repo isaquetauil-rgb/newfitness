@@ -42,6 +42,7 @@ import 'package:newfitness/shared/models/workout_templates.dart';
 import 'package:newfitness/app/widgets/effects.dart';
 
 import 'plate_calculator_sheet.dart';
+import 'workout_summary_dialog.dart';
 import 'rest_timer_sheet.dart';
 
 class WorkoutScreen extends StatelessWidget {
@@ -1366,7 +1367,17 @@ Future<void> finishActiveWorkout(BuildContext context) async {
     if (!context.mounted) return;
     if (earned.isNotEmpty) await showAchievementsEarned(context, earned);
     if (!context.mounted) return;
-    _showSavedSummary(context, saved, records);
+    // Histórico (do cache, funciona sem internet) para comparar com a
+    // última vez. Se não vier a tempo, o resumo sai sem a comparação.
+    var history = const <Workout>[];
+    try {
+      history = await provider
+          .watchHistory(saved.userId)
+          .first
+          .timeout(const Duration(seconds: 3));
+    } catch (_) {}
+    if (!context.mounted) return;
+    _showSavedSummary(context, saved, records, history);
   } else if (result == WorkoutFinishResult.failed) {
     messenger.showSnackBar(
       const SnackBar(
@@ -1473,78 +1484,20 @@ void _showSavedSummary(
   BuildContext context,
   Workout saved,
   List<PersonalRecord> records,
+  List<Workout> history,
 ) {
-  final volume = saved.totalVolume;
-  // Exercícios sem série realizada continuam no treino, mas não contam.
-  final done = saved.exercises.where((e) => e.sets.isNotEmpty).length;
-  // O diálogo entra primeiro; o confete cai por cima dele.
+  // O resumo entra primeiro; o confete cai por cima dele.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     if (context.mounted) {
       showConfetti(context, pieces: records.isEmpty ? 60 : 110);
     }
   });
-  showDialog<void>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      icon: const Icon(Icons.check_circle_outline, size: 40),
-      title: const Text('Treino salvo!'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$done exercício(s) · ${saved.totalSets} '
-              'série(s)${volume > 0 ? ' · ${formatKg(volume)}' : ''}',
-            ),
-            if (records.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                records.length == 1
-                    ? 'Recorde de hoje'
-                    : 'Recordes de hoje (${records.length})',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 4),
-              for (final r in records)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.emoji_events_outlined, size: 18),
-                      const SizedBox(width: 6),
-                      Expanded(child: Text(r.label)),
-                    ],
-                  ),
-                ),
-            ],
-            const SizedBox(height: 12),
-            const Text('Ele fica guardado no seu histórico, em Progresso.'),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: const Text('Fechar'),
-        ),
-        TextButton.icon(
-          onPressed: () {
-            Navigator.pop(ctx);
-            openWorkoutShare(context, saved, records);
-          },
-          icon: const Icon(Icons.share, size: 18),
-          label: const Text('Compartilhar'),
-        ),
-        FilledButton(
-          onPressed: () {
-            Navigator.pop(ctx);
-            context.go(AppRoutes.progress);
-          },
-          child: const Text('Ver no histórico'),
-        ),
-      ],
-    ),
+  showWorkoutSummary(
+    context,
+    saved: saved,
+    records: records,
+    history: history,
+    onShare: () => openWorkoutShare(context, saved, records),
+    onOpenHistory: () => context.go(AppRoutes.progress),
   );
 }
