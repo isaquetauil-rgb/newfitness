@@ -65,4 +65,10 @@ class LocalPrefs {
   bool get healthSyncEnabled => _prefs.getBool(_healthSyncKey) ?? false;
   Future<void> setHealthSyncEnabled(bool v) =>
       _prefs.setBool(_healthSyncKey, v);
+
+  /// Lembrete "volta a treinar" depois de alguns dias parado. Ligado por
+  /// padrão.
+  static const _comeBackKey = 'come_back_reminder';
+  bool get comeBackReminder => _prefs.getBool(_comeBackKey) ?? true;
+  Future<void> setComeBackReminder(bool v) => _prefs.setBool(_comeBackKey, v);
 }

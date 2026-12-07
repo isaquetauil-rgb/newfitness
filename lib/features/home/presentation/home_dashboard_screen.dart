@@ -12,6 +12,7 @@ import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/body_map/presentation/body_map_card.dart';
 import 'package:newfitness/features/health/presentation/free_workout_gate.dart';
 import 'package:newfitness/features/home/logic/week_summary.dart';
+import 'package:newfitness/features/notifications/data/come_back_scheduler.dart';
 import 'package:newfitness/features/instructor/presentation/ai_suggestion_sheet.dart';
 import 'package:newfitness/features/notifications/logic/reminder_provider.dart';
 import 'package:newfitness/features/workout/logic/training_plan_provider.dart';
@@ -105,6 +106,7 @@ class _StudentHomeBodyState extends State<_StudentHomeBody> {
   // Guardados para não recriar as consultas a cada reconstrução.
   late final Stream<List<Workout>> _history;
   late final Stream<List<TrainingPlan>> _plans;
+  bool _comeBackScheduled = false;
 
   @override
   void initState() {
@@ -147,6 +149,16 @@ class _StudentHomeBodyState extends State<_StudentHomeBody> {
       builder: (context, historySnapshot) {
         final workouts = historySnapshot.data ?? const <Workout>[];
         final loaded = historySnapshot.hasData;
+        // Lembrete "volta a treinar": uma vez por abertura da tela.
+        if (loaded && !_comeBackScheduled) {
+          _comeBackScheduled = true;
+          rescheduleComeBack(
+            workouts,
+            weeklyGoal:
+                widget.profile?.effectiveWeeklyGoal ?? defaultWeeklyGoal,
+            goalForWeek: widget.profile?.goalSchedule.goalFor,
+          );
+        }
         final week = WeekSummary.from(
           workouts,
           DateTime.now(),

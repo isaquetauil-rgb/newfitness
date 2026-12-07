@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:newfitness/app/widgets/drawer_menu_button.dart';
+import 'package:newfitness/core/di/injector.dart';
+import 'package:newfitness/core/storage/local_prefs.dart';
+import 'package:newfitness/features/notifications/data/notification_service.dart';
+import 'package:newfitness/features/notifications/logic/come_back_nudge.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/notifications/logic/reminder_provider.dart';
 import 'package:newfitness/shared/models/reminder.dart';
@@ -65,6 +69,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     ),
                   ),
                 if (kIsWeb) const SizedBox(height: 16),
+                if (!kIsWeb && getIt.isRegistered<LocalPrefs>())
+                  const _ComeBackSwitch(),
                 _SectionHeader(
                   icon: Icons.water_drop_outlined,
                   title: 'Água',
@@ -316,6 +322,42 @@ class _ReminderFormSheetState extends State<_ReminderFormSheet> {
                 : const Text('Salvar lembrete'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Liga/desliga o lembrete "volta a treinar" (ver `comeBackNudge`).
+class _ComeBackSwitch extends StatefulWidget {
+  const _ComeBackSwitch();
+
+  @override
+  State<_ComeBackSwitch> createState() => _ComeBackSwitchState();
+}
+
+class _ComeBackSwitchState extends State<_ComeBackSwitch> {
+  final LocalPrefs _prefs = getIt<LocalPrefs>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 24),
+      child: SwitchListTile(
+        key: const Key('come-back-switch'),
+        secondary: const Icon(Icons.local_fire_department_outlined),
+        title: const Text('Me lembrar de voltar a treinar'),
+        subtitle: const Text(
+          'Se você ficar $comeBackAfterDays dias sem treinar, o celular avisa '
+          'às $comeBackHour h.',
+        ),
+        value: _prefs.comeBackReminder,
+        onChanged: (v) async {
+          await _prefs.setComeBackReminder(v);
+          if (!v && getIt.isRegistered<NotificationService>()) {
+            await getIt<NotificationService>().cancelComeBack();
+          }
+          if (mounted) setState(() {});
+        },
       ),
     );
   }

@@ -272,6 +272,40 @@ class NotificationService {
     );
   }
 
+  /// Id fixo do lembrete "volta a treinar": reagendar substitui o anterior.
+  static const comeBackNotificationId = 900002;
+
+  /// Lembrete único em [at] (ver `comeBackNudge`), mesmo com o app fechado.
+  Future<void> scheduleComeBack(
+    DateTime at, {
+    required String title,
+    required String body,
+  }) async {
+    if (kIsWeb) return;
+    await init();
+    await _schedule(
+      (mode) => _plugin.zonedSchedule(
+        comeBackNotificationId,
+        title,
+        body,
+        tz.TZDateTime.from(at, tz.UTC),
+        _details(
+          NotificationKind.reminder,
+          sound: _sound,
+          vibration: _vibration,
+        ),
+        androidScheduleMode: mode,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      ),
+    );
+  }
+
+  Future<void> cancelComeBack() async {
+    if (kIsWeb) return;
+    await _plugin.cancel(comeBackNotificationId);
+  }
+
   Future<void> cancelRestEnd() async {
     if (kIsWeb) return;
     await _plugin.cancel(restEndNotificationId);

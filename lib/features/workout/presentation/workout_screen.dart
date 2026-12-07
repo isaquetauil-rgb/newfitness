@@ -18,6 +18,7 @@ import 'package:newfitness/features/exercises/logic/exercise_provider.dart';
 import 'package:newfitness/features/exercises/presentation/exercise_alternatives_sheet.dart';
 import 'package:newfitness/features/health/presentation/free_workout_gate.dart';
 import 'package:newfitness/features/instructor/logic/custom_exercise_provider.dart';
+import 'package:newfitness/features/notifications/data/come_back_scheduler.dart';
 import 'package:newfitness/features/progress/logic/progress_record_provider.dart';
 import 'package:newfitness/features/stats/presentation/share_screens.dart';
 import 'package:newfitness/features/workout/logic/prescription_format.dart';
@@ -1377,6 +1378,14 @@ Future<void> finishActiveWorkout(BuildContext context) async {
           .timeout(const Duration(seconds: 3));
     } catch (_) {}
     if (!context.mounted) return;
+    final profile = context.read<AuthProvider>().profile;
+    unawaited(
+      rescheduleComeBack(
+        [...history.where((w) => w.id != saved.id), saved],
+        weeklyGoal: profile?.effectiveWeeklyGoal ?? defaultWeeklyGoal,
+        goalForWeek: profile?.goalSchedule.goalFor,
+      ),
+    );
     _showSavedSummary(context, saved, records, history);
   } else if (result == WorkoutFinishResult.failed) {
     messenger.showSnackBar(
