@@ -38,9 +38,16 @@ String prescriptionRest(PlanExercise p) => 'Descanso: ${p.restSeconds} s';
 /// Uma linha do plano na lista de treinos: "Supino — 3x10 · 25 kg · 90 s de
 /// descanso"; exercício em aberto: "Agachamento — séries em aberto · 90 s
 /// de descanso"; sem descanso (ex.: corrida), sem a parte do descanso.
-String prescriptionSummaryLine(PlanExercise p) {
+///
+/// [adjustedSets]: séries que o aluno decidiu manter (ver
+/// `PlanSetAdjustments`); aparece junto com o que o plano pede.
+String prescriptionSummaryLine(PlanExercise p, {int? adjustedSets}) {
+  final adjusted =
+      adjustedSets != null && p.targetSets > 0 && adjustedSets != p.targetSets;
   final sets = p.targetSets <= 0
       ? 'séries em aberto'
+      : adjusted
+      ? '${adjustedSets}x${p.targetReps} (plano: ${p.targetSets})'
       : '${p.targetSets}x${p.targetReps}';
   final load = p.targetWeightsKg.trim().isEmpty
       ? ''

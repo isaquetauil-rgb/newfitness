@@ -20,6 +20,7 @@ import '../models/nutrition_plan.dart';
 import '../models/physical_assessment.dart';
 import '../models/professional_request.dart';
 import '../models/parq.dart';
+import '../models/plan_set_adjustments.dart';
 import '../models/plan_template.dart';
 import '../models/plate_setup.dart';
 import '../models/reminder.dart';
@@ -207,6 +208,32 @@ class FirestoreService {
       return _db.collection(FirestorePaths.users).doc(uid).set({
         'plateSetup': setup.toMap(),
       }, SetOptions(merge: true));
+    });
+  }
+
+  /// Grava (ou apaga, quando volta ao plano) os ajustes de séries do aluno
+  /// num treino do plano. Campo a campo, para não mexer nos ajustes dos
+  /// outros exercícios/treinos. O próprio aluno pode gravar o perfil (ver
+  /// `firestore.rules`).
+  Future<void> savePlanSetAdjustments(
+    String uid,
+    String planId,
+    String workoutLabel,
+    List<SetCountChange> changes,
+  ) {
+    if (changes.isEmpty) return Future.value();
+    return _guard('savePlanSetAdjustments', () {
+      return _db.collection(FirestorePaths.users).doc(uid).update({
+        for (final c in changes)
+          FieldPath([
+            PlanSetAdjustments.field,
+            planId,
+            workoutLabel,
+            c.exerciseId,
+          ]): c.backToPlan
+              ? FieldValue.delete()
+              : SetAdjustment(base: c.planned, sets: c.after).toMap(),
+      });
     });
   }
 

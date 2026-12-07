@@ -31,6 +31,7 @@ import 'package:newfitness/features/workout/logic/workout_provider.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 import 'package:newfitness/shared/models/exercise_progress_record.dart';
 import 'package:newfitness/shared/models/logged_exercise.dart';
+import 'package:newfitness/shared/models/plan_set_adjustments.dart';
 import 'package:newfitness/shared/models/plate_setup.dart';
 import 'package:newfitness/shared/models/sample_exercises.dart';
 import 'package:newfitness/shared/models/training_plan.dart';
@@ -159,6 +160,12 @@ class _StartWorkoutBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final uid = context.read<AuthProvider>().user?.uid ?? '';
     final planProvider = context.watch<TrainingPlanProvider>();
+    // Séries que o aluno decidiu manter num treino anterior.
+    final adjustments =
+        context.select<AuthProvider, PlanSetAdjustments?>(
+          (a) => a.profile?.planSetAdjustments,
+        ) ??
+        PlanSetAdjustments.empty;
 
     return ListView(
       padding: const EdgeInsets.all(32),
@@ -258,7 +265,14 @@ class _StartWorkoutBody extends StatelessWidget {
                                       vertical: 2,
                                     ),
                                     child: Text(
-                                      prescriptionSummaryLine(e),
+                                      prescriptionSummaryLine(
+                                        e,
+                                        adjustedSets: adjustments.setsFor(
+                                          plan.id,
+                                          plan.workouts[w].label,
+                                          e,
+                                        ),
+                                      ),
                                       style: const TextStyle(fontSize: 13),
                                     ),
                                   ),
@@ -268,7 +282,12 @@ class _StartWorkoutBody extends StatelessWidget {
                                   child: TextButton.icon(
                                     onPressed: () => context
                                         .read<WorkoutProvider>()
-                                        .startFromPlan(uid, plan, w),
+                                        .startFromPlan(
+                                          uid,
+                                          plan,
+                                          w,
+                                          adjustments: adjustments,
+                                        ),
                                     icon: const Icon(
                                       Icons.play_arrow,
                                       size: 18,
@@ -1322,6 +1341,8 @@ Future<void> finishActiveWorkout(BuildContext context) async {
         .timeout(const Duration(seconds: 5));
   } catch (_) {}
   if (!context.mounted) return;
+  await _askToKeepSetChanges(context);
+  if (!context.mounted) return;
   final result = await provider.finishWorkout(lookup: lookup);
   if (!context.mounted) return;
   if (result == WorkoutFinishResult.saved) {
@@ -1343,6 +1364,96 @@ Future<void> finishActiveWorkout(BuildContext context) async {
           'de novo. Nada foi perdido.',
         ),
       ),
+    );
+  }
+}
+
+/// Treino do plano em que o aluno acrescentou ou tirou séries: pergunta se
+/// a mudança vale também para os próximos treinos. "Só hoje" (ou fechar)
+/// não grava nada.
+Future<void> _askToKeepSetChanges(BuildContext context) async {
+  final auth = context.read<AuthProvider>();
+  final provider = context.read<WorkoutProvider>();
+  final source = provider.activeWorkout?.source;
+  if (source == null || auth.profile == null) return;
+  final changes = provider.pendingSetChanges(auth.profile!.planSetAdjustments);
+  if (changes.isEmpty) return;
+  final keep = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => KeepSetChangesDialog(changes: changes),
+  );
+  if (keep != true || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final ok = await auth.savePlanSetAdjustments(
+    source.planId,
+    source.subWorkoutLabel,
+    changes,
+  );
+  if (!ok) {
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Não foi possível guardar as séries para o próximo treino. '
+          'O treino de hoje é salvo normalmente.',
+        ),
+      ),
+    );
+  }
+}
+
+/// Lista as mudanças de séries e pergunta se valem para os próximos
+/// treinos. Devolve `true` (manter) ou `false` (só hoje).
+class KeepSetChangesDialog extends StatelessWidget {
+  const KeepSetChangesDialog({super.key, required this.changes});
+
+  final List<SetCountChange> changes;
+
+  static String describe(SetCountChange c) {
+    final diff = c.after - c.before;
+    final what = diff > 0
+        ? '+$diff série${diff == 1 ? '' : 's'}'
+        : '${diff.abs()} série${diff == -1 ? '' : 's'} a menos';
+    final plan = c.backToPlan ? ' (volta ao plano)' : '';
+    return '${c.exerciseName}: ${c.before} → ${c.after} ($what)$plan';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      icon: const Icon(Icons.tune_rounded),
+      title: const Text('Manter as séries no próximo treino?'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Você mudou a quantidade de séries:'),
+            const SizedBox(height: 8),
+            for (final c in changes)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text('• ${describe(c)}'),
+              ),
+            const SizedBox(height: 12),
+            Text(
+              'Se o personal mudar o plano, vale o que ele prescrever.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('keep-sets-today'),
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Só hoje'),
+        ),
+        FilledButton(
+          key: const Key('keep-sets-save'),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Manter'),
+        ),
+      ],
     );
   }
 }

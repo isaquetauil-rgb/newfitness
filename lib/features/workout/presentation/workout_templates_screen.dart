@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/shared/models/plan_set_adjustments.dart';
+
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/finance/logic/finance_provider.dart';
@@ -258,7 +260,14 @@ class _TemplateSheet extends StatelessWidget {
         ),
       );
     } else {
-      workout.startFromTemplate(uid, template, index);
+      workout.startFromTemplate(
+        uid,
+        template,
+        index,
+        adjustments:
+            hostContext.read<AuthProvider>().profile?.planSetAdjustments ??
+            PlanSetAdjustments.empty,
+      );
     }
     hostContext.go(AppRoutes.workout);
   }

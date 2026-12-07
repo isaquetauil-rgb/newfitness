@@ -17,6 +17,7 @@ import 'package:newfitness/features/workout/logic/warmup.dart';
 import 'package:newfitness/shared/utils/one_rep_max.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 import 'package:newfitness/shared/models/logged_exercise.dart';
+import 'package:newfitness/shared/models/plan_set_adjustments.dart';
 import 'package:newfitness/shared/models/training_plan.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/models/workout_set.dart';
@@ -209,7 +210,16 @@ class WorkoutProvider extends ChangeNotifier {
   /// VAZIAS (0 reps, 0 kg, não concluídas): a meta é só orientação na tela;
   /// o que conta como realizado é o que o aluno digitar. O treino guarda a
   /// origem ([Workout.source]).
-  void startFromPlan(String userId, TrainingPlan plan, int subWorkoutIndex) {
+  ///
+  /// [adjustments]: séries que o aluno decidiu manter num treino anterior
+  /// (ver [PlanSetAdjustments]) — mudam só a QUANTIDADE de séries; a
+  /// prescrição copiada continua a do plano.
+  void startFromPlan(
+    String userId,
+    TrainingPlan plan,
+    int subWorkoutIndex, {
+    PlanSetAdjustments adjustments = PlanSetAdjustments.empty,
+  }) {
     final subWorkout = plan.workouts[subWorkoutIndex];
     startWorkout(
       userId,
@@ -227,7 +237,9 @@ class WorkoutProvider extends ChangeNotifier {
           exerciseId: planExercise.exerciseId,
           exerciseName: planExercise.exerciseName,
           sets: List.generate(
-            planExercise.targetSets.clamp(1, 20),
+            adjustments
+                .setsFor(plan.id, subWorkout.label, planExercise)
+                .clamp(1, 20),
             (_) => WorkoutSet(),
           ),
           // Cópia independente (não a mesma instância do plano).
@@ -243,8 +255,14 @@ class WorkoutProvider extends ChangeNotifier {
   void startFromTemplate(
     String userId,
     WorkoutTemplate template,
-    int subWorkoutIndex,
-  ) => startFromPlan(userId, template.toPlan(userId), subWorkoutIndex);
+    int subWorkoutIndex, {
+    PlanSetAdjustments adjustments = PlanSetAdjustments.empty,
+  }) => startFromPlan(
+    userId,
+    template.toPlan(userId),
+    subWorkoutIndex,
+    adjustments: adjustments,
+  );
 
   /// Começa de novo um treino do histórico: mesmos exercícios e quantidade
   /// de séries, todas vazias.
@@ -465,6 +483,13 @@ class WorkoutProvider extends ChangeNotifier {
     if (set.isWarmup) return warmupRestSeconds;
     if (!isLastOfSuperset(exerciseIndex)) return 0;
     return exercise.prescription?.restSeconds ?? 60;
+  }
+
+  /// Exercícios em que o aluno acrescentou ou tirou séries neste treino de
+  /// plano, comparado com o que ele começou (ver [setCountChanges]).
+  List<SetCountChange> pendingSetChanges(PlanSetAdjustments adjustments) {
+    final w = _activeWorkout;
+    return w == null ? const [] : setCountChanges(w, adjustments);
   }
 
   /// Início do treino em andamento (para o aviso de treino esquecido).

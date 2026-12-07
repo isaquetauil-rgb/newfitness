@@ -1,3 +1,4 @@
+import 'plan_set_adjustments.dart';
 import 'parq.dart';
 import 'plate_setup.dart';
 import 'weekly_goal.dart';
@@ -79,6 +80,12 @@ class UserProfile {
   /// valer). Campo opcional: perfil antigo usa [weeklyGoal] para tudo.
   final List<WeeklyGoalChange>? weeklyGoalHistory;
 
+  /// Séries que o aluno acrescentou/tirou nos exercícios do plano e quis
+  /// manter nos próximos treinos. Só leitura aqui: NÃO vai no [toMap] (é
+  /// gravado campo a campo, ver `FirestoreService.savePlanSetAdjustments`),
+  /// para um perfil local desatualizado não apagar um ajuste.
+  final PlanSetAdjustments planSetAdjustments;
+
   /// Meta de cada semana (para sequência, conquistas e Meu mês/ano).
   WeeklyGoalSchedule get goalSchedule => WeeklyGoalSchedule(
     weeklyGoalHistory ?? const [],
@@ -111,6 +118,7 @@ class UserProfile {
     this.weeklyGoal,
     this.achievements,
     this.weeklyGoalHistory,
+    this.planSetAdjustments = PlanSetAdjustments.empty,
   });
 
   /// Treino livre bloqueado agora: o personal desativou e ainda está
@@ -156,6 +164,9 @@ class UserProfile {
                 ?WeeklyGoalChange.fromMap(raw),
             ]
           : null,
+      planSetAdjustments: PlanSetAdjustments.fromMap(
+        map[PlanSetAdjustments.field],
+      ),
     );
   }
 
@@ -202,6 +213,7 @@ class UserProfile {
     int? weeklyGoal,
     Map<String, int>? achievements,
     List<WeeklyGoalChange>? weeklyGoalHistory,
+    PlanSetAdjustments? planSetAdjustments,
   }) {
     return UserProfile(
       uid: uid,
@@ -224,6 +236,7 @@ class UserProfile {
       weeklyGoal: weeklyGoal ?? this.weeklyGoal,
       achievements: achievements ?? this.achievements,
       weeklyGoalHistory: weeklyGoalHistory ?? this.weeklyGoalHistory,
+      planSetAdjustments: planSetAdjustments ?? this.planSetAdjustments,
     );
   }
 }

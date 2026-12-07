@@ -10,6 +10,7 @@ import 'package:newfitness/core/logging/app_logger.dart';
 import 'package:newfitness/core/network/functions_client.dart';
 import 'package:newfitness/features/auth/data/auth_service.dart';
 import 'package:newfitness/shared/models/parq.dart';
+import 'package:newfitness/shared/models/plan_set_adjustments.dart';
 import 'package:newfitness/shared/models/plate_setup.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/services/firestore_service.dart';
@@ -347,6 +348,36 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _firestoreService.updatePlateSetup(profile.uid, setup);
       _profile = profile.copyWith(plateSetup: setup);
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Mantém nos próximos treinos as séries que o aluno acrescentou/tirou
+  /// num treino do plano. Atualiza o perfil local na hora; `false` se falhar.
+  Future<bool> savePlanSetAdjustments(
+    String planId,
+    String workoutLabel,
+    List<SetCountChange> changes,
+  ) async {
+    final profile = _profile;
+    if (profile == null || changes.isEmpty) return false;
+    try {
+      await _firestoreService.savePlanSetAdjustments(
+        profile.uid,
+        planId,
+        workoutLabel,
+        changes,
+      );
+      _profile = profile.copyWith(
+        planSetAdjustments: profile.planSetAdjustments.withChanges(
+          planId,
+          workoutLabel,
+          changes,
+        ),
+      );
       notifyListeners();
       return true;
     } catch (_) {
