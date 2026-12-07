@@ -9,6 +9,8 @@ import 'package:newfitness/core/di/injector.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/instructor/presentation/ai_suggestion_sheet.dart';
 import 'package:newfitness/features/professional/logic/student_activity.dart';
+import 'package:newfitness/features/professional/logic/student_news.dart';
+import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/features/professional/presentation/professional_dashboard_widgets.dart';
 import 'package:newfitness/features/professional/presentation/professional_student_list.dart';
 import 'package:newfitness/shared/models/appointment.dart';
@@ -61,9 +63,13 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
     _agendaStream = _db.watchAppointmentsForInstructor(uid);
   }
 
+  // Treinos de cada aluno (do último carregamento), para as novidades.
+  final Map<String, List<Workout>> _workouts = {};
+
   Future<Map<String, StudentActivity?>> _loadActivity(List<String> uids) =>
       loadStudentsActivity(uids, (uid) async {
         final workouts = await _db.watchWorkouts(uid).first;
+        _workouts[uid] = workouts;
         final plans = await _db.watchTrainingPlans(uid).first;
         return ([for (final w in workouts) w.date], plans.isNotEmpty);
       }, _now);
@@ -253,6 +259,24 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
               ),
             ),
           ],
+        ),
+        StudentNewsPanel(
+          news: activity == null
+              ? const []
+              : recentStudentNews(
+                  workoutsByStudent: {
+                    for (final s in students)
+                      s['uid'] as String: ?_workouts[s['uid']],
+                  },
+                  names: {
+                    for (final s in students)
+                      s['uid'] as String: s['name'] as String? ?? '',
+                  },
+                  now: now,
+                ),
+          now: now,
+          onOpen: (uid) =>
+              _open(context, students.firstWhere((s) => s['uid'] == uid)),
         ),
         ProfessionalHighlights(
           students: students,

@@ -140,6 +140,9 @@ void main() {
     expect(find.text('🥇'), findsOneWidget);
     expect(find.text('2 treinos'), findsOneWidget);
     expect(find.text('Quem precisa de você'), findsOneWidget);
+    // Novidades: os 2 treinos recentes da Ana.
+    expect(find.byKey(const ValueKey('student-news')), findsOneWidget);
+    expect(find.text('Ana terminou um treino'), findsNWidgets(2));
     expect(find.byKey(const ValueKey('dashboard-tip')), findsOneWidget);
     expect(statValue(tester, 'stat-students'), '3');
     expect(statValue(tester, 'stat-week'), '1');

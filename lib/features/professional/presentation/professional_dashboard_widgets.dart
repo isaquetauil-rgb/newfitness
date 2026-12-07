@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'package:newfitness/app/widgets/effects.dart';
 import 'package:newfitness/features/professional/logic/student_activity.dart';
+import 'package:newfitness/features/professional/logic/student_news.dart';
 
 /// Peças do painel do profissional, usadas pelo personal e pela
 /// nutricionista.
@@ -485,6 +486,66 @@ class ProfessionalHighlights extends StatelessWidget {
 }
 
 /// Cartão com faixa colorida à esquerda.
+/// "Novidades dos alunos": treinos terminados nos últimos dias, com a
+/// evolução em relação à última vez. Some quando não há novidade.
+class StudentNewsPanel extends StatelessWidget {
+  const StudentNewsPanel({
+    super.key,
+    required this.news,
+    required this.now,
+    required this.onOpen,
+  });
+
+  final List<StudentNews> news;
+  final DateTime now;
+  final void Function(String uid) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    if (news.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const DashboardSectionTitle('Novidades dos alunos'),
+        _ColoredPanel(
+          key: const ValueKey('student-news'),
+          color: DashboardColors.blue,
+          children: [
+            for (final n in news)
+              ListTile(
+                dense: true,
+                leading: CircleAvatar(
+                  radius: 16,
+                  backgroundColor:
+                      (n.isHighlight
+                              ? DashboardColors.green
+                              : DashboardColors.blue)
+                          .withValues(alpha: 0.18),
+                  child: Icon(
+                    n.isHighlight ? Icons.trending_up : Icons.fitness_center,
+                    size: 18,
+                    color: n.isHighlight
+                        ? DashboardColors.green
+                        : DashboardColors.blue,
+                  ),
+                ),
+                title: Text(
+                  n.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(n.subtitle(now)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => onOpen(n.uid),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _ColoredPanel extends StatelessWidget {
   const _ColoredPanel({super.key, required this.color, required this.children});
 
