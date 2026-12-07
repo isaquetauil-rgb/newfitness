@@ -166,6 +166,11 @@ class WorkoutProvider extends ChangeNotifier {
   /// Treino gravado pelo último [finishWorkout], para o resumo na tela.
   Workout? get lastSaved => _lastSaved;
 
+  /// O último treino salvo ficou no celular por falta de internet (vai para
+  /// a nuvem sozinho quando a conexão voltar).
+  bool get lastSavedOffline => _lastSavedOffline;
+  bool _lastSavedOffline = false;
+
   Workout? get activeWorkout => _activeWorkout;
   bool get hasActiveWorkout => _activeWorkout != null;
   bool get isSaving => _saving;
@@ -657,7 +662,10 @@ class WorkoutProvider extends ChangeNotifier {
         durationSeconds: duration,
         source: _activeWorkout!.source,
       );
-      await _firestoreService.saveWorkout(toSave);
+      // Sem internet o treino fica no celular e sobe quando a conexão voltar.
+      _lastSavedOffline = !await waitOrQueue(
+        _firestoreService.saveWorkout(toSave),
+      );
       // Não bloqueia a finalização do treino nem falha ela se der errado —
       // é um rollup derivado, o treino em si já está salvo e é a fonte da
       // verdade (ver `FirestoreService.recordExerciseProgress`).

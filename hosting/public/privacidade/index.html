@@ -41,6 +41,7 @@
   <li><strong>Mensagens:</strong> conversas com o assistente de IA, com o seu personal ou nutricionista e com a equipe de apoio do app.</li>
   <li><strong>Mensalidade:</strong> situação da assinatura e histórico de pagamentos. <strong>Não guardamos dados de cartão</strong>: o pagamento é feito no Mercado Pago, que guarda o cartão.</li>
   <li><strong>Health Connect (Android) e Apple Saúde (iPhone):</strong> só se você ligar a integração. O app grava nesses serviços os treinos concluídos e o seu peso, e lê o peso para mostrar no app.</li>
+  <li><strong>Relatórios de erro:</strong> quando o app trava ou dá erro, enviamos ao Firebase Crashlytics o tipo de erro, o modelo do celular, a versão do Android/iOS e o código da sua conta (sem nome nem e-mail), para corrigir o problema.</li>
 </ul>
 
 <h2>2. Para que usamos</h2>
@@ -56,7 +57,7 @@
 <h2>3. Com quem compartilhamos</h2>
 <ul>
   <li><strong>Seu personal e sua nutricionista</strong>, só depois de você digitar o código de convite deles. O personal vê seus treinos, plano e dados de treino; a nutricionista vê suas refeições e o plano alimentar. Você pode desfazer o vínculo.</li>
-  <li><strong>Google Firebase</strong> (login, banco de dados, armazenamento de fotos e funções do servidor), que guarda os dados para o app funcionar.</li>
+  <li><strong>Google Firebase</strong> (login, banco de dados, armazenamento de fotos, funções do servidor e relatórios de erro), que guarda os dados para o app funcionar.</li>
   <li><strong>Anthropic (Claude)</strong>, que processa as mensagens enviadas ao assistente de IA e as fotos de refeição que você pedir para analisar, só para gerar a resposta.</li>
   <li><strong>Mercado Pago</strong>, para processar o pagamento da mensalidade.</li>
   <li><strong>YouTube</strong>, que exibe os vídeos dos exercícios dentro do app.</li>

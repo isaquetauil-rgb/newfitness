@@ -31,6 +31,37 @@ import '../models/workout.dart';
 
 final _log = AppLogger.of('FirestoreService');
 
+/// Quanto tempo esperar o servidor confirmar uma escrita antes de seguir
+/// em frente sem internet (ver [waitOrQueue]).
+const offlineWriteWait = Duration(seconds: 6);
+
+/// Escrita que funciona sem internet (academia sem sinal): o Firestore grava
+/// no celular na hora e envia sozinho quando a conexão volta, mas o `Future`
+/// só termina quando o servidor confirma. Aqui esperamos no máximo [wait]:
+/// devolve `true` se o servidor confirmou e `false` se ficou na fila do
+/// celular. Erro de verdade (ex.: sem permissão) antes disso continua
+/// sendo lançado.
+Future<bool> waitOrQueue(
+  Future<Object?> write, {
+  Duration wait = offlineWriteWait,
+}) async {
+  var confirmed = true;
+  // `then` antes do `timeout`: o tempo esgotado não tem valor do tipo da
+  // escrita (ex.: `Future<String>` do id do treino).
+  await write
+      .then<void>((_) {})
+      .timeout(
+        wait,
+        onTimeout: () {
+          confirmed = false;
+          _log.info(
+            'Sem resposta do servidor: a escrita ficou na fila do celular',
+          );
+        },
+      );
+  return confirmed;
+}
+
 /// Encapsula toda a leitura/escrita no Cloud Firestore.
 ///
 /// Coleções usadas (ver [FirestorePaths]):
@@ -196,9 +227,11 @@ class FirestoreService {
   /// do Firestore mantém as que já estavam lá.
   Future<void> mergeAchievements(String uid, Map<String, int> achievements) {
     return _guard('mergeAchievements', () {
-      return _db.collection(FirestorePaths.users).doc(uid).set({
-        'achievements': achievements,
-      }, SetOptions(merge: true));
+      return waitOrQueue(
+        _db.collection(FirestorePaths.users).doc(uid).set({
+          'achievements': achievements,
+        }, SetOptions(merge: true)),
+      );
     });
   }
 
@@ -223,17 +256,19 @@ class FirestoreService {
   ) {
     if (changes.isEmpty) return Future.value();
     return _guard('savePlanSetAdjustments', () {
-      return _db.collection(FirestorePaths.users).doc(uid).update({
-        for (final c in changes)
-          FieldPath([
-            PlanSetAdjustments.field,
-            planId,
-            workoutLabel,
-            c.exerciseId,
-          ]): c.backToPlan
-              ? FieldValue.delete()
-              : SetAdjustment(base: c.planned, sets: c.after).toMap(),
-      });
+      return waitOrQueue(
+        _db.collection(FirestorePaths.users).doc(uid).update({
+          for (final c in changes)
+            FieldPath([
+              PlanSetAdjustments.field,
+              planId,
+              workoutLabel,
+              c.exerciseId,
+            ]): c.backToPlan
+                ? FieldValue.delete()
+                : SetAdjustment(base: c.planned, sets: c.after).toMap(),
+        }),
+      );
     });
   }
 
@@ -416,16 +451,14 @@ class FirestoreService {
   CollectionReference<Map<String, dynamic>> _workoutsRef(String uid) =>
       _db.collection(FirestorePaths.workouts(uid));
 
+  /// Grava o treino. Sem internet o `Future` só termina quando a conexão
+  /// voltar — quem chama usa [waitOrQueue] para não ficar preso.
   Future<String> saveWorkout(Workout workout) {
     return _guard('saveWorkout', () async {
       final ref = _workoutsRef(workout.userId);
-      if (workout.id.isEmpty) {
-        final doc = await ref.add(workout.toMap());
-        return doc.id;
-      } else {
-        await ref.doc(workout.id).set(workout.toMap());
-        return workout.id;
-      }
+      final doc = workout.id.isEmpty ? ref.doc() : ref.doc(workout.id);
+      await doc.set(workout.toMap());
+      return doc.id;
     });
   }
 

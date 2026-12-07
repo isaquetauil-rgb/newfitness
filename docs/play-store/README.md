@@ -104,6 +104,7 @@ Atenção: o app não substitui a orientação de um profissional de educação 
 | Fotos | Sim | Não | Funcionalidade do app | Sim |
 | Mensagens no app (apoio) | Sim | Não | Funcionalidade do app | Sim |
 | Histórico de compras | Sim | Não | Funcionalidade do app | Sim |
+| Registros de falhas e diagnósticos | Sim | Não | Análise (corrigir erros) | Não |
 
 Observações:
 - "Compartilhado" = Não, porque Firebase e Mercado Pago agem como

@@ -3,9 +3,8 @@ import 'dart:developer' as developer;
 import 'package:logging/logging.dart';
 
 /// Ponto único de configuração de logging do app. Em debug, tudo vai para o
-/// console via `dart:developer`; é aqui que se plugaria um backend de
-/// observabilidade (Crashlytics, Sentry, etc.) no futuro, sem tocar em quem
-/// chama [AppLogger.of].
+/// console via `dart:developer`. Os erros graves também vão para o
+/// Crashlytics (ver `CrashReporter`), sem tocar em quem chama [AppLogger.of].
 class AppLogger {
   AppLogger._();
 

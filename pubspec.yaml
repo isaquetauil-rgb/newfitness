@@ -76,6 +76,7 @@ dependencies:
   share_plus: ^13.3.1
   file_picker: ^13.4.0
   health: ^13.3.2
+  firebase_crashlytics: ^6.1.0
 
 dev_dependencies:
   flutter_test:

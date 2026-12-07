@@ -1348,6 +1348,17 @@ Future<void> finishActiveWorkout(BuildContext context) async {
   if (result == WorkoutFinishResult.saved) {
     final saved = provider.lastSaved!;
     final records = provider.lastSavedRecords;
+    if (provider.lastSavedOffline) {
+      messenger.showSnackBar(
+        const SnackBar(
+          key: Key('workout-saved-offline'),
+          content: Text(
+            'Sem internet: o treino ficou salvo no celular e vai para a '
+            'nuvem sozinho quando a conexão voltar.',
+          ),
+        ),
+      );
+    }
     // Health Connect / Apple Saúde (se ligado): cópia, não bloqueia.
     unawaited(healthSyncOrNull?.onWorkoutFinished(saved));
     // Conquistas novas: grava no perfil e avisa antes do resumo.
