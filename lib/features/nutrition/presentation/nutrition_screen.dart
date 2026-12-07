@@ -7,6 +7,7 @@ import 'package:newfitness/features/profile/presentation/manage_link_sheet.dart'
 import 'package:newfitness/features/nutrition/logic/nutrition_plan_provider.dart';
 import 'package:newfitness/features/nutrition/presentation/nutrition_chat_view.dart';
 import 'package:newfitness/shared/models/nutrition_plan.dart';
+import 'package:newfitness/app/widgets/effects.dart';
 
 /// Tela do aluno: se ainda não tem nutricionista vinculada, mostra o cartão
 /// pra vincular por código (mesmo padrão de `_LinkInstructorCard` no
@@ -73,53 +74,56 @@ class _NutritionScreenState extends State<NutritionScreen>
           leading: const DrawerMenuButton(),
           title: const Text('Nutrição'),
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Vincular a uma nutricionista',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Peça o código de convite à sua nutricionista pra '
-                    'liberar plano alimentar e perguntas com correção dela.',
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _codeCtrl,
-                          textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(
-                            hintText: 'Código da nutricionista',
+        body: ScreenWatermark(
+          icon: Icons.restaurant_menu,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Vincular a uma nutricionista',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Peça o código de convite à sua nutricionista pra '
+                      'liberar plano alimentar e perguntas com correção dela.',
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _codeCtrl,
+                            textCapitalization: TextCapitalization.characters,
+                            decoration: const InputDecoration(
+                              hintText: 'Código da nutricionista',
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      ElevatedButton(
-                        onPressed: _linking ? null : _link,
-                        child: _linking
-                            ? const SizedBox(
-                                height: 16,
-                                width: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text('Vincular'),
-                      ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: _linking ? null : _link,
+                          child: _linking
+                              ? const SizedBox(
+                                  height: 16,
+                                  width: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text('Vincular'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -147,12 +151,18 @@ class _NutritionScreenState extends State<NutritionScreen>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          NutritionChatView(studentUid: profile.uid, isNutritionistView: false),
-          _MyPlanTab(studentUid: profile.uid),
-        ],
+      body: ScreenWatermark(
+        icon: Icons.restaurant_menu,
+        child: TabBarView(
+          controller: _tabController,
+          children: [
+            NutritionChatView(
+              studentUid: profile.uid,
+              isNutritionistView: false,
+            ),
+            _MyPlanTab(studentUid: profile.uid),
+          ],
+        ),
       ),
     );
   }

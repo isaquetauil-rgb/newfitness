@@ -144,6 +144,7 @@ Widget _recordList(List<PersonalRecord> records, {int max = 3}) => Column(
 );
 
 Widget _miniMap(Map<MuscleRegion, double> intensities) => BodyMapView(
+  animate: false,
   intensities: intensities,
   color: _green,
   baseColor: const Color(0xFF2E343A),

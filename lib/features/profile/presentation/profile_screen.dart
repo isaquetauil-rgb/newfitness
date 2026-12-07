@@ -24,6 +24,7 @@ import 'package:newfitness/features/workout/presentation/rest_timer_sheet.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/services/firestore_service.dart';
+import 'package:newfitness/app/widgets/effects.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -248,269 +249,273 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
-      body: profile == null
-          ? _buildProfileMissingBody(auth)
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                CircleAvatar(
-                  radius: 36,
-                  child: Text(
-                    profile.name.isNotEmpty
-                        ? profile.name[0].toUpperCase()
-                        : '?',
-                    style: const TextStyle(fontSize: 28),
+      body: ScreenWatermark(
+        icon: Icons.person_outline,
+        child: profile == null
+            ? _buildProfileMissingBody(auth)
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  CircleAvatar(
+                    radius: 36,
+                    child: Text(
+                      profile.name.isNotEmpty
+                          ? profile.name[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(fontSize: 28),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: InkWell(
-                    key: const ValueKey('rename-profile'),
-                    onTap: () => _rename(profile),
-                    borderRadius: BorderRadius.circular(8),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              profile.name,
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
+                  const SizedBox(height: 12),
+                  Center(
+                    child: InkWell(
+                      key: const ValueKey('rename-profile'),
+                      onTap: () => _rename(profile),
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                profile.name,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Icon(Icons.edit_outlined, size: 18),
-                        ],
+                            const SizedBox(width: 6),
+                            const Icon(Icons.edit_outlined, size: 18),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Center(
-                  child: Text(
-                    profile.email,
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                // Qualquer papel: a IA (e, para alunos, o pedido de
-                // profissional) exige o e-mail verificado.
-                if (!auth.isEmailVerified) ...[
-                  const EmailVerificationNotice(
-                    reason:
-                        'Para usar a IA e os recursos que pedem e-mail '
-                        'confirmado',
+                  Center(
+                    child: Text(
+                      profile.email,
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
                   ),
                   const SizedBox(height: 20),
-                ],
-                _WeeklyProgressCard(uid: profile.uid),
-                const SizedBox(height: 20),
-                if (profile.role == UserRole.instructor)
-                  _InstructorCard(profile: profile)
-                // Nutricionista não se vincula a instrutor (a Function
-                // recusa) — antes via o cartão de vínculo de aluno.
-                else if (profile.role == UserRole.nutritionist)
-                  const SizedBox.shrink()
-                else if (profile.instructorId != null)
-                  const _LinkedStudentCard()
-                else
-                  _LinkInstructorCard(
-                    controller: _linkCodeCtrl,
-                    linking: _linking,
-                    onSubmit: () => _linkInstructor(profile),
-                  ),
-                if (profile.role == UserRole.student) ...[
-                  const SizedBox(height: 12),
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.verified_outlined),
-                      title: const Text('Sou profissional'),
-                      subtitle: const Text(
-                        'Personal (CREF) ou nutricionista (CRN)? Peça a '
-                        'aprovação.',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push(AppRoutes.professionalRequest),
+                  // Qualquer papel: a IA (e, para alunos, o pedido de
+                  // profissional) exige o e-mail verificado.
+                  if (!auth.isEmailVerified) ...[
+                    const EmailVerificationNotice(
+                      reason:
+                          'Para usar a IA e os recursos que pedem e-mail '
+                          'confirmado',
                     ),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                const Text(
-                  'Peso atual (kg)',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _weightCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: const InputDecoration(hintText: 'ex: 75.5'),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Altura (cm)',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _heightCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: const InputDecoration(hintText: 'ex: 175'),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Meta de peso (kg)',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: _goalCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: const InputDecoration(hintText: 'ex: 70'),
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: _saving ? null : () => _save(profile),
-                  child: _saving
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Salvar alterações'),
-                ),
-                const SizedBox(height: 28),
-                const Text(
-                  'Configurações',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                Card(
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.lock_outline),
-                        title: const Text('Alterar senha'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _changePassword(profile),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.credit_card_outlined),
-                        title: const Text('Meus cartões'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.myCards),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.description_outlined),
-                        title: const Text('Contratos ativos'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.activeContracts),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.folder_outlined),
-                        title: const Text('Documentos'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.documents),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.flag_outlined),
-                        title: const Text('Meta semanal'),
-                        subtitle: Text(
-                          profile.effectiveWeeklyGoal == 1
-                              ? '1 treino por semana'
-                              : '${profile.effectiveWeeklyGoal} treinos por semana',
+                    const SizedBox(height: 20),
+                  ],
+                  _WeeklyProgressCard(uid: profile.uid),
+                  const SizedBox(height: 20),
+                  if (profile.role == UserRole.instructor)
+                    _InstructorCard(profile: profile)
+                  // Nutricionista não se vincula a instrutor (a Function
+                  // recusa) — antes via o cartão de vínculo de aluno.
+                  else if (profile.role == UserRole.nutritionist)
+                    const SizedBox.shrink()
+                  else if (profile.instructorId != null)
+                    const _LinkedStudentCard()
+                  else
+                    _LinkInstructorCard(
+                      controller: _linkCodeCtrl,
+                      linking: _linking,
+                      onSubmit: () => _linkInstructor(profile),
+                    ),
+                  if (profile.role == UserRole.student) ...[
+                    const SizedBox(height: 12),
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.verified_outlined),
+                        title: const Text('Sou profissional'),
+                        subtitle: const Text(
+                          'Personal (CREF) ou nutricionista (CRN)? Peça a '
+                          'aprovação.',
                         ),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => showWeeklyGoalDialog(context),
+                        onTap: () =>
+                            context.push(AppRoutes.professionalRequest),
                       ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.military_tech_outlined),
-                        title: const Text('Conquistas'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.achievements),
-                      ),
-                      const Divider(height: 1),
-                      SwitchListTile(
-                        secondary: const Icon(Icons.dark_mode_outlined),
-                        title: const Text('Modo escuro'),
-                        value: themeProvider.isDarkMode,
-                        onChanged: themeProvider.setDarkMode,
-                      ),
-                      const Divider(height: 1),
-                      const RestTimerSettingsTiles(),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.favorite_outline),
-                        title: const Text('Integrações'),
-                        subtitle: Text(healthAppName()),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.integrations),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.upload_file_outlined),
-                        title: const Text('Importar treinos'),
-                        subtitle: const Text('Do Hevy ou do Strong (CSV)'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.importWorkouts),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.privacy_tip_outlined),
-                        title: const Text('Privacidade'),
-                        subtitle: const Text('Exportar meus dados'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push(AppRoutes.privacy),
-                      ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.gavel_outlined),
-                        title: const Text('Licenças de software'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          registerMuscleMapLicense();
-                          showLicensePage(
-                            context: context,
-                            applicationName: 'NewFitness',
-                          );
-                        },
-                      ),
-                    ],
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Peso atual (kg)',
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: _inviteFriends,
-                  icon: const Icon(Icons.share_outlined),
-                  label: const Text('Indicar amigos'),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: _contactSupport,
-                  icon: const Icon(Icons.mail_outline),
-                  label: const Text('Entrar em contato'),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _weightCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(hintText: 'ex: 75.5'),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Altura (cm)',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _heightCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(hintText: 'ex: 175'),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Meta de peso (kg)',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _goalCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(hintText: 'ex: 70'),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: _saving ? null : () => _save(profile),
+                    child: _saving
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('Salvar alterações'),
+                  ),
+                  const SizedBox(height: 28),
+                  const Text(
+                    'Configurações',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 8),
+                  Card(
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: const Icon(Icons.lock_outline),
+                          title: const Text('Alterar senha'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _changePassword(profile),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.credit_card_outlined),
+                          title: const Text('Meus cartões'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(AppRoutes.myCards),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.description_outlined),
+                          title: const Text('Contratos ativos'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(AppRoutes.activeContracts),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.folder_outlined),
+                          title: const Text('Documentos'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(AppRoutes.documents),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.flag_outlined),
+                          title: const Text('Meta semanal'),
+                          subtitle: Text(
+                            profile.effectiveWeeklyGoal == 1
+                                ? '1 treino por semana'
+                                : '${profile.effectiveWeeklyGoal} treinos por semana',
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => showWeeklyGoalDialog(context),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.military_tech_outlined),
+                          title: const Text('Conquistas'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(AppRoutes.achievements),
+                        ),
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          secondary: const Icon(Icons.dark_mode_outlined),
+                          title: const Text('Modo escuro'),
+                          value: themeProvider.isDarkMode,
+                          onChanged: themeProvider.setDarkMode,
+                        ),
+                        const Divider(height: 1),
+                        const RestTimerSettingsTiles(),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.favorite_outline),
+                          title: const Text('Integrações'),
+                          subtitle: Text(healthAppName()),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(AppRoutes.integrations),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.upload_file_outlined),
+                          title: const Text('Importar treinos'),
+                          subtitle: const Text('Do Hevy ou do Strong (CSV)'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(AppRoutes.importWorkouts),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.privacy_tip_outlined),
+                          title: const Text('Privacidade'),
+                          subtitle: const Text('Exportar meus dados'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(AppRoutes.privacy),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.gavel_outlined),
+                          title: const Text('Licenças de software'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () {
+                            registerMuscleMapLicense();
+                            showLicensePage(
+                              context: context,
+                              applicationName: 'NewFitness',
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: _inviteFriends,
+                    icon: const Icon(Icons.share_outlined),
+                    label: const Text('Indicar amigos'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _contactSupport,
+                    icon: const Icon(Icons.mail_outline),
+                    label: const Text('Entrar em contato'),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 

@@ -10,6 +10,7 @@ import 'package:newfitness/features/finance/logic/subscription_labels.dart';
 import 'package:newfitness/shared/models/professional_request.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/services/firestore_service.dart';
+import 'package:newfitness/app/widgets/effects.dart';
 
 /// Documentos: o que a pessoa já respondeu ou aceitou no app (questionário
 /// de saúde, termo do treino livre, registro profissional) e acesso à
@@ -26,53 +27,56 @@ class DocumentsScreen extends StatelessWidget {
     final db = firestoreService ?? getIt<FirestoreService>();
     return Scaffold(
       appBar: AppBar(title: const Text('Documentos')),
-      body: profile == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: [
-                if (profile.role == UserRole.student)
+      body: ScreenWatermark(
+        icon: Icons.folder_outlined,
+        child: profile == null
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: [
+                  if (profile.role == UserRole.student)
+                    AccountSection(
+                      title: 'Saúde',
+                      children: [_parq(context, profile)],
+                    ),
                   AccountSection(
-                    title: 'Saúde',
-                    children: [_parq(context, profile)],
+                    title: 'Termos',
+                    children: [
+                      if (profile.role == UserRole.student)
+                        _freeWorkoutTerm(profile),
+                      AccountTile(
+                        key: const ValueKey('doc-privacy'),
+                        icon: Icons.privacy_tip_outlined,
+                        title: 'Termos de uso e privacidade',
+                        subtitle: 'Leia como seus dados são usados.',
+                        onTap: () => context.push(AppRoutes.privacy),
+                      ),
+                    ],
                   ),
-                AccountSection(
-                  title: 'Termos',
-                  children: [
-                    if (profile.role == UserRole.student)
-                      _freeWorkoutTerm(profile),
-                    AccountTile(
-                      key: const ValueKey('doc-privacy'),
-                      icon: Icons.privacy_tip_outlined,
-                      title: 'Termos de uso e privacidade',
-                      subtitle: 'Leia como seus dados são usados.',
-                      onTap: () => context.push(AppRoutes.privacy),
-                    ),
-                  ],
-                ),
-                AccountSection(
-                  title: 'Seus dados',
-                  children: [
-                    AccountTile(
-                      key: const ValueKey('doc-export'),
-                      icon: Icons.download_outlined,
-                      title: 'Baixar uma cópia dos meus dados',
-                      subtitle:
-                          'Treinos, medidas e fotos num arquivo ZIP (em '
-                          'Privacidade).',
-                      onTap: () => context.push(AppRoutes.privacy),
-                    ),
-                  ],
-                ),
-                StreamBuilder<ProfessionalRequest?>(
-                  stream: db.watchProfessionalRequest(profile.uid),
-                  builder: (context, snap) => AccountSection(
-                    title: 'Registro profissional',
-                    children: [_professional(context, profile, snap.data)],
+                  AccountSection(
+                    title: 'Seus dados',
+                    children: [
+                      AccountTile(
+                        key: const ValueKey('doc-export'),
+                        icon: Icons.download_outlined,
+                        title: 'Baixar uma cópia dos meus dados',
+                        subtitle:
+                            'Treinos, medidas e fotos num arquivo ZIP (em '
+                            'Privacidade).',
+                        onTap: () => context.push(AppRoutes.privacy),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
+                  StreamBuilder<ProfessionalRequest?>(
+                    stream: db.watchProfessionalRequest(profile.uid),
+                    builder: (context, snap) => AccountSection(
+                      title: 'Registro profissional',
+                      children: [_professional(context, profile, snap.data)],
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 

@@ -11,6 +11,7 @@ import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/workout/logic/workout_provider.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/utils/format.dart';
+import 'package:newfitness/app/widgets/effects.dart';
 
 import 'body_progress_screen.dart';
 import 'exercise_progress_list.dart';
@@ -65,16 +66,19 @@ class _ProgressScreenState extends State<ProgressScreen>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _controller,
-        // "Fotos" fica no índice 1 de propósito — o menu lateral
-        // (`app_drawer.dart`) navega direto pra esse índice; a aba nova vai
-        // no fim pra não quebrar esse atalho.
-        children: [
-          const _WorkoutProgressTab(),
-          const BodyProgressScreen(),
-          _ExerciseProgressTab(uid: context.watch<AuthProvider>().user?.uid),
-        ],
+      body: ScreenWatermark(
+        icon: Icons.insights,
+        child: TabBarView(
+          controller: _controller,
+          // "Fotos" fica no índice 1 de propósito — o menu lateral
+          // (`app_drawer.dart`) navega direto pra esse índice; a aba nova vai
+          // no fim pra não quebrar esse atalho.
+          children: [
+            const _WorkoutProgressTab(),
+            const BodyProgressScreen(),
+            _ExerciseProgressTab(uid: context.watch<AuthProvider>().user?.uid),
+          ],
+        ),
       ),
     );
   }

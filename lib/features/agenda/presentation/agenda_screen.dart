@@ -8,6 +8,7 @@ import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/shared/models/appointment.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/services/firestore_service.dart';
+import 'package:newfitness/app/widgets/effects.dart';
 
 /// Agenda de compromissos (aula/treino presencial, avaliação...). Aluno vê
 /// os próprios compromissos marcados pelo instrutor; instrutor vê a agenda
@@ -48,59 +49,62 @@ class _AgendaScreenState extends State<AgendaScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Agenda')),
-      body: StreamBuilder<List<Appointment>>(
-        stream: stream,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final appointments = (snapshot.data ?? [])
-              .where((a) => a.status != AppointmentStatus.canceled)
-              .toList();
-          final byDay = <DateTime, List<Appointment>>{};
-          for (final a in appointments) {
-            byDay.putIfAbsent(_dateOnly(a.start), () => []).add(a);
-          }
-          final selectedItems = byDay[_selectedDay] ?? const [];
+      body: ScreenWatermark(
+        icon: Icons.event_outlined,
+        child: StreamBuilder<List<Appointment>>(
+          stream: stream,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final appointments = (snapshot.data ?? [])
+                .where((a) => a.status != AppointmentStatus.canceled)
+                .toList();
+            final byDay = <DateTime, List<Appointment>>{};
+            for (final a in appointments) {
+              byDay.putIfAbsent(_dateOnly(a.start), () => []).add(a);
+            }
+            final selectedItems = byDay[_selectedDay] ?? const [];
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _MonthCalendar(
-                month: _month,
-                selectedDay: _selectedDay,
-                daysWithAppointments: byDay.keys.toSet(),
-                onChangeMonth: _changeMonth,
-                onSelectDay: (day) => setState(() => _selectedDay = day),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                DateFormat("EEEE, d 'de' MMMM", 'pt_BR').format(_selectedDay),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _MonthCalendar(
+                  month: _month,
+                  selectedDay: _selectedDay,
+                  daysWithAppointments: byDay.keys.toSet(),
+                  onChangeMonth: _changeMonth,
+                  onSelectDay: (day) => setState(() => _selectedDay = day),
                 ),
-              ),
-              const SizedBox(height: 8),
-              if (selectedItems.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    'Nenhum compromisso neste dia.',
-                    style: TextStyle(color: Colors.grey.shade600),
+                const SizedBox(height: 20),
+                Text(
+                  DateFormat("EEEE, d 'de' MMMM", 'pt_BR').format(_selectedDay),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                   ),
-                )
-              else
-                for (final appointment in selectedItems)
-                  _AppointmentTile(
-                    appointment: appointment,
-                    showStudentName: isInstructor,
-                    onCancel: () =>
-                        appointmentProvider.cancelAppointment(appointment),
-                  ),
-            ],
-          );
-        },
+                ),
+                const SizedBox(height: 8),
+                if (selectedItems.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      'Nenhum compromisso neste dia.',
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
+                  )
+                else
+                  for (final appointment in selectedItems)
+                    _AppointmentTile(
+                      appointment: appointment,
+                      showStudentName: isInstructor,
+                      onCancel: () =>
+                          appointmentProvider.cancelAppointment(appointment),
+                    ),
+              ],
+            );
+          },
+        ),
       ),
       floatingActionButton: isInstructor
           ? FloatingActionButton.extended(

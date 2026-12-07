@@ -14,6 +14,7 @@ import 'package:newfitness/features/exercises/logic/exercise_taxonomy_provider.d
 import 'package:newfitness/features/exercises/presentation/exercise_filter_sheet.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 import 'package:newfitness/shared/models/sample_exercises.dart';
+import 'package:newfitness/app/widgets/effects.dart';
 
 class ExerciseLibraryScreen extends StatefulWidget {
   const ExerciseLibraryScreen({super.key});
@@ -127,60 +128,63 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _searchCtrl,
-              decoration: const InputDecoration(
-                hintText: 'Buscar por nome, apelido ou tag...',
-                prefixIcon: Icon(Icons.search),
+      body: ScreenWatermark(
+        icon: Icons.video_library_outlined,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: TextField(
+                controller: _searchCtrl,
+                decoration: const InputDecoration(
+                  hintText: 'Buscar por nome, apelido ou tag...',
+                  prefixIcon: Icon(Icons.search),
+                ),
+                onChanged: (v) =>
+                    setState(() => _filter = _filter.copyWith(query: v)),
               ),
-              onChanged: (v) =>
-                  setState(() => _filter = _filter.copyWith(query: v)),
             ),
-          ),
-          SizedBox(
-            height: 40,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: muscleGroups.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, i) {
-                final group = muscleGroups[i];
-                return ChoiceChip(
-                  label: Text(group),
-                  selected: quickGroup == group,
-                  onSelected: (_) => setState(
-                    () => _filter = _filter.copyWith(
-                      muscleGroups: group == 'Todos' ? {} : {group},
+            SizedBox(
+              height: 40,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: muscleGroups.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, i) {
+                  final group = muscleGroups[i];
+                  return ChoiceChip(
+                    label: Text(group),
+                    selected: quickGroup == group,
+                    onSelected: (_) => setState(
+                      () => _filter = _filter.copyWith(
+                        muscleGroups: group == 'Todos' ? {} : {group},
+                      ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          ExerciseResultsBar(
-            count: filtered.length,
-            canClear: !_filter.isEmpty,
-            onClear: _clearAll,
-          ),
-          Expanded(
-            child: filtered.isEmpty
-                ? const Center(child: Text('Nenhum exercício encontrado'))
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    itemCount: filtered.length,
-                    itemBuilder: (context, i) => _ExerciseTile(
-                      exercise: filtered[i],
-                      isCustom: customIds.contains(filtered[i].id),
+            const SizedBox(height: 4),
+            ExerciseResultsBar(
+              count: filtered.length,
+              canClear: !_filter.isEmpty,
+              onClear: _clearAll,
+            ),
+            Expanded(
+              child: filtered.isEmpty
+                  ? const Center(child: Text('Nenhum exercício encontrado'))
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      itemCount: filtered.length,
+                      itemBuilder: (context, i) => _ExerciseTile(
+                        exercise: filtered[i],
+                        isCustom: customIds.contains(filtered[i].id),
+                      ),
                     ),
-                  ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

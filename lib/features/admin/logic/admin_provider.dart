@@ -16,6 +16,7 @@ class AdminStats {
     required this.totalExercises,
     required this.totalWorkoutsLogged,
     required this.activeSubscriptions,
+    this.fromServer = true,
   });
 
   final int totalUsers;
@@ -23,8 +24,16 @@ class AdminStats {
   final int totalInstructors;
   final int totalNutritionists;
   final int totalExercises;
-  final int totalWorkoutsLogged;
-  final int activeSubscriptions;
+
+  /// `null` quando só o servidor sabe contar (ver [fromServer]).
+  final int? totalWorkoutsLogged;
+  final int? activeSubscriptions;
+
+  /// `false` = a Cloud Function não respondeu (ex.: ainda não publicada) e
+  /// os números vieram de uma contagem feita no próprio app, com o que o
+  /// admin pode ler: usuários por papel e exercícios. Treinos e assinaturas
+  /// de todos os alunos só o servidor conta.
+  final bool fromServer;
 }
 
 /// Lógica do painel de administração — gerenciar usuários (promover/
@@ -94,12 +103,23 @@ class AdminProvider extends ChangeNotifier {
   /// Firestore, e as contagens de treinos/assinaturas de todos os alunos
   /// eram negadas pelas regras — o painel ficava carregando para sempre.
   /// Com [timeout] o painel nunca fica esperando indefinidamente.
+  ///
+  /// Se a função falhar (ex.: ainda não publicada), conta no próprio app o
+  /// que o admin pode ler — usuários por papel e exercícios — e devolve com
+  /// [AdminStats.fromServer] `false`. Só dá erro se isso também falhar.
   Future<AdminStats> loadStats({
     Duration timeout = const Duration(seconds: 30),
   }) async {
-    final data = await _functionsClient
-        .call('getAdminStats', {})
-        .timeout(timeout);
+    final Map<String, dynamic> data;
+    try {
+      data = await _functionsClient.call('getAdminStats', {}).timeout(timeout);
+    } catch (error, stack) {
+      try {
+        return await _countInApp().timeout(timeout);
+      } catch (_) {
+        Error.throwWithStackTrace(error, stack);
+      }
+    }
     int read(String key) => (data[key] as num?)?.toInt() ?? 0;
     return AdminStats(
       totalUsers: read('totalUsers'),
@@ -109,6 +129,22 @@ class AdminProvider extends ChangeNotifier {
       totalExercises: read('totalExercises'),
       totalWorkoutsLogged: read('totalWorkoutsLogged'),
       activeSubscriptions: read('activeSubscriptions'),
+    );
+  }
+
+  Future<AdminStats> _countInApp() async {
+    final users = await _firestoreService.getAllUsers();
+    final exercises = await _firestoreService.watchExercises().first;
+    int count(UserRole role) => users.where((u) => u.role == role).length;
+    return AdminStats(
+      totalUsers: users.length,
+      totalStudents: count(UserRole.student),
+      totalInstructors: count(UserRole.instructor),
+      totalNutritionists: count(UserRole.nutritionist),
+      totalExercises: exercises.where((e) => !e.archived).length,
+      totalWorkoutsLogged: null,
+      activeSubscriptions: null,
+      fromServer: false,
     );
   }
 }

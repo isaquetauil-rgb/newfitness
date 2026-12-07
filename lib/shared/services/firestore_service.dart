@@ -212,6 +212,17 @@ class FirestoreService {
 
   /// Lista todos os usuários cadastrados — só o admin tem permissão para
   /// isso (ver `firestore.rules`).
+  /// Todos os perfis lidos do servidor (não do cache local, que no
+  /// aparelho do admin costuma ter só o próprio perfil). Só o admin pode.
+  Future<List<UserProfile>> getAllUsers() {
+    return _guard('getAllUsers', () async {
+      final snap = await _db
+          .collection(FirestorePaths.users)
+          .get(const GetOptions(source: Source.server));
+      return snap.docs.map((d) => UserProfile.fromMap(d.id, d.data())).toList();
+    });
+  }
+
   Stream<List<UserProfile>> watchAllUsers() {
     return _guardStream(
       'watchAllUsers',

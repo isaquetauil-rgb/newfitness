@@ -96,34 +96,37 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
         leading: const DrawerMenuButton(),
         title: const Text('Painel do personal'),
       ),
-      body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: _studentsStream,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return const _Message(
-              'Não foi possível carregar seus alunos. Verifique a conexão e '
-              'tente novamente.',
-            );
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final students = snapshot.data!;
-          final uids = [for (final s in students) s['uid'] as String];
-          return FutureBuilder<Map<String, StudentActivity?>>(
-            future: _activityFor(uids),
-            builder: (context, activitySnap) => RefreshIndicator(
-              onRefresh: () => _refresh(uids),
-              child: _body(
-                context,
-                name: profile.name,
-                code: profile.inviteCode ?? '',
-                students: students,
-                activity: activitySnap.data,
+      body: ScreenWatermark(
+        icon: Icons.groups_outlined,
+        child: StreamBuilder<List<Map<String, dynamic>>>(
+          stream: _studentsStream,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return const _Message(
+                'Não foi possível carregar seus alunos. Verifique a conexão e '
+                'tente novamente.',
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final students = snapshot.data!;
+            final uids = [for (final s in students) s['uid'] as String];
+            return FutureBuilder<Map<String, StudentActivity?>>(
+              future: _activityFor(uids),
+              builder: (context, activitySnap) => RefreshIndicator(
+                onRefresh: () => _refresh(uids),
+                child: _body(
+                  context,
+                  name: profile.name,
+                  code: profile.inviteCode ?? '',
+                  students: students,
+                  activity: activitySnap.data,
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -153,40 +156,42 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
       children: staggered([
         DashboardGreeting(name: name, now: now),
         const SizedBox(height: 16),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: DashboardStatTile(
-                key: const ValueKey('stat-students'),
-                value: '${students.length}',
-                label: students.length == 1 ? 'aluno' : 'alunos',
-                icon: Icons.groups_outlined,
-                onTap: () => setState(() => _filter = StudentListFilter.all),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: DashboardStatTile(
+                  key: const ValueKey('stat-students'),
+                  value: '${students.length}',
+                  label: students.length == 1 ? 'aluno' : 'alunos',
+                  icon: Icons.groups_outlined,
+                  onTap: () => setState(() => _filter = StudentListFilter.all),
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: DashboardStatTile(
-                key: const ValueKey('stat-week'),
-                value: trainedThisWeek == null ? '–' : '$trainedThisWeek',
-                label: 'treinaram na semana',
-                icon: Icons.fitness_center,
+              const SizedBox(width: 8),
+              Expanded(
+                child: DashboardStatTile(
+                  key: const ValueKey('stat-week'),
+                  value: trainedThisWeek == null ? '–' : '$trainedThisWeek',
+                  label: 'treinaram na semana',
+                  icon: Icons.fitness_center,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: DashboardStatTile(
-                key: const ValueKey('stat-attention'),
-                value: attention == null ? '–' : '$attention',
-                label: 'precisam de atenção',
-                icon: Icons.priority_high,
-                highlight: (attention ?? 0) > 0,
-                onTap: () =>
-                    setState(() => _filter = StudentListFilter.attention),
+              const SizedBox(width: 8),
+              Expanded(
+                child: DashboardStatTile(
+                  key: const ValueKey('stat-attention'),
+                  value: attention == null ? '–' : '$attention',
+                  label: 'precisam de atenção',
+                  icon: Icons.warning_amber_rounded,
+                  highlight: (attention ?? 0) > 0,
+                  onTap: () =>
+                      setState(() => _filter = StudentListFilter.attention),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         _TodayAgendaCard(stream: _agendaStream!, now: now),

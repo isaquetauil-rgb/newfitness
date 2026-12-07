@@ -15,6 +15,7 @@ import 'package:newfitness/shared/models/exercise.dart';
 import 'package:newfitness/shared/models/sample_exercises.dart';
 import 'package:newfitness/shared/models/sample_functional_exercises.dart';
 import 'package:newfitness/shared/models/workout.dart';
+import 'package:newfitness/app/widgets/effects.dart';
 
 /// Abre o mapa de outro usuário (o personal vendo o aluno vinculado).
 class BodyMapArgs {
@@ -105,72 +106,92 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<Exercise? Function(String)>(
-        future: _lookup,
-        builder: (context, lookupSnap) => StreamBuilder<List<Workout>>(
-          stream: _history,
-          builder: (context, snap) {
-            if (!snap.hasData || !lookupSnap.hasData) {
-              if (snap.hasError) {
-                return const Center(
-                  child: Text('Não foi possível carregar os treinos.'),
-                );
+      body: ScreenWatermark(
+        icon: Icons.accessibility_new,
+        child: FutureBuilder<Exercise? Function(String)>(
+          future: _lookup,
+          builder: (context, lookupSnap) => StreamBuilder<List<Workout>>(
+            stream: _history,
+            builder: (context, snap) {
+              if (!snap.hasData || !lookupSnap.hasData) {
+                if (snap.hasError) {
+                  return const Center(
+                    child: Text('Não foi possível carregar os treinos.'),
+                  );
+                }
+                return const Center(child: CircularProgressIndicator());
               }
-              return const Center(child: CircularProgressIndicator());
-            }
-            final now = DateTime.now();
-            final data = computeMuscleMap(snap.data!, now, lookupSnap.data!);
-            final color = bodyMapColor(_mode, scheme);
-            // Só o dono completa (o personal vendo o aluno não mexe).
-            final missing = widget.args == null
-                ? exercisesWithoutGroup(snap.data!, lookupSnap.data!)
-                : const <ExerciseWithoutGroup>[];
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (missing.isNotEmpty) ...[
-                  MissingGroupsBanner(
-                    count: missing.length,
-                    onComplete: () => _completeMissing(missing, snap.data!),
+              final now = DateTime.now();
+              final data = computeMuscleMap(snap.data!, now, lookupSnap.data!);
+              final color = bodyMapColor(_mode, scheme);
+              // Só o dono completa (o personal vendo o aluno não mexe).
+              final missing = widget.args == null
+                  ? exercisesWithoutGroup(snap.data!, lookupSnap.data!)
+                  : const <ExerciseWithoutGroup>[];
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (missing.isNotEmpty) ...[
+                    MissingGroupsBanner(
+                      count: missing.length,
+                      onComplete: () => _completeMissing(missing, snap.data!),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  SegmentedButton<BodyMapMode>(
+                    segments: [
+                      for (final m in BodyMapMode.values)
+                        ButtonSegment(value: m, label: Text(m.label)),
+                    ],
+                    selected: {_mode},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (s) => setState(() => _mode = s.first),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _explain(_mode),
+                    style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 12),
-                ],
-                SegmentedButton<BodyMapMode>(
-                  segments: [
-                    for (final m in BodyMapMode.values)
-                      ButtonSegment(value: m, label: Text(m.label)),
-                  ],
-                  selected: {_mode},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) => setState(() => _mode = s.first),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _explain(_mode),
-                  style: TextStyle(color: scheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 380,
-                  child: BodyMapView(
-                    intensities: data.intensities(_mode, now),
-                    color: color,
-                    female: _female,
+                  SizedBox(
+                    height: 380,
+                    child: BodyMapView(
+                      intensities: data.intensities(_mode, now),
+                      color: color,
+                      female: _female,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    Text('Frente', style: TextStyle(color: scheme.outline)),
-                    Text('Costas', style: TextStyle(color: scheme.outline)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                ..._details(data, now, color),
-              ],
-            );
-          },
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Text('Frente', style: TextStyle(color: scheme.outline)),
+                      Text('Costas', style: TextStyle(color: scheme.outline)),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween(
+                          begin: const Offset(0, 0.04),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: Column(
+                      key: ValueKey(_mode),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: _details(data, now, color),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

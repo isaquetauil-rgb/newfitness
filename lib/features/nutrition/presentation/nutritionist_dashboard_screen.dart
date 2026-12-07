@@ -97,156 +97,164 @@ class _NutritionistDashboardScreenState
         leading: const DrawerMenuButton(),
         title: const Text('Painel da nutrição'),
       ),
-      body: StreamBuilder<List<Map<String, dynamic>>>(
-        stream: _studentsStream,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(
-                  'Não foi possível carregar seus alunos. Verifique a '
-                  'conexão e tente novamente.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+      body: ScreenWatermark(
+        icon: Icons.restaurant_outlined,
+        child: StreamBuilder<List<Map<String, dynamic>>>(
+          stream: _studentsStream,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Text(
+                    'Não foi possível carregar seus alunos. Verifique a '
+                    'conexão e tente novamente.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
-            );
-          }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final students = snapshot.data!;
-          final uids = [for (final s in students) s['uid'] as String];
-          return FutureBuilder<Map<String, StudentActivity?>>(
-            future: _activityFor(uids),
-            builder: (context, activitySnap) {
-              final activity = activitySnap.data;
-              final now = _now;
-              final week = activity?.values
-                  .where((a) => (a?.countThisWeek ?? 0) > 0)
-                  .length;
-              final attention = activity == null
-                  ? null
-                  : students
-                        .where(
-                          (s) =>
-                              activity[s['uid']]?.needsAttentionAt(now) ??
-                              false,
-                        )
-                        .length;
-              final noPlan = activity == null
-                  ? null
-                  : students
-                        .where(
-                          (s) =>
-                              activity[s['uid']]?.statusAt(now) ==
-                              StudentStatus.noPlan,
-                        )
-                        .length;
-              final code = profile.inviteCode ?? '';
-              return RefreshIndicator(
-                onRefresh: () => _refresh(uids),
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                  children: staggered([
-                    DashboardGreeting(name: profile.name, now: now),
-                    const SizedBox(height: 16),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: DashboardStatTile(
-                            key: const ValueKey('stat-students'),
-                            value: '${students.length}',
-                            label: students.length == 1 ? 'aluno' : 'alunos',
-                            icon: Icons.groups_outlined,
-                            onTap: () =>
-                                setState(() => _filter = StudentListFilter.all),
-                          ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final students = snapshot.data!;
+            final uids = [for (final s in students) s['uid'] as String];
+            return FutureBuilder<Map<String, StudentActivity?>>(
+              future: _activityFor(uids),
+              builder: (context, activitySnap) {
+                final activity = activitySnap.data;
+                final now = _now;
+                final week = activity?.values
+                    .where((a) => (a?.countThisWeek ?? 0) > 0)
+                    .length;
+                final attention = activity == null
+                    ? null
+                    : students
+                          .where(
+                            (s) =>
+                                activity[s['uid']]?.needsAttentionAt(now) ??
+                                false,
+                          )
+                          .length;
+                final noPlan = activity == null
+                    ? null
+                    : students
+                          .where(
+                            (s) =>
+                                activity[s['uid']]?.statusAt(now) ==
+                                StudentStatus.noPlan,
+                          )
+                          .length;
+                final code = profile.inviteCode ?? '';
+                return RefreshIndicator(
+                  onRefresh: () => _refresh(uids),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    children: staggered([
+                      DashboardGreeting(name: profile.name, now: now),
+                      const SizedBox(height: 16),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: DashboardStatTile(
+                                key: const ValueKey('stat-students'),
+                                value: '${students.length}',
+                                label: students.length == 1
+                                    ? 'aluno'
+                                    : 'alunos',
+                                icon: Icons.groups_outlined,
+                                onTap: () => setState(
+                                  () => _filter = StudentListFilter.all,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: DashboardStatTile(
+                                key: const ValueKey('stat-week'),
+                                value: week == null ? '–' : '$week',
+                                label: 'registraram refeição na semana',
+                                icon: Icons.restaurant_outlined,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: DashboardStatTile(
+                                key: const ValueKey('stat-attention'),
+                                value: attention == null ? '–' : '$attention',
+                                label: 'precisam de atenção',
+                                icon: Icons.warning_amber_rounded,
+                                highlight: (attention ?? 0) > 0,
+                                onTap: () => setState(
+                                  () => _filter = StudentListFilter.attention,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: DashboardStatTile(
-                            key: const ValueKey('stat-week'),
-                            value: week == null ? '–' : '$week',
-                            label: 'registraram refeição na semana',
-                            icon: Icons.restaurant_outlined,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: DashboardStatTile(
-                            key: const ValueKey('stat-attention'),
-                            value: attention == null ? '–' : '$attention',
-                            label: 'precisam de atenção',
-                            icon: Icons.priority_high,
-                            highlight: (attention ?? 0) > 0,
+                      ),
+                      if ((noPlan ?? 0) > 0) ...[
+                        const SizedBox(height: 12),
+                        Card(
+                          margin: EdgeInsets.zero,
+                          child: ListTile(
+                            key: const ValueKey('no-plan-hint'),
+                            leading: Icon(
+                              Icons.assignment_late_outlined,
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                            title: Text(
+                              noPlan == 1
+                                  ? '1 aluno sem plano alimentar'
+                                  : '$noPlan alunos sem plano alimentar',
+                            ),
+                            subtitle: const Text('Toque para ver quem são.'),
+                            trailing: const Icon(Icons.chevron_right),
                             onTap: () => setState(
-                              () => _filter = StudentListFilter.attention,
+                              () => _filter = StudentListFilter.noPlan,
                             ),
                           ),
                         ),
                       ],
-                    ),
-                    if ((noPlan ?? 0) > 0) ...[
                       const SizedBox(height: 12),
-                      Card(
-                        margin: EdgeInsets.zero,
-                        child: ListTile(
-                          key: const ValueKey('no-plan-hint'),
-                          leading: Icon(
-                            Icons.assignment_late_outlined,
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                          title: Text(
-                            noPlan == 1
-                                ? '1 aluno sem plano alimentar'
-                                : '$noPlan alunos sem plano alimentar',
-                          ),
-                          subtitle: const Text('Toque para ver quem são.'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => setState(
-                            () => _filter = StudentListFilter.noPlan,
+                      ProfessionalInviteCard(
+                        code: code,
+                        shareText:
+                            'Sou sua nutricionista no NewFitness. Instale o app, '
+                            'entre na sua conta e, no Perfil, use o meu código '
+                            'de convite: $code',
+                      ),
+                      ProfessionalStudentList(
+                        students: students,
+                        activity: activity,
+                        now: now,
+                        query: _query,
+                        filter: _filter,
+                        noPlanLabel: 'Sem plano alimentar',
+                        onQueryChanged: (v) => setState(() => _query = v),
+                        onFilterChanged: (f) => setState(() => _filter = f),
+                        statusLine: _statusLine,
+                        onOpen: (s) => context.push(
+                          AppRoutes.nutritionistStudent,
+                          extra: NutritionStudentDetailArgs(
+                            uid: s['uid'] as String,
+                            name: s['name'] as String? ?? '',
                           ),
                         ),
                       ),
-                    ],
-                    const SizedBox(height: 12),
-                    ProfessionalInviteCard(
-                      code: code,
-                      shareText:
-                          'Sou sua nutricionista no NewFitness. Instale o app, '
-                          'entre na sua conta e, no Perfil, use o meu código '
-                          'de convite: $code',
-                    ),
-                    ProfessionalStudentList(
-                      students: students,
-                      activity: activity,
-                      now: now,
-                      query: _query,
-                      filter: _filter,
-                      noPlanLabel: 'Sem plano alimentar',
-                      onQueryChanged: (v) => setState(() => _query = v),
-                      onFilterChanged: (f) => setState(() => _filter = f),
-                      statusLine: _statusLine,
-                      onOpen: (s) => context.push(
-                        AppRoutes.nutritionistStudent,
-                        extra: NutritionStudentDetailArgs(
-                          uid: s['uid'] as String,
-                          name: s['name'] as String? ?? '',
-                        ),
-                      ),
-                    ),
-                  ]),
-                ),
-              );
-            },
-          );
-        },
+                    ]),
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

@@ -10,6 +10,7 @@ import 'package:newfitness/features/finance/logic/subscription_labels.dart';
 import 'package:newfitness/shared/models/subscription.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/services/firestore_service.dart';
+import 'package:newfitness/app/widgets/effects.dart';
 
 /// Financeiro: mensalidade recorrente via Mercado Pago (ver
 /// `functions/src/mercadopago.ts`). Aluno assina/acompanha o próprio
@@ -30,9 +31,12 @@ class FinanceScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Financeiro')),
-      body: profile.role == UserRole.instructor
-          ? _InstructorFinanceView(instructorUid: uid)
-          : _StudentFinanceView(studentUid: uid),
+      body: ScreenWatermark(
+        icon: Icons.payments_outlined,
+        child: profile.role == UserRole.instructor
+            ? _InstructorFinanceView(instructorUid: uid)
+            : _StudentFinanceView(studentUid: uid),
+      ),
     );
   }
 }

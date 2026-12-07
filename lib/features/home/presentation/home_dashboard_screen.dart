@@ -59,14 +59,17 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
         leading: const DrawerMenuButton(),
         title: const Text('NewFitness'),
       ),
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 300),
-        child: isInstructor
-            ? _InstructorHomeBody(
-                key: ValueKey(profile?.uid),
-                profile: profile!,
-              )
-            : _StudentHomeBody(key: ValueKey(profile?.uid), profile: profile),
+      body: ScreenWatermark(
+        icon: Icons.fitness_center,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          child: isInstructor
+              ? _InstructorHomeBody(
+                  key: ValueKey(profile?.uid),
+                  profile: profile!,
+                )
+              : _StudentHomeBody(key: ValueKey(profile?.uid), profile: profile),
+        ),
       ),
     );
   }

@@ -88,7 +88,8 @@ List<Widget> staggered(List<Widget> children) => [
 // Troca de aba
 // ---------------------------------------------------------------------------
 
-/// Esmaece a aba nova ao trocar de [index] (menu lateral / barra de abas).
+/// Ao trocar de [index] (menu lateral / barra de abas), a aba nova entra
+/// clareando, subindo um pouco e crescendo levemente.
 class TabFade extends StatefulWidget {
   const TabFade({super.key, required this.index, required this.child});
 
@@ -102,8 +103,12 @@ class TabFade extends StatefulWidget {
 class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 240),
+    duration: const Duration(milliseconds: 320),
     value: 1,
+  );
+  late final Animation<double> _t = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOutCubic,
   );
 
   @override
@@ -122,9 +127,97 @@ class _TabFadeState extends State<TabFade> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-    opacity: CurvedAnimation(parent: _c, curve: Curves.easeOut),
-    child: widget.child,
+    opacity: _t,
+    child: AnimatedBuilder(
+      animation: _t,
+      child: widget.child,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, 24 * (1 - _t.value)),
+        child: Transform.scale(scale: 0.98 + 0.02 * _t.value, child: child),
+      ),
+    ),
   );
+}
+
+// ---------------------------------------------------------------------------
+// Marca d'água
+// ---------------------------------------------------------------------------
+
+/// Ícone grande e bem clarinho no canto da tela, atrás do conteúdo: mostra
+/// de relance em que parte do app a pessoa está (treino, nutrição...).
+class ScreenWatermark extends StatelessWidget {
+  const ScreenWatermark({
+    super.key,
+    required this.icon,
+    required this.child,
+    this.size = 280,
+  });
+
+  final IconData icon;
+  final Widget child;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Stack(
+      children: [
+        Positioned(
+          right: -size * 0.22,
+          bottom: -size * 0.12,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: Transform.rotate(
+                angle: -0.35,
+                child: Icon(
+                  icon,
+                  size: size,
+                  color: color.withValues(alpha: 0.06),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(child: child),
+      ],
+    );
+  }
+}
+
+/// Mesma ideia dentro de um cartão: ícone clarinho no canto direito. O
+/// cartão precisa cortar o que passa da borda (`clipBehavior`).
+class CardWatermark extends StatelessWidget {
+  const CardWatermark({
+    super.key,
+    required this.icon,
+    required this.child,
+    this.size = 72,
+    this.color,
+  });
+
+  final IconData icon;
+  final Widget child;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? Theme.of(context).colorScheme.primary;
+    return Stack(
+      children: [
+        Positioned(
+          right: -size * 0.2,
+          bottom: -size * 0.2,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: Icon(icon, size: size, color: c.withValues(alpha: 0.10)),
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------

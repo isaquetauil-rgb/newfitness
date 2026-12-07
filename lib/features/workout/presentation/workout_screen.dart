@@ -95,15 +95,18 @@ class WorkoutScreen extends StatelessWidget {
               ]
             : null,
       ),
-      body: workout.hasActiveWorkout
-          ? Column(
-              children: [
-                // Fica fixo no topo enquanto a lista rola.
-                RestTimerBar(controller: workout.restTimer),
-                const Expanded(child: _ActiveWorkoutBody()),
-              ],
-            )
-          : const _StartWorkoutBody(),
+      body: ScreenWatermark(
+        icon: Icons.timer_outlined,
+        child: workout.hasActiveWorkout
+            ? Column(
+                children: [
+                  // Fica fixo no topo enquanto a lista rola.
+                  RestTimerBar(controller: workout.restTimer),
+                  const Expanded(child: _ActiveWorkoutBody()),
+                ],
+              )
+            : const _StartWorkoutBody(),
+      ),
       floatingActionButton: workout.hasActiveWorkout
           ? FloatingActionButton.extended(
               onPressed: workout.isSaving

@@ -12,6 +12,7 @@ import 'package:newfitness/shared/models/subscription.dart';
 import 'package:newfitness/shared/models/training_plan.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/services/firestore_service.dart';
+import 'package:newfitness/app/widgets/effects.dart';
 
 /// Contratos ativos: com quem a pessoa tem vínculo hoje e o que está valendo.
 /// Aluno: personal (plano de treino), nutricionista (plano alimentar) e a
@@ -28,14 +29,17 @@ class ActiveContractsScreen extends StatelessWidget {
     final db = firestoreService ?? getIt<FirestoreService>();
     return Scaffold(
       appBar: AppBar(title: const Text('Contratos ativos')),
-      body: profile == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: profile.role == UserRole.student
-                  ? _student(context, db, profile)
-                  : _professional(context, db, profile),
-            ),
+      body: ScreenWatermark(
+        icon: Icons.handshake_outlined,
+        child: profile == null
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: profile.role == UserRole.student
+                    ? _student(context, db, profile)
+                    : _professional(context, db, profile),
+              ),
+      ),
     );
   }
 

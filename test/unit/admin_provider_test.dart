@@ -180,4 +180,67 @@ void main() {
       throwsA(isA<TimeoutException>()),
     );
   });
+
+  test(
+    'loadStats: sem a função, conta no app o que o admin pode ler',
+    () async {
+      final functionsClient = MockFunctionsClient();
+      provider = AdminProvider(
+        firestoreService: firestoreService,
+        functionsClient: functionsClient,
+      );
+      when(() => functionsClient.call('getAdminStats', any()))
+          .thenThrow(Exception('not-found'));
+      when(() => firestoreService.getAllUsers()).thenAnswer(
+        (_) async => const [
+          UserProfile(uid: 'a', name: 'A', email: 'a@x'),
+          UserProfile(uid: 'b', name: 'B', email: 'b@x'),
+          UserProfile(
+            uid: 'p',
+            name: 'P',
+            email: 'p@x',
+            role: UserRole.instructor,
+          ),
+          UserProfile(
+            uid: 'n',
+            name: 'N',
+            email: 'n@x',
+            role: UserRole.nutritionist,
+          ),
+        ],
+      );
+      when(() => firestoreService.watchExercises()).thenAnswer(
+        (_) => Stream.value(const [
+          Exercise(
+            id: 'e1',
+            name: 'E1',
+            muscleGroup: 'Peito',
+            equipment: '',
+            description: '',
+            videoUrl: '',
+          ),
+          Exercise(
+            id: 'e2',
+            name: 'E2',
+            muscleGroup: 'Peito',
+            equipment: '',
+            description: '',
+            videoUrl: '',
+            archived: true,
+          ),
+        ]),
+      );
+
+      final stats = await provider.loadStats();
+
+      expect(stats.fromServer, isFalse);
+      expect(stats.totalUsers, 4);
+      expect(stats.totalStudents, 2);
+      expect(stats.totalInstructors, 1);
+      expect(stats.totalNutritionists, 1);
+      expect(stats.totalExercises, 1);
+      expect(stats.totalWorkoutsLogged, isNull);
+      expect(stats.activeSubscriptions, isNull);
+    },
+  );
 }
