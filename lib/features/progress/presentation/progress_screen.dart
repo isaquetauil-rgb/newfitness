@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -16,6 +15,7 @@ import 'package:newfitness/app/widgets/effects.dart';
 
 import 'body_progress_screen.dart';
 import 'exercise_progress_list.dart';
+import 'volume_by_workout_chart.dart';
 import 'workout_details.dart';
 
 class ProgressScreen extends StatefulWidget {
@@ -173,11 +173,14 @@ class _WorkoutProgressTab extends StatelessWidget {
                     'Volume por treino (kg)',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 220,
-                    child: _VolumeChart(workouts: workouts),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Cada treino comparado com ele mesmo. Toque para mostrar '
+                    'ou esconder.',
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
                   ),
+                  const SizedBox(height: 10),
+                  VolumeByWorkoutChart(workouts: workouts),
                   const SizedBox(height: 24),
                   const Text(
                     'Histórico',
@@ -301,119 +304,6 @@ class _SummaryRow extends StatelessWidget {
   }
 }
 
-class _VolumeChart extends StatelessWidget {
-  final List<Workout> workouts;
-
-  const _VolumeChart({required this.workouts});
-
-  @override
-  Widget build(BuildContext context) {
-    final points = workouts.asMap().entries.map((entry) {
-      return FlSpot(entry.key.toDouble(), entry.value.totalVolume);
-    }).toList();
-
-    final scale = _AxisScale.forMax(
-      points.fold<double>(0, (m, p) => p.y > m ? p.y : m),
-    );
-
-    return LineChart(
-      LineChartData(
-        minY: 0,
-        maxY: scale.max,
-        gridData: FlGridData(
-          drawVerticalLine: false,
-          horizontalInterval: scale.interval,
-          getDrawingHorizontalLine: (_) => FlLine(
-            color: Colors.grey.withValues(alpha: 0.15),
-            strokeWidth: 1,
-          ),
-        ),
-        lineTouchData: LineTouchData(
-          touchTooltipData: LineTouchTooltipData(
-            getTooltipItems: (spots) => [
-              for (final spot in spots)
-                LineTooltipItem(
-                  '${formatKgCompact(spot.y)}\n'
-                  '${DateFormat('dd/MM').format(workouts[spot.x.toInt()].date)}',
-                  const TextStyle(fontWeight: FontWeight.w600),
-                ),
-            ],
-          ),
-        ),
-        titlesData: FlTitlesData(
-          topTitles: const AxisTitles(
-            sideTitles: SideTitles(showTitles: false),
-          ),
-          rightTitles: const AxisTitles(
-            sideTitles: SideTitles(showTitles: false),
-          ),
-          leftTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              reservedSize: 44,
-              interval: scale.interval,
-              // Só os degraus redondos ("2 mil", "4 mil"...): sem o valor do
-              // ponto mais alto encavalado em cima do degrau vizinho.
-              getTitlesWidget: (value, meta) {
-                final step = value / scale.interval;
-                if ((step - step.round()).abs() > 0.001) {
-                  return const SizedBox.shrink();
-                }
-                return SideTitleWidget(
-                  axisSide: meta.axisSide,
-                  child: Text(
-                    formatAxisKg(value),
-                    style: const TextStyle(fontSize: 10),
-                  ),
-                );
-              },
-            ),
-          ),
-          bottomTitles: AxisTitles(
-            sideTitles: SideTitles(
-              showTitles: true,
-              getTitlesWidget: (value, meta) {
-                final i = value.toInt();
-                if (i < 0 || i >= workouts.length) {
-                  return const SizedBox.shrink();
-                }
-                return Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    DateFormat('dd/MM').format(workouts[i].date),
-                    style: const TextStyle(fontSize: 10),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-        borderData: FlBorderData(show: false),
-        lineBarsData: [
-          LineChartBarData(
-            spots: points,
-            isCurved: true,
-            preventCurveOverShooting: true,
-            barWidth: 3,
-            dotData: const FlDotData(show: true),
-            belowBarData: BarAreaData(
-              show: true,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Explica o volume com uma conta de verdade do último treino do aluno.
 void _showVolumeHelp(BuildContext context, List<Workout> workouts) {
   VolumeExample? example;
@@ -495,36 +385,6 @@ void _showVolumeHelp(BuildContext context, List<Workout> workouts) {
       );
     },
   );
-}
-
-/// Escala do eixo do volume: começa em 0 e sobe em degraus redondos
-/// (1, 2, 2,5 ou 5 × 10^n), com folga acima do maior treino.
-class _AxisScale {
-  const _AxisScale(this.max, this.interval);
-
-  final double max;
-  final double interval;
-
-  factory _AxisScale.forMax(double highest) {
-    if (highest <= 0) return const _AxisScale(1000, 250);
-    final raw = highest / 4;
-    var magnitude = 1.0;
-    while (magnitude * 10 <= raw) {
-      magnitude *= 10;
-    }
-    final interval = [
-      1.0,
-      2.0,
-      2.5,
-      5.0,
-      10.0,
-    ].map((f) => f * magnitude).firstWhere((step) => step >= raw);
-    final steps = (highest / interval).ceil();
-    return _AxisScale(
-      interval * (steps + (highest % interval == 0 ? 1 : 0)),
-      interval,
-    );
-  }
 }
 
 class _WorkoutHistoryTile extends StatelessWidget {
