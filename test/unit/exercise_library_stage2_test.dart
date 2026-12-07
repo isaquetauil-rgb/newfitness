@@ -206,7 +206,7 @@ void main() {
       for (final id in sampleExerciseCorrections.keys) {
         expect(ids, contains(id));
       }
-      expect(sampleExercises.length, 123); // 67 + 4 (Etapa 2) + 52 (Etapa 3)
+      expect(sampleExercises.length, 124); // 67 + 4 (Etapa 2) + 53 (Etapa 3)
     });
 
     test('unilaterais, prancha por tempo e as 4 versões gerais novas', () {
@@ -285,10 +285,10 @@ void main() {
     test('mesmos dias, exercícios e prescrições', () {
       expect(plan.title, 'Treino Matheus');
       expect(plan.workouts.map((w) => w.exercises.length).toList(), [
-        9,
-        6,
         8,
-        5,
+        8,
+        7,
+        9,
         8,
       ]);
       final first = plan.workouts.first.exercises.first;

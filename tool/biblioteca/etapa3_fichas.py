@@ -732,6 +732,21 @@ novo('stair_climber', 'Escada (simulador)', 'Escada ergométrica',
      ['escada', 'simulador de escada', 'cardio', 'glúteos'],
      ['elliptical', 'treadmill_run_walk', 'step_up'], 1, '', 0, timed=True, duration=900, load='nenhuma')
 
+# ----- Bloco C: tibial (pedido em 2026-12-07 para o plano do Mattheus) ------------
+novo('tibialis_raise', 'Elevação de ponta de pé (tibial)', 'Dorsiflexão em pé na parede',
+     'Panturrilha', [], 'Peso corporal', 'forca',
+     'Dorsiflexão', 'iniciante', False,
+     'Subir a ponta dos pés com as costas apoiadas na parede, para o tibial anterior (frente da canela).',
+     ['Encoste as costas e o quadril na parede, com os calcanhares a um passo dela.',
+      'Com as pernas estendidas, suba a ponta dos pés o mais alto que conseguir, apoiado só nos calcanhares.',
+      'Segure um segundo e desça devagar, sem encostar a ponta dos pés com força no chão.'],
+     ['Dobrar os joelhos para ajudar.',
+      'Descer de uma vez.',
+      'Afastar o quadril da parede.'],
+     'Comece sem carga; para dificultar, afaste mais os pés da parede. Pare se sentir dor na frente do tornozelo.',
+     ['tibial', 'tibial anterior', 'canela', 'dorsiflexão', 'canelite'],
+     ['single_leg_calf_raise', 'calf_raise'], 2, '15-20', 45, load='peso do corpo', bloco='C')
+
 # ----- Bloco B: versões gerais de exercícios do plano do Mattheus ------------------
 novo('pendulum_squat', 'Agachamento pêndulo', 'Pêndulo',
      'Quadríceps', ['Glúteos', 'Adutores'], 'Máquina', 'forca',
@@ -1096,4 +1111,4 @@ if __name__ == '__main__':
     path = os.path.join(here, 'etapa3_fichas.json')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
-    print(f'novos {len(novos)} (A {list(blocos.values()).count("A")}, B {list(blocos.values()).count("B")}) · existentes {len(EXIST)} -> {path}')
+    print(f'novos {len(novos)} (A {list(blocos.values()).count("A")}, B {list(blocos.values()).count("B")}, C {list(blocos.values()).count("C")}) · existentes {len(EXIST)} -> {path}')

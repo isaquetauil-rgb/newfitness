@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
+import 'package:newfitness/features/body_map/logic/muscle_map_logic.dart';
 import 'package:newfitness/features/exercises/logic/exercise_filter.dart';
 import 'package:newfitness/features/exercises/logic/exercise_provider.dart';
 import 'package:newfitness/features/exercises/logic/exercise_search.dart';
@@ -365,11 +366,47 @@ void main() {
       }
     }
     expect(plan.workouts.map((w) => w.exercises.length).toList(), [
-      9,
-      6,
       8,
-      5,
+      8,
+      7,
+      9,
       8,
     ]);
+  });
+
+  test('plano do Mattheus (dez/2026): todo músculo do mapa é trabalhado em '
+      'algum dia, sem corrida e com descanso de 60 s nos dias pedidos', () {
+    final plan = TrainingPlan.fromMap(
+      'plano',
+      Map<String, dynamic>.from(fixture['plan'] as Map),
+    );
+    final lib = {
+      for (final e in [...customs(), ...sampleExercises]) e.id: e,
+    };
+    final covered = <MuscleRegion>{};
+    for (final w in plan.workouts) {
+      for (final e in w.exercises) {
+        covered.addAll(regionWeights(lib[e.exerciseId]!).keys);
+      }
+    }
+    expect(MuscleRegion.values.toSet().difference(covered), isEmpty);
+    for (final w in plan.workouts) {
+      expect(
+        w.exercises.map((e) => e.exerciseId),
+        isNot(contains('pt_corrida_caminhada')),
+        reason: w.label,
+      );
+      if (!w.label.startsWith('Sexta')) {
+        for (final e in w.exercises) {
+          expect(e.restSeconds, 60, reason: '${w.label}: ${e.exerciseName}');
+        }
+      }
+    }
+    final sexta = plan.workouts.firstWhere((w) => w.label.startsWith('Sexta'));
+    expect(sexta.exercises.first.exerciseId, 'cable_external_rotation');
+    expect(
+      sexta.exercises.map((e) => e.exerciseId),
+      containsAll(['incline_dumbbell_fly', 'cable_pullover', 'side_plank']),
+    );
   });
 }

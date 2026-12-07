@@ -14,7 +14,7 @@
             "targetSets": 3,
             "targetReps": "10",
             "targetWeightsKg": "25",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Pegada aberta",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -25,7 +25,7 @@
             "targetSets": 3,
             "targetReps": "10",
             "targetWeightsKg": "25",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": null,
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -36,7 +36,7 @@
             "targetSets": 4,
             "targetReps": "8-10",
             "targetWeightsKg": "25",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Pirâmide: 25/30 kg",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -47,7 +47,7 @@
             "targetSets": 3,
             "targetReps": "10",
             "targetWeightsKg": "10",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Carga em cada lado da barra. Pirâmide: 10/15 kg",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -95,17 +95,6 @@
             "notes": null,
             "replacedExerciseId": null,
             "replacedExerciseName": null
-          },
-          {
-            "exerciseId": "pt_corrida_caminhada",
-            "exerciseName": "Corrida/caminhada",
-            "targetSets": 1,
-            "targetReps": "30-40 min",
-            "targetWeightsKg": "",
-            "restSeconds": 0,
-            "notes": "Por tempo",
-            "replacedExerciseId": null,
-            "replacedExerciseName": null
           }
         ]
       },
@@ -129,7 +118,7 @@
             "targetSets": 3,
             "targetReps": "8-12",
             "targetWeightsKg": "15",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Com barra. Pirâmide: 15/20/25 kg",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -151,7 +140,7 @@
             "targetSets": 3,
             "targetReps": "12-15",
             "targetWeightsKg": "12",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Pirâmide: 12/14 kg",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -177,6 +166,28 @@
             "notes": "Pirâmide: 25/30/35 kg",
             "replacedExerciseId": null,
             "replacedExerciseName": null
+          },
+          {
+            "exerciseId": "plank",
+            "targetSets": 3,
+            "targetReps": "30-45 s",
+            "targetWeightsKg": "",
+            "restSeconds": 60,
+            "notes": "Abdômen. Por tempo: segure a posição.",
+            "replacedExerciseId": null,
+            "replacedExerciseName": null,
+            "exerciseName": "Prancha abdominal"
+          },
+          {
+            "exerciseId": "leg_raise",
+            "targetSets": 3,
+            "targetReps": "12",
+            "targetWeightsKg": "",
+            "restSeconds": 60,
+            "notes": "Abdômen inferior e flexores do quadril.",
+            "replacedExerciseId": null,
+            "replacedExerciseName": null,
+            "exerciseName": "Elevação de pernas"
           }
         ]
       },
@@ -189,7 +200,7 @@
             "targetSets": 4,
             "targetReps": "10-12",
             "targetWeightsKg": "12",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Pirâmide: 12/12/14/16 kg",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -200,7 +211,7 @@
             "targetSets": 3,
             "targetReps": "10-12",
             "targetWeightsKg": "12",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Pirâmide: 12/14/16 kg",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -259,23 +270,23 @@
             "notes": "Pirâmide: 5/10 kg",
             "replacedExerciseId": null,
             "replacedExerciseName": null
-          },
-          {
-            "exerciseId": "pt_corrida_caminhada",
-            "exerciseName": "Corrida/caminhada",
-            "targetSets": 1,
-            "targetReps": "25-30 min",
-            "targetWeightsKg": "",
-            "restSeconds": 0,
-            "notes": "Por tempo",
-            "replacedExerciseId": null,
-            "replacedExerciseName": null
           }
         ]
       },
       {
         "label": "Sexta – Ombros",
         "exercises": [
+          {
+            "exerciseId": "cable_external_rotation",
+            "targetSets": 2,
+            "targetReps": "15",
+            "targetWeightsKg": "",
+            "restSeconds": 45,
+            "notes": "Aquecimento do manguito rotador, carga leve.",
+            "replacedExerciseId": null,
+            "replacedExerciseName": null,
+            "exerciseName": "Rotação externa na polia"
+          },
           {
             "exerciseId": "dumbbell_shoulder_press",
             "exerciseName": "Desenvolvimento com halteres",
@@ -330,6 +341,39 @@
             "notes": "Pirâmide: 12/14 kg",
             "replacedExerciseId": null,
             "replacedExerciseName": null
+          },
+          {
+            "exerciseId": "incline_dumbbell_fly",
+            "targetSets": 3,
+            "targetReps": "12",
+            "targetWeightsKg": "",
+            "restSeconds": 60,
+            "notes": "Carga livre.",
+            "replacedExerciseId": null,
+            "replacedExerciseName": null,
+            "exerciseName": "Crucifixo inclinado com halteres"
+          },
+          {
+            "exerciseId": "cable_pullover",
+            "targetSets": 3,
+            "targetReps": "12-15",
+            "targetWeightsKg": "",
+            "restSeconds": 60,
+            "notes": "Serrátil e dorsal. Braços quase estendidos.",
+            "replacedExerciseId": null,
+            "replacedExerciseName": null,
+            "exerciseName": "Pullover na polia"
+          },
+          {
+            "exerciseId": "side_plank",
+            "targetSets": 3,
+            "targetReps": "30 s cada lado",
+            "targetWeightsKg": "",
+            "restSeconds": 45,
+            "notes": "Oblíquos.",
+            "replacedExerciseId": null,
+            "replacedExerciseName": null,
+            "exerciseName": "Prancha lateral"
           }
         ]
       },
@@ -342,7 +386,7 @@
             "targetSets": 0,
             "targetReps": "",
             "targetWeightsKg": "",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Em aberto: séries, repetições e carga você define no treino.",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -353,7 +397,7 @@
             "targetSets": 0,
             "targetReps": "",
             "targetWeightsKg": "",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Em aberto: séries, repetições e carga você define no treino.",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -386,7 +430,7 @@
             "targetSets": 0,
             "targetReps": "",
             "targetWeightsKg": "",
-            "restSeconds": 90,
+            "restSeconds": 60,
             "notes": "Em aberto: séries, repetições e carga você define no treino.",
             "replacedExerciseId": null,
             "replacedExerciseName": null
@@ -414,15 +458,15 @@
             "replacedExerciseName": null
           },
           {
-            "exerciseId": "pt_corrida_caminhada",
-            "exerciseName": "Corrida/caminhada",
-            "targetSets": 1,
-            "targetReps": "40-50 min",
+            "exerciseId": "tibialis_raise",
+            "targetSets": 2,
+            "targetReps": "15-20",
             "targetWeightsKg": "",
-            "restSeconds": 0,
-            "notes": "Por tempo",
+            "restSeconds": 60,
+            "notes": "Tibial (frente da canela). Costas na parede.",
             "replacedExerciseId": null,
-            "replacedExerciseName": null
+            "replacedExerciseName": null,
+            "exerciseName": "Elevação de ponta de pé (tibial)"
           }
         ]
       }

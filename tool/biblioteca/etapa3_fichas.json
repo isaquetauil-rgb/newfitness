@@ -2048,6 +2048,48 @@
    "imageUrls": [],
    "professionalReviewPending": true
   },
+  "tibialis_raise": {
+   "name": "Elevação de ponta de pé (tibial)",
+   "alternateName": "Dorsiflexão em pé na parede",
+   "muscleGroup": "Panturrilha",
+   "secondaryMuscles": [],
+   "equipment": "Peso corporal",
+   "category": "forca",
+   "movementPattern": "Dorsiflexão",
+   "difficultyLevel": "iniciante",
+   "isUnilateral": false,
+   "tracksDuration": false,
+   "description": "Subir a ponta dos pés com as costas apoiadas na parede, para o tibial anterior (frente da canela).",
+   "instructions": [
+    "Encoste as costas e o quadril na parede, com os calcanhares a um passo dela.",
+    "Com as pernas estendidas, suba a ponta dos pés o mais alto que conseguir, apoiado só nos calcanhares.",
+    "Segure um segundo e desça devagar, sem encostar a ponta dos pés com força no chão."
+   ],
+   "commonMistakes": [
+    "Dobrar os joelhos para ajudar.",
+    "Descer de uma vez.",
+    "Afastar o quadril da parede."
+   ],
+   "careNotes": "Comece sem carga; para dificultar, afaste mais os pés da parede. Pare se sentir dor na frente do tornozelo.",
+   "searchTags": [
+    "tibial",
+    "tibial anterior",
+    "canela",
+    "dorsiflexão",
+    "canelite"
+   ],
+   "alternativeExerciseIds": [
+    "single_leg_calf_raise",
+    "calf_raise"
+   ],
+   "defaultSets": 2,
+   "defaultReps": "15-20",
+   "defaultRestSeconds": 45,
+   "loadUnit": "peso do corpo",
+   "videoUrl": "https://www.youtube.com/watch?v=iNwQVYTmbpQ",
+   "imageUrls": [],
+   "professionalReviewPending": true
+  },
   "pendulum_squat": {
    "name": "Agachamento pêndulo",
    "alternateName": "Pêndulo",
@@ -2402,6 +2444,7 @@
   "elliptical": "A",
   "rowing_machine": "A",
   "stair_climber": "A",
+  "tibialis_raise": "C",
   "pendulum_squat": "B",
   "hip_adduction": "B",
   "treadmill_run_walk": "B",

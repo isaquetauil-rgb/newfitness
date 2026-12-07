@@ -28,12 +28,12 @@ void main() {
     );
   });
 
-  test('123 exercícios gerais (71 + 52 novos), sem IDs ou nomes repetidos', () {
-    expect(novos.length, 52);
-    expect(sampleExercises.length, 123);
-    expect(byId.length, 123);
+  test('124 exercícios gerais (71 + 53 novos), sem IDs ou nomes repetidos', () {
+    expect(novos.length, 53);
+    expect(sampleExercises.length, 124);
+    expect(byId.length, 124);
     final names = sampleExercises.map((e) => e.name.toLowerCase()).toSet();
-    expect(names.length, 123);
+    expect(names.length, 124);
     for (final id in stage3ExerciseFills.keys) {
       expect(novos, isNot(contains(id)), reason: 'novo não sobrescreve $id');
     }
@@ -67,9 +67,9 @@ void main() {
     ]);
   });
 
-  test('os 56 vídeos aprovados: todos de exercícios gerais novos e do '
+  test('os 57 vídeos aprovados: todos de exercícios gerais novos e do '
       'YouTube', () {
-    expect(approvedVideos.length, 56);
+    expect(approvedVideos.length, 57);
     for (final entry in approvedVideos.entries) {
       expect(byId[entry.key]!.videoUrl, entry.value, reason: entry.key);
       expect(
