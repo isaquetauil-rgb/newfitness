@@ -104,5 +104,17 @@ PlateLoad loadPlates(double targetKg, PlateSetup setup) {
   );
 }
 
+/// Maior peso total que dá para montar com [setup] sem passar de
+/// [targetKg]. Abaixo do peso da barra (ou sem anilhas) devolve o próprio
+/// [targetKg]: não há o que arredondar.
+double achievableAtMost(double targetKg, PlateSetup setup) {
+  if (targetKg <= setup.barKg) return targetKg;
+  for (var k = 0; k < 4000; k++) {
+    final achieved = loadPlates(targetKg - 0.25 * k, setup).achievedKg;
+    if (achieved <= targetKg + 1e-9) return achieved;
+  }
+  return setup.barKg;
+}
+
 /// "62,5 kg", "20 kg", "1,25 kg" (ver [formatKg]).
 String plateKg(double kg) => formatKg(kg);

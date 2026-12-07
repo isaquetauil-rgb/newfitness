@@ -2,10 +2,13 @@
 /// Lógica pura: sem Flutter e sem Firebase.
 library;
 
+import 'package:newfitness/features/workout/logic/plate_calculator.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 import 'package:newfitness/shared/models/logged_exercise.dart';
 import 'package:newfitness/shared/models/training_plan.dart';
+import 'package:newfitness/shared/models/plate_setup.dart';
 import 'package:newfitness/shared/models/workout.dart';
+import 'package:newfitness/shared/utils/format.dart';
 
 import 'progression_rule.dart';
 import 'suggest_next.dart';
@@ -73,5 +76,23 @@ ProgressionSuggestion? suggestionForLogged(
     bodyweight: library?.loadUnit == 'peso do corpo',
     tracksDuration: library?.tracksDuration ?? false,
     tracksDistance: library?.tracksDistance ?? false,
+  );
+}
+
+/// Exercício de barra: troca a carga sugerida pelo maior peso que as
+/// anilhas do aluno montam SEM PASSAR da sugestão (subir sozinho poderia
+/// aumentar a carga quando a regra mandou manter). O motivo explica a troca.
+ProgressionSuggestion fitSuggestionToPlates(
+  ProgressionSuggestion suggestion,
+  PlateSetup setup,
+) {
+  final kg = achievableAtMost(suggestion.weightKg, setup);
+  if ((kg - suggestion.weightKg).abs() < 0.001) return suggestion;
+  return ProgressionSuggestion(
+    weightKg: kg,
+    targetReps: suggestion.targetReps,
+    reason:
+        '${suggestion.reason} Com as suas anilhas, o mais perto sem passar '
+        'é ${formatKg(kg)}.',
   );
 }

@@ -432,13 +432,20 @@ class _ActiveWorkoutBodyState extends State<_ActiveWorkoutBody> {
     // Sugestão de carga por exercício; preenche os campos uma vez.
     final suggestions = <int, ProgressionSuggestion>{};
     if (history.isNotEmpty) {
+      final plateSetup =
+          context.read<AuthProvider>().profile?.plateSetup ??
+          const PlateSetup();
       for (int i = 0; i < exercises.length; i++) {
         final s = suggestionForLogged(
           exercises[i],
           history,
           library: library[exercises[i].exerciseId],
         );
-        if (s != null) suggestions[i] = s;
+        if (s == null) continue;
+        // Barra: carga que fecha com as anilhas (sem passar da sugestão).
+        suggestions[i] = barbellIds.contains(exercises[i].exerciseId)
+            ? fitSuggestionToPlates(s, plateSetup)
+            : s;
       }
       if (suggestions.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
