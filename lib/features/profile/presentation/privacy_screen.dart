@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:newfitness/core/error/app_exception.dart';
 import 'package:newfitness/core/network/functions_client.dart';
+import 'package:newfitness/features/account/presentation/account_deletion_card.dart';
 
 /// Resultado da Cloud Function `exportMyData`.
 class DataExport {
@@ -59,7 +60,15 @@ Future<DataExport> _callExportFunction() async => DataExport.fromMap(
 /// Perfil > Privacidade: "Exportar meus dados" (uma vez por dia; links
 /// valem 1 hora).
 class PrivacyScreen extends StatefulWidget {
-  const PrivacyScreen({super.key, this.exporter, this.openUrl});
+  const PrivacyScreen({
+    super.key,
+    this.exporter,
+    this.openUrl,
+    this.deletionRequester,
+  });
+
+  /// Para testes: troca o envio do pedido de exclusão de conta.
+  final AccountDeletionRequester? deletionRequester;
 
   /// Para testes: troca a chamada da Cloud Function.
   final DataExporter? exporter;
@@ -215,6 +224,10 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 32),
+          const Divider(),
+          const SizedBox(height: 16),
+          AccountDeletionCard(requester: widget.deletionRequester),
         ],
       ),
     );

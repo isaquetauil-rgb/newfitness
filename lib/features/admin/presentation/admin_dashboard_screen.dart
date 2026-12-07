@@ -4,20 +4,28 @@ import 'package:provider/provider.dart';
 
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/app/widgets/drawer_menu_button.dart';
+import 'package:newfitness/features/account/logic/account_deletion.dart';
 import 'package:newfitness/features/admin/logic/admin_provider.dart';
+import 'package:newfitness/features/support/data/support_service.dart';
+import 'package:newfitness/shared/models/support.dart';
 import 'package:newfitness/app/widgets/effects.dart';
 
 /// Painel de administração — visível só para o dono do app
 /// (`AuthProvider.isAdmin`). Mostra estatísticas gerais e atalhos para
 /// gerenciar usuários e a biblioteca de exercícios.
 class AdminDashboardScreen extends StatefulWidget {
-  const AdminDashboardScreen({super.key});
+  const AdminDashboardScreen({super.key, this.supportThreads});
+
+  /// Para testes: conversas do canal de apoio (padrão: Firestore).
+  final Stream<List<SupportThread>>? supportThreads;
 
   @override
   State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
 }
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
+  late final Stream<List<SupportThread>> _deletionThreads =
+      widget.supportThreads ?? SupportService().watchThreads();
   late Future<AdminStats> _statsFuture;
 
   @override
@@ -181,6 +189,41 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AppRoutes.adminProfessionalRequests),
               ),
+            ),
+            // Pedidos de exclusão de conta chegam pelo canal de apoio.
+            StreamBuilder<List<SupportThread>>(
+              stream: _deletionThreads,
+              builder: (context, snap) {
+                final pending = [
+                  for (final t in snap.data ?? const <SupportThread>[])
+                    if (isAccountDeletionRequest(t.lastMessage)) t,
+                ];
+                if (pending.isEmpty) return const SizedBox.shrink();
+                final scheme = Theme.of(context).colorScheme;
+                return Card(
+                  key: const ValueKey('deletion-requests'),
+                  color: scheme.errorContainer,
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.person_remove_outlined,
+                      color: scheme.onErrorContainer,
+                    ),
+                    title: Text(
+                      pending.length == 1
+                          ? '1 pedido de exclusão de conta'
+                          : '${pending.length} pedidos de exclusão de conta',
+                      style: TextStyle(color: scheme.onErrorContainer),
+                    ),
+                    subtitle: Text(
+                      '${pending.map((t) => t.name).join(', ')}. Confirme '
+                      'pela conversa e rode tool/excluir_conta.js.',
+                      style: TextStyle(color: scheme.onErrorContainer),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(AppRoutes.adminSupport),
+                  ),
+                );
+              },
             ),
             Card(
               child: ListTile(
