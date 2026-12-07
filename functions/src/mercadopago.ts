@@ -24,10 +24,10 @@ export const mercadoPagoWebhookSecret = defineSecret(
 const MP_API = "https://api.mercadopago.com";
 const MP_TIMEOUT_MS = 15 * 1000;
 
-// TODO: trocar por uma URL https real (ex: o domínio do Firebase Hosting do
-// app, ou uma deep link) antes de ir pra produção — o Mercado Pago exige um
-// `back_url` válido pra redirecionar o aluno depois do checkout.
-const BACK_URL = "https://newfitnessappbr.web.app/pagamento-concluido";
+// Página de volta depois do checkout: `hosting/public/pagamento-concluido/`
+// no Firebase Hosting do projeto. Só funciona depois de publicar o Hosting
+// (`firebase deploy --only hosting`, com autorização do dono do app).
+const BACK_URL = "https://newfitnessappbr.web.app/pagamento-concluido/";
 
 const ACTIVE_MESSAGE =
   "Você já tem uma assinatura ativa. Para mudar a forma de pagamento, " +

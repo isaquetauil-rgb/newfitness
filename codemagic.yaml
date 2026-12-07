@@ -1,0 +1,50 @@
+# Build do app de iPhone no Codemagic (Mac na nuvem), sem precisar de Mac.
+# Guia completo: docs/iphone/README.md
+#
+# Antes de usar, no site do Codemagic:
+#   1. Conectar o repositório do GitHub.
+#   2. Em Team settings > Integrations > Developer Portal, cadastrar a chave
+#      da API do App Store Connect com o nome "newfitness_asc" (precisa da
+#      conta Apple Developer paga).
+#   3. Criar o app no App Store Connect com o Bundle ID com.newfitness.newfitness.
+workflows:
+  ios-testflight:
+    name: iPhone → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: newfitness_asc
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        # Número do app no App Store Connect (Informações do app > Apple ID).
+        APP_STORE_APP_ID: "0000000000"
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.newfitness.newfitness
+    triggering:
+      # Só roda quando alguém aperta "Start new build" no site.
+      events: []
+    scripts:
+      - name: Pacotes do Flutter
+        script: flutter pub get
+      - name: Pods do iOS
+        script: cd ios && pod install --repo-update
+      - name: Assinatura
+        script: xcode-project use-profiles
+      - name: Testes
+        script: flutter test --timeout 60s
+      - name: Gerar o IPA
+        script: |
+          BUILD_NUMBER=$(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APP_ID" 2>/dev/null || echo 0) + 1))
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
