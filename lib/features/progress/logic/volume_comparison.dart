@@ -24,20 +24,6 @@ class VolumeComparison {
     VolumeComparison('🐋', 'baleia-azul', 'baleias-azuis', 150000),
   ];
 
-  /// Carro popular (~1 t): unidade fixa do histórico, para os treinos
-  /// darem para comparar entre si.
-  static const car = VolumeComparison(
-    '🚗',
-    'carro popular',
-    'carros populares',
-    1000,
-  );
-
-  /// Comparação de UM treino: sempre em carros (a partir de meio carro);
-  /// abaixo disso, o que couber.
-  static VolumeComparison? forWorkout(double volumeKg) =>
-      volumeKg >= car.kg / 2 ? car : pick(volumeKg);
-
   /// O maior item que cabe ao menos 2 vezes no volume (ou 1 vez, se nenhum
   /// cabe 2). `null` para volume muito pequeno.
   static VolumeComparison? pick(double volumeKg) {
@@ -61,21 +47,6 @@ class VolumeComparison {
         : rounded.toString().replaceAll('.', ',');
     return '≈ $text ${rounded == 1 ? singular : plural}';
   }
-}
-
-/// Peso de um saco de cimento — referência que todo mundo já carregou ou
-/// viu carregar.
-const double cementBagKg = 50;
-
-/// "≈ 964 sacos de cimento de 50 kg" (ou `null` se não chega a 1 saco).
-String? cementBags(double volumeKg) {
-  final n = (volumeKg / cementBagKg).round();
-  if (n < 1) return null;
-  final text = n.toString().replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => '.',
-  );
-  return '≈ $text saco${n == 1 ? '' : 's'} de cimento de 50 kg';
 }
 
 /// Conta de um exercício para explicar o volume: "9 × 25 + 9 × 30 = 495".
@@ -113,3 +84,24 @@ VolumeExample? volumeExampleOf(Workout workout) {
   }
   return best;
 }
+
+/// Volume de um treino em carros populares, do jeito que se fala:
+/// "5 carros", "quase 5 carros", "mais de 4 carros", "1 carro".
+/// Abaixo de meio carro, usa a comparação que couber ("2 pianos").
+String? carPhrase(double volumeKg) {
+  const car = 1000.0;
+  final n = volumeKg / car;
+  if (n < 0.5) {
+    final c = VolumeComparison.pick(volumeKg);
+    return c?.describe(volumeKg).replaceFirst('≈ ', '');
+  }
+  String cars(int k) => '$k carro${k == 1 ? '' : 's'}';
+  final nearest = n.round();
+  if ((n - nearest).abs() < 0.15) return cars(nearest);
+  if (n < nearest) return 'quase ${cars(nearest)}';
+  return 'mais de ${cars(n.floor())}';
+}
+
+/// Arredonda para mostrar "≈ 4.800 kg": centena acima de mil, dezena abaixo.
+double roundForDisplay(double kg) =>
+    kg >= 1000 ? (kg / 100).round() * 100.0 : (kg / 10).round() * 10.0;

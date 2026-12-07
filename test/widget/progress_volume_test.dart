@@ -35,6 +35,16 @@ void main() {
     });
   });
 
+  test('carros do jeito que se fala', () {
+    expect(carPhrase(4818), 'quase 5 carros');
+    expect(carPhrase(6049), '6 carros');
+    expect(carPhrase(2162), 'mais de 2 carros');
+    expect(carPhrase(950), '1 carro');
+    expect(carPhrase(300), '2 motos');
+    expect(roundForDisplay(4818), 4800);
+    expect(roundForDisplay(347), 350);
+  });
+
   group('VolumeComparison', () {
     test('48 mil kg ≈ 4 ônibus (maior que cabe 2 vezes)', () {
       final c = VolumeComparison.pick(48175)!;
@@ -101,18 +111,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('volume-hero')), findsOneWidget);
-    expect(find.text('Você já levantou'), findsOneWidget);
-    expect(find.text('18,1 mil kg'), findsOneWidget);
-    expect(find.text('em 3 treinos'), findsOneWidget);
-    expect(find.textContaining('O peso de 3 elefantes'), findsOneWidget);
-    expect(find.text('Média por treino'), findsOneWidget);
-    expect(find.textContaining('Melhor treino'), findsOneWidget);
-    expect(find.byKey(const Key('volume-cement')), findsOneWidget);
-    expect(find.textContaining('363 sacos de cimento'), findsOneWidget);
-    // Melhor treino (8.190) comparado à média (6.049).
-    expect(find.textContaining('+35% da média'), findsOneWidget);
-    // Cada treino do histórico tem a sua comparação.
-    expect(find.textContaining('≈ 8 carros populares'), findsOneWidget);
+    expect(find.text('Cada treino seu move'), findsOneWidget);
+    // Média 6.049 kg → "≈ 6.000 kg", "6 carros".
+    expect(find.text('≈ 6.000 kg'), findsOneWidget);
+    expect(find.text('🚗  6 carros'), findsOneWidget);
+    expect(find.text('Total: 18,1 mil kg em 3 treinos'), findsOneWidget);
+    // Sem ônibus, cimento nem comparação em cada treino.
+    expect(find.textContaining('ônibus'), findsNothing);
+    expect(find.textContaining('cimento'), findsNothing);
+    expect(find.textContaining('carros populares'), findsNothing);
 
     await tester.tap(find.byKey(const Key('volume-help')));
     await tester.pumpAndSettle();
@@ -122,10 +129,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('sacos de cimento e exemplo da conta', () {
-    expect(cementBags(48175), '≈ 964 sacos de cimento de 50 kg');
-    expect(cementBags(50), '≈ 1 saco de cimento de 50 kg');
-    expect(cementBags(10), isNull);
+  test('exemplo da conta', () {
     final ex = volumeExampleOf(
       Workout(
         id: 'w',

@@ -193,8 +193,9 @@ class _WorkoutProgressTab extends StatelessWidget {
   }
 }
 
-/// Destaque do topo: o volume total levantado, contando do zero, em "mil kg",
-/// com toneladas e uma comparação ("≈ 8 elefantes").
+/// Destaque do topo: quanto um treino normal do aluno move, em carros
+/// ("≈ 4.800 kg · quase 5 carros"), e o total logo abaixo. O "?" explica
+/// a conta.
 class _SummaryRow extends StatelessWidget {
   final List<Workout> workouts;
 
@@ -207,21 +208,19 @@ class _SummaryRow extends StatelessWidget {
       0,
       (sum, w) => sum + w.totalVolume,
     );
-    final best = workouts.fold<double>(
-      0,
-      (m, w) => w.totalVolume > m ? w.totalVolume : m,
-    );
     final average = totalWorkouts == 0 ? 0.0 : totalVolume / totalWorkouts;
-    final comparison = VolumeComparison.pick(totalVolume);
+    final shown = roundForDisplay(average);
+    final phrase = carPhrase(average);
     final scheme = Theme.of(context).colorScheme;
     final onCard = scheme.onPrimaryContainer;
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           key: const Key('volume-hero'),
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+          padding: const EdgeInsets.fromLTRB(20, 10, 8, 18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             gradient: LinearGradient(
@@ -233,184 +232,71 @@ class _SummaryRow extends StatelessWidget {
               ],
             ),
           ),
-          clipBehavior: Clip.hardEdge,
-          child: Stack(
-            clipBehavior: Clip.none,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Positioned(
-                right: -18,
-                bottom: -26,
-                child: Icon(
-                  Icons.emoji_events_rounded,
-                  size: 120,
-                  color: onCard.withValues(alpha: 0.10),
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Icon(Icons.fitness_center, size: 18, color: onCard),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Você já levantou',
-                        style: TextStyle(
-                          color: onCard,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  // Conta do zero até o total ao abrir a tela.
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: totalVolume),
-                    duration: const Duration(milliseconds: 1400),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, _) => FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        formatKgCompact(value),
-                        style: TextStyle(
-                          fontSize: 40,
-                          fontWeight: FontWeight.w800,
-                          height: 1.1,
-                          color: onCard,
-                        ),
+                  Expanded(
+                    child: Text(
+                      'Cada treino seu move',
+                      style: TextStyle(
+                        color: onCard,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
                       ),
                     ),
                   ),
-                  Text(
-                    'em $totalWorkouts treino${totalWorkouts == 1 ? '' : 's'}',
-                    style: TextStyle(color: onCard.withValues(alpha: 0.85)),
-                  ),
-                  if (comparison != null) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: scheme.surface.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '${comparison.emoji}  O peso de '
-                        '${comparison.describe(totalVolume).replaceFirst('≈ ', '')}',
-                        key: const Key('volume-comparison'),
-                        style: TextStyle(
-                          color: onCard,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                  if (cementBags(totalVolume) case final bags?) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      '🧱  $bags',
-                      key: const Key('volume-cement'),
-                      style: TextStyle(color: onCard.withValues(alpha: 0.9)),
-                    ),
-                  ],
-                  const SizedBox(height: 6),
-                  InkWell(
+                  IconButton(
                     key: const Key('volume-help'),
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => _showVolumeHelp(context, workouts),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.help_outline, size: 16, color: onCard),
-                          const SizedBox(width: 4),
-                          Text(
-                            'O que é esse kg?',
-                            style: TextStyle(
-                              color: onCard,
-                              decoration: TextDecoration.underline,
-                              decorationColor: onCard,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    tooltip: 'O que é esse kg?',
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(Icons.help_outline, color: onCard),
+                    onPressed: () => _showVolumeHelp(context, workouts),
                   ),
                 ],
               ),
+              // Conta do zero até a média ao abrir a tela.
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: shown),
+                duration: const Duration(milliseconds: 1200),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, _) => Text(
+                  '≈ ${formatKg(roundForDisplay(value))}',
+                  style: TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w800,
+                    height: 1.1,
+                    color: onCard,
+                  ),
+                ),
+              ),
+              if (phrase != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  '🚗  $phrase',
+                  key: const Key('volume-comparison'),
+                  style: TextStyle(
+                    color: onCard,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _StatCard(label: 'Treinos', value: '$totalWorkouts'),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _StatCard(
-                  label: 'Média por treino',
-                  value: formatKgCompact(average),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _StatCard(
-                  label: average > 0 && best > average * 1.05
-                      ? 'Melhor treino\n+${((best / average - 1) * 100).round()}% da média'
-                      : 'Melhor treino',
-                  value: formatKgCompact(best),
-                ),
-              ),
-            ],
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            'Total: ${formatKgCompact(totalVolume)} em $totalWorkouts '
+            'treino${totalWorkouts == 1 ? '' : 's'}',
+            key: const Key('volume-total'),
+            style: TextStyle(color: Colors.grey.shade500),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _StatCard({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -599,8 +485,8 @@ void _showVolumeHelp(BuildContext context, List<Workout> workouts) {
               ),
               const SizedBox(height: 12),
               Text(
-                'As comparações (carro, elefante, ônibus...) usam pesos '
-                'aproximados, só para dar noção do tamanho.',
+                'O carro é um carro popular de uns 1.000 kg — peso '
+                'aproximado, só para dar noção do tamanho.',
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -649,8 +535,6 @@ class _WorkoutHistoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Toque abre os detalhes (séries, distância, tempo, RPE, anotações).
-    // Comparação para dar noção do tamanho ("🐘 ≈ 1,5 elefantes").
-    final comparison = VolumeComparison.forWorkout(workout.totalVolume);
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
@@ -659,8 +543,7 @@ class _WorkoutHistoryTile extends StatelessWidget {
         title: Text(workout.name),
         subtitle: Text(
           '${DateFormat('dd/MM/yyyy').format(workout.date)} · ${workout.totalSets} séries'
-          '${workout.importLabel == null ? '' : ' · ${workout.importLabel}'}'
-          '${comparison == null ? '' : '\n${comparison.emoji} ${comparison.describe(workout.totalVolume)}'}',
+          '${workout.importLabel == null ? '' : ' · ${workout.importLabel}'}',
         ),
         trailing: Text(formatKg(workout.totalVolume)),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
