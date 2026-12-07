@@ -506,3 +506,114 @@ class _ConfettiPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ConfettiPainter old) => old.t != t;
 }
+
+// ---------------------------------------------------------------------------
+// Despedida ao sair do app
+// ---------------------------------------------------------------------------
+
+/// Despedida ao sair pelo botão "voltar": a tela escurece, o logo aparece
+/// girando e diminui com "Até o próximo treino!". Termina quando a animação
+/// acaba (a tela de despedida fica por cima; quem chamou fecha o app).
+Future<void> showAppFarewell(BuildContext context) {
+  if (reduceMotion(context)) return Future.value();
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.transparent,
+    transitionDuration: Duration.zero,
+    pageBuilder: (context, _, _) => const _Farewell(),
+  );
+}
+
+class _Farewell extends StatefulWidget {
+  const _Farewell();
+
+  @override
+  State<_Farewell> createState() => _FarewellState();
+}
+
+class _FarewellState extends State<_Farewell>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 1100),
+        )
+        ..forward().whenComplete(() {
+          if (mounted) Navigator.of(context).pop();
+        });
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final cover = CurvedAnimation(
+      parent: _c,
+      curve: const Interval(0, 0.35, curve: Curves.easeOut),
+    );
+    final logo = CurvedAnimation(
+      parent: _c,
+      curve: const Interval(0.1, 0.55, curve: Curves.easeOutBack),
+    );
+    final out = CurvedAnimation(
+      parent: _c,
+      curve: const Interval(0.7, 1, curve: Curves.easeInCubic),
+    );
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) => Material(
+        color: scheme.surface.withValues(alpha: cover.value),
+        child: Center(
+          child: Opacity(
+            opacity: (logo.value * (1 - out.value)).clamp(0, 1),
+            child: Transform.scale(
+              scale: (0.6 + 0.4 * logo.value) * (1 - 0.7 * out.value),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Transform.rotate(
+                    angle: math.pi * 2 * logo.value + math.pi * out.value,
+                    child: Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: scheme.primary.withValues(alpha: 0.4),
+                            blurRadius: 28,
+                            spreadRadius: 4,
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.fitness_center,
+                        size: 48,
+                        color: scheme.onPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Até o próximo treino! 💪',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

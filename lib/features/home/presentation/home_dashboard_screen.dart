@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/features/professional/presentation/professional_dashboard_widgets.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/app/widgets/drawer_menu_button.dart';
 import 'package:newfitness/core/di/injector.dart';
@@ -156,16 +157,14 @@ class _StudentHomeBodyState extends State<_StudentHomeBody> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: staggered([
-            Text(
-              'Olá, $name 👋',
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              week.workoutsThisWeek == 0
+            DashboardGreeting(
+              name: name,
+              now: DateTime.now(),
+              colors: DashboardColors.student,
+              icon: Icons.fitness_center,
+              message: week.workoutsThisWeek == 0
                   ? 'Veja por onde continuar hoje.'
-                  : 'Você já treinou ${week.workoutsThisWeek}x esta semana.',
-              style: TextStyle(color: Colors.grey.shade600),
+                  : '🔥 Você já treinou ${week.workoutsThisWeek}x esta semana.',
             ),
             const SizedBox(height: 16),
             StreamBuilder<List<TrainingPlan>>(
@@ -331,9 +330,20 @@ class _NextStepCard extends StatelessWidget {
       onPressed = () => context.push(AppRoutes.workoutTemplates);
     }
 
+    final primary = Theme.of(context).colorScheme.primary;
     return Card(
-      color: Theme.of(context).colorScheme.primary,
-      child: Padding(
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              primary,
+              Color.lerp(primary, DashboardColors.amber, 0.45)!,
+            ],
+          ),
+        ),
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -622,6 +632,19 @@ class _ExploreGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Uma cor por atalho.
+    const colors = [
+      DashboardColors.blue,
+      DashboardColors.green,
+      DashboardColors.purple,
+      DashboardColors.orange,
+      DashboardColors.teal,
+      DashboardColors.pink,
+      DashboardColors.amber,
+      DashboardColors.red,
+      DashboardColors.indigo,
+    ];
+    final scheme = Theme.of(context).colorScheme;
     final items = <(IconData, String, VoidCallback)>[
       (Icons.list_alt, 'Exercícios', () => context.go(AppRoutes.exercises)),
       (Icons.show_chart, 'Progresso', () => context.go(AppRoutes.progress)),
@@ -666,16 +689,26 @@ class _ExploreGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        for (final (icon, label, onTap) in items)
+        for (final (i, (icon, label, onTap)) in items.indexed)
           Card(
             margin: EdgeInsets.zero,
+            color: Color.alphaBlend(
+              colors[i % colors.length].withValues(alpha: 0.14),
+              scheme.surface,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: colors[i % colors.length].withValues(alpha: 0.35),
+              ),
+            ),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
               onTap: onTap,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, color: Theme.of(context).colorScheme.primary),
+                  Icon(icon, color: colors[i % colors.length]),
                   const SizedBox(height: 6),
                   Text(label, style: const TextStyle(fontSize: 13)),
                 ],

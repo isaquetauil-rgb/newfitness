@@ -11,7 +11,15 @@ import 'package:newfitness/shared/models/training_plan.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/models/workout.dart';
 
+import 'package:newfitness/features/professional/presentation/professional_student_list.dart';
+
 import '../helpers/mocks.dart';
+
+/// Texto dentro da lista de alunos (os destaques do topo repetem nomes).
+Finder inList(String text) => find.descendant(
+  of: find.byType(ProfessionalStudentList),
+  matching: find.text(text),
+);
 
 /// Painel do personal: resumo, agenda de hoje, convite e situação de cada
 /// aluno, com busca e filtros.
@@ -126,6 +134,13 @@ void main() {
     await pump(tester);
 
     expect(find.text('Olá, Isaque'), findsOneWidget);
+    expect(find.text('Ninguém treinou hoje ainda'), findsOneWidget);
+    // Destaques: Ana treinou 2x na semana; Caio e Bia precisam de atenção.
+    expect(find.text('Destaques da semana'), findsOneWidget);
+    expect(find.text('🥇'), findsOneWidget);
+    expect(find.text('2 treinos'), findsOneWidget);
+    expect(find.text('Quem precisa de você'), findsOneWidget);
+    expect(find.byKey(const ValueKey('dashboard-tip')), findsOneWidget);
     expect(statValue(tester, 'stat-students'), '3');
     expect(statValue(tester, 'stat-week'), '1');
     expect(statValue(tester, 'stat-attention'), '2');
@@ -133,14 +148,14 @@ void main() {
     expect(find.text('ABC123'), findsOneWidget);
     expect(find.byKey(const ValueKey('share-invite')), findsOneWidget);
 
-    expect(find.text('Treinou ontem · 2 treinos na semana'), findsOneWidget);
-    expect(find.text('Treinou há 2 semanas'), findsOneWidget);
-    expect(find.text('Ainda não treinou · sem plano'), findsOneWidget);
+    expect(inList('Treinou ontem · 2 treinos na semana'), findsOneWidget);
+    expect(inList('Treinou há 2 semanas'), findsOneWidget);
+    expect(inList('Ainda não treinou · sem plano'), findsOneWidget);
 
     // Quem precisa de atenção vem primeiro (Caio sem plano, depois Bia).
-    final caio = tester.getTopLeft(find.text('Caio Reis')).dy;
-    final bia = tester.getTopLeft(find.text('Bia Lima')).dy;
-    final ana = tester.getTopLeft(find.text('Ana Souza')).dy;
+    final caio = tester.getTopLeft(inList('Caio Reis')).dy;
+    final bia = tester.getTopLeft(inList('Bia Lima')).dy;
+    final ana = tester.getTopLeft(inList('Ana Souza')).dy;
     expect(caio < bia && bia < ana, isTrue);
   });
 
@@ -149,22 +164,22 @@ void main() {
 
     await tester.tap(find.text('Precisam de atenção'));
     await tester.pumpAndSettle();
-    expect(find.text('Ana Souza'), findsNothing);
-    expect(find.text('Bia Lima'), findsOneWidget);
-    expect(find.text('Caio Reis'), findsOneWidget);
+    expect(inList('Ana Souza'), findsNothing);
+    expect(inList('Bia Lima'), findsOneWidget);
+    expect(inList('Caio Reis'), findsOneWidget);
     expect(find.text('2 de 3'), findsOneWidget);
 
     await tester.tap(find.text('Sem plano'));
     await tester.pumpAndSettle();
-    expect(find.text('Bia Lima'), findsNothing);
-    expect(find.text('Caio Reis'), findsOneWidget);
+    expect(inList('Bia Lima'), findsNothing);
+    expect(inList('Caio Reis'), findsOneWidget);
 
     await tester.tap(find.text('Todos'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('student-search')), 'bia');
     await tester.pumpAndSettle();
-    expect(find.text('Bia Lima'), findsOneWidget);
-    expect(find.text('Ana Souza'), findsNothing);
+    expect(inList('Bia Lima'), findsOneWidget);
+    expect(inList('Ana Souza'), findsNothing);
     expect(find.text('1 de 3'), findsOneWidget);
   });
 

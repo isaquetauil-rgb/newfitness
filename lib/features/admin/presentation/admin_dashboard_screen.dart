@@ -6,6 +6,8 @@ import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/app/widgets/drawer_menu_button.dart';
 import 'package:newfitness/features/account/logic/account_deletion.dart';
 import 'package:newfitness/features/admin/logic/admin_provider.dart';
+import 'package:newfitness/features/auth/logic/auth_provider.dart';
+import 'package:newfitness/features/professional/presentation/professional_dashboard_widgets.dart';
 import 'package:newfitness/features/support/data/support_service.dart';
 import 'package:newfitness/shared/models/support.dart';
 import 'package:newfitness/app/widgets/effects.dart';
@@ -42,6 +44,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final name = context.watch<AuthProvider>().profile?.name ?? '';
+    final now = DateTime.now();
     return Scaffold(
       appBar: AppBar(
         leading: const DrawerMenuButton(),
@@ -56,14 +60,28 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       ),
       body: ScreenWatermark(
         icon: Icons.admin_panel_settings_outlined,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            FutureBuilder<AdminStats>(
-              future: _statsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Card(
+        child: FutureBuilder<AdminStats>(
+          future: _statsFuture,
+          builder: (context, snapshot) {
+            final stats = snapshot.data;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              children: [
+                DashboardGreeting(
+                  name: name,
+                  now: now,
+                  colors: DashboardColors.admin,
+                  icon: Icons.admin_panel_settings_outlined,
+                  message: stats == null
+                      ? null
+                      : '🚀 ${stats.totalUsers} '
+                            '${stats.totalUsers == 1 ? 'pessoa usa' : 'pessoas usam'} '
+                            'o NewFitness',
+                ),
+                const SizedBox(height: 16),
+                _deletionCard(),
+                if (snapshot.hasError)
+                  Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -81,189 +99,314 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ],
                       ),
                     ),
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Padding(
+                  )
+                else if (stats == null)
+                  const Padding(
                     padding: EdgeInsets.symmetric(vertical: 32),
                     child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                final stats = snapshot.data!;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  )
+                else
+                  _stats(context, stats),
+                const DashboardSectionTitle('Atalhos'),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    GridView.count(
-                      crossAxisCount: 2,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 1.6,
-                      children: [
-                        _StatCard(
-                          label: 'Usuários',
-                          value: '${stats.totalUsers}',
-                        ),
-                        _StatCard(
-                          label: 'Alunos',
-                          value: '${stats.totalStudents}',
-                        ),
-                        _StatCard(
-                          label: 'Instrutores',
-                          value: '${stats.totalInstructors}',
-                        ),
-                        _StatCard(
-                          label: 'Nutricionistas',
-                          value: '${stats.totalNutritionists}',
-                        ),
-                        _StatCard(
-                          label: 'Exercícios',
-                          value: '${stats.totalExercises}',
-                        ),
-                        _StatCard(
-                          label: 'Treinos registrados',
-                          value: stats.totalWorkoutsLogged?.toString() ?? '—',
-                        ),
-                        _StatCard(
-                          label: 'Assinaturas ativas',
-                          value: stats.activeSubscriptions?.toString() ?? '—',
-                        ),
-                      ],
-                    ),
-                    if (!stats.fromServer)
-                      Padding(
-                        key: const ValueKey('stats-partial'),
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          'Contagem feita no app. Treinos e assinaturas de '
-                          'todos os alunos aparecem quando as funções do '
-                          'servidor forem publicadas.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
-                          ),
-                        ),
+                    Expanded(
+                      child: DashboardQuickAction(
+                        icon: Icons.people_outline,
+                        label: 'Usuários',
+                        color: DashboardColors.blue,
+                        onTap: () => context.push(AppRoutes.adminUsers),
                       ),
+                    ),
+                    Expanded(
+                      child: DashboardQuickAction(
+                        icon: Icons.fitness_center,
+                        label: 'Exercícios',
+                        color: DashboardColors.orange,
+                        onTap: () => context.push(AppRoutes.adminExercises),
+                      ),
+                    ),
+                    Expanded(
+                      child: DashboardQuickAction(
+                        icon: Icons.category_outlined,
+                        label: 'Taxonomia',
+                        color: DashboardColors.teal,
+                        onTap: () => context.push(AppRoutes.adminTaxonomy),
+                      ),
+                    ),
+                    Expanded(
+                      child: DashboardQuickAction(
+                        icon: Icons.verified_outlined,
+                        label: 'Pedidos de profissional',
+                        color: DashboardColors.purple,
+                        onTap: () =>
+                            context.push(AppRoutes.adminProfessionalRequests),
+                      ),
+                    ),
                   ],
-                );
-              },
-            ),
-            const SizedBox(height: 24),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.people_outline),
-                title: const Text('Usuários'),
-                subtitle: const Text('Ver todos, promover ou rebaixar papel'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.adminUsers),
-              ),
-            ),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.fitness_center),
-                title: const Text('Biblioteca de exercícios'),
-                subtitle: const Text('Adicionar, editar ou remover exercícios'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.adminExercises),
-              ),
-            ),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.category_outlined),
-                title: const Text('Taxonomia de exercícios'),
-                subtitle: const Text('Grupos musculares e equipamentos'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.adminTaxonomy),
-              ),
-            ),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.verified_outlined),
-                title: const Text('Pedidos de profissional'),
-                subtitle: const Text(
-                  'Aprovar ou recusar personal (CREF) e nutricionista (CRN)',
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.adminProfessionalRequests),
-              ),
-            ),
-            // Pedidos de exclusão de conta chegam pelo canal de apoio.
-            StreamBuilder<List<SupportThread>>(
-              stream: _deletionThreads,
-              builder: (context, snap) {
-                final pending = [
-                  for (final t in snap.data ?? const <SupportThread>[])
-                    if (isAccountDeletionRequest(t.lastMessage)) t,
-                ];
-                if (pending.isEmpty) return const SizedBox.shrink();
-                final scheme = Theme.of(context).colorScheme;
-                return Card(
-                  key: const ValueKey('deletion-requests'),
-                  color: scheme.errorContainer,
+                const SizedBox(height: 8),
+                Card(
+                  margin: EdgeInsets.zero,
+                  color: Color.alphaBlend(
+                    DashboardColors.pink.withValues(alpha: 0.12),
+                    Theme.of(context).colorScheme.surface,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                   child: ListTile(
-                    leading: Icon(
-                      Icons.person_remove_outlined,
-                      color: scheme.onErrorContainer,
+                    leading: const Icon(
+                      Icons.volunteer_activism_outlined,
+                      color: DashboardColors.pink,
                     ),
-                    title: Text(
-                      pending.length == 1
-                          ? '1 pedido de exclusão de conta'
-                          : '${pending.length} pedidos de exclusão de conta',
-                      style: TextStyle(color: scheme.onErrorContainer),
-                    ),
-                    subtitle: Text(
-                      '${pending.map((t) => t.name).join(', ')}. Confirme '
-                      'pela conversa e rode tool/excluir_conta.js.',
-                      style: TextStyle(color: scheme.onErrorContainer),
-                    ),
+                    title: const Text('Mensagens dos alunos'),
+                    subtitle: const Text('Responder, motivar e dar apoio'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push(AppRoutes.adminSupport),
                   ),
-                );
-              },
-            ),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.volunteer_activism_outlined),
-                title: const Text('Mensagens dos alunos'),
-                subtitle: const Text('Responder, motivar e dar apoio'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(AppRoutes.adminSupport),
-              ),
-            ),
-          ],
+                ),
+                const SizedBox(height: 16),
+                DashboardTipCard(
+                  tips: _tips,
+                  now: now,
+                  color: DashboardColors.indigo,
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
+
+  static const _tips = [
+    'Confira os pedidos de profissional: personal e nutricionista só '
+        'aparecem para os alunos depois da sua aprovação.',
+    'Exercício sem vídeo confunde o aluno: veja na biblioteca quais ainda '
+        'estão sem.',
+    'Responda as mensagens dos alunos no mesmo dia: é o que mais segura '
+        'quem está começando.',
+    'Pedido de exclusão de conta precisa ser atendido em até 15 dias.',
+    'Antes de mudar a biblioteca, rode o script com --conferir para ver o '
+        'que vai mudar.',
+  ];
+
+  Widget _stats(BuildContext context, AdminStats stats) {
+    Widget tile(
+      String key,
+      String value,
+      String label,
+      IconData icon,
+      Color color,
+    ) => DashboardStatTile(
+      key: ValueKey(key),
+      value: value,
+      label: label,
+      icon: icon,
+      color: color,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _UserMix(stats: stats),
+        const SizedBox(height: 12),
+        // Linhas de 3, na altura do maior texto (sem cortar com letra grande).
+        for (final row in _rows([
+          tile(
+            'stat-students',
+            '${stats.totalStudents}',
+            'alunos',
+            Icons.school_outlined,
+            DashboardColors.blue,
+          ),
+          tile(
+            'stat-instructors',
+            '${stats.totalInstructors}',
+            'personais',
+            Icons.sports_gymnastics,
+            DashboardColors.orange,
+          ),
+          tile(
+            'stat-nutritionists',
+            '${stats.totalNutritionists}',
+            'nutricionistas',
+            Icons.eco_outlined,
+            DashboardColors.green,
+          ),
+          tile(
+            'stat-exercises',
+            '${stats.totalExercises}',
+            'exercícios',
+            Icons.fitness_center,
+            DashboardColors.teal,
+          ),
+          tile(
+            'stat-workouts',
+            stats.totalWorkoutsLogged?.toString() ?? '—',
+            'treinos registrados',
+            Icons.local_fire_department_outlined,
+            DashboardColors.red,
+          ),
+          tile(
+            'stat-subscriptions',
+            stats.activeSubscriptions?.toString() ?? '—',
+            'assinaturas ativas',
+            Icons.workspace_premium_outlined,
+            DashboardColors.amber,
+          ),
+        ]))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < row.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(child: row[i]),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        if (!stats.fromServer)
+          Padding(
+            key: const ValueKey('stats-partial'),
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'Contagem feita no app. Treinos e assinaturas de todos os '
+              'alunos aparecem quando as funções do servidor forem '
+              'publicadas.',
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  static List<List<Widget>> _rows(List<Widget> tiles) => [
+    for (var i = 0; i < tiles.length; i += 3)
+      tiles.sublist(i, i + 3 > tiles.length ? tiles.length : i + 3),
+  ];
+
+  /// Pedidos de exclusão de conta chegam pelo canal de apoio.
+  Widget _deletionCard() => StreamBuilder<List<SupportThread>>(
+    stream: _deletionThreads,
+    builder: (context, snap) {
+      final pending = [
+        for (final t in snap.data ?? const <SupportThread>[])
+          if (isAccountDeletionRequest(t.lastMessage)) t,
+      ];
+      if (pending.isEmpty) return const SizedBox.shrink();
+      final scheme = Theme.of(context).colorScheme;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Card(
+          key: const ValueKey('deletion-requests'),
+          margin: EdgeInsets.zero,
+          color: scheme.errorContainer,
+          child: ListTile(
+            leading: Icon(
+              Icons.person_remove_outlined,
+              color: scheme.onErrorContainer,
+            ),
+            title: Text(
+              pending.length == 1
+                  ? '1 pedido de exclusão de conta'
+                  : '${pending.length} pedidos de exclusão de conta',
+              style: TextStyle(color: scheme.onErrorContainer),
+            ),
+            subtitle: Text(
+              '${pending.map((t) => t.name).join(', ')}. Confirme pela '
+              'conversa e rode tool/excluir_conta.js.',
+              style: TextStyle(color: scheme.onErrorContainer),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.adminSupport),
+          ),
+        ),
+      );
+    },
+  );
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value});
+/// Barra colorida com a divisão dos usuários (alunos, personais,
+/// nutricionistas).
+class _UserMix extends StatelessWidget {
+  const _UserMix({required this.stats});
 
-  final String label;
-  final String value;
+  final AdminStats stats;
 
   @override
   Widget build(BuildContext context) {
+    final parts = [
+      ('Alunos', stats.totalStudents, DashboardColors.blue),
+      ('Personais', stats.totalInstructors, DashboardColors.orange),
+      ('Nutricionistas', stats.totalNutritionists, DashboardColors.green),
+    ];
+    final total = parts.fold<int>(0, (sum, p) => sum + p.$2);
+    if (total == 0) return const SizedBox.shrink();
     return Card(
+      key: const ValueKey('user-mix'),
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              value,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+            const Text(
+              'Quem usa o app',
+              style: TextStyle(fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: SizedBox(
+                height: 14,
+                child: Row(
+                  children: [
+                    for (final p in parts)
+                      if (p.$2 > 0)
+                        Expanded(
+                          flex: p.$2,
+                          child: Container(color: p.$3),
+                        ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 14,
+              runSpacing: 4,
+              children: [
+                for (final p in parts)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: p.$3,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${p.$1} ${p.$2} '
+                        '(${(p.$2 * 100 / total).round()}%)',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+              ],
             ),
           ],
         ),

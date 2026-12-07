@@ -144,6 +144,12 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
     final trainedThisWeek = activity?.values
         .where((a) => (a?.countThisWeek ?? 0) > 0)
         .length;
+    final trainedToday = activity?.values
+        .where(
+          (a) =>
+              a?.lastActivity != null && daysSince(a!.lastActivity!, now) == 0,
+        )
+        .length;
     final attention = activity == null
         ? null
         : students
@@ -154,7 +160,19 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: staggered([
-        DashboardGreeting(name: name, now: now),
+        DashboardGreeting(
+          name: name,
+          now: now,
+          colors: DashboardColors.instructor,
+          icon: Icons.sports_gymnastics,
+          message: trainedToday == null
+              ? null
+              : trainedToday == 0
+              ? 'Ninguém treinou hoje ainda'
+              : trainedToday == 1
+              ? '🔥 1 aluno treinou hoje'
+              : '🔥 $trainedToday alunos treinaram hoje',
+        ),
         const SizedBox(height: 16),
         IntrinsicHeight(
           child: Row(
@@ -166,6 +184,7 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
                   value: '${students.length}',
                   label: students.length == 1 ? 'aluno' : 'alunos',
                   icon: Icons.groups_outlined,
+                  color: DashboardColors.blue,
                   onTap: () => setState(() => _filter = StudentListFilter.all),
                 ),
               ),
@@ -176,6 +195,7 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
                   value: trainedThisWeek == null ? '–' : '$trainedThisWeek',
                   label: 'treinaram na semana',
                   icon: Icons.fitness_center,
+                  color: DashboardColors.green,
                 ),
               ),
               const SizedBox(width: 8),
@@ -185,6 +205,7 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
                   value: attention == null ? '–' : '$attention',
                   label: 'precisam de atenção',
                   icon: Icons.warning_amber_rounded,
+                  color: DashboardColors.orange,
                   highlight: (attention ?? 0) > 0,
                   onTap: () =>
                       setState(() => _filter = StudentListFilter.attention),
@@ -202,6 +223,7 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
             Expanded(
               child: DashboardQuickAction(
                 icon: Icons.copy_all_outlined,
+                color: DashboardColors.purple,
                 label: 'Modelos de treino',
                 onTap: () => context.push(AppRoutes.instructorTemplates),
               ),
@@ -209,6 +231,7 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
             Expanded(
               child: DashboardQuickAction(
                 icon: Icons.video_library_outlined,
+                color: DashboardColors.pink,
                 label: 'Meus exercícios',
                 onTap: () => context.push(AppRoutes.instructorExercises),
               ),
@@ -216,6 +239,7 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
             Expanded(
               child: DashboardQuickAction(
                 icon: Icons.smart_toy_outlined,
+                color: DashboardColors.teal,
                 label: 'Assistente de IA',
                 onTap: () => showAiSuggestionSheet(context),
               ),
@@ -223,12 +247,24 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
             Expanded(
               child: DashboardQuickAction(
                 icon: Icons.event_outlined,
+                color: DashboardColors.indigo,
                 label: 'Agenda',
                 onTap: () => context.push(AppRoutes.agenda),
               ),
             ),
           ],
         ),
+        ProfessionalHighlights(
+          students: students,
+          activity: activity,
+          now: now,
+          one: 'treino',
+          many: 'treinos',
+          statusLine: studentStatusLine,
+          onOpen: (s) => _open(context, s),
+        ),
+        const SizedBox(height: 16),
+        DashboardTipCard(tips: _tips, now: now),
         const SizedBox(height: 12),
         ProfessionalInviteCard(
           code: code,
@@ -245,18 +281,35 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
           onQueryChanged: (v) => setState(() => _query = v),
           onFilterChanged: (f) => setState(() => _filter = f),
           statusLine: studentStatusLine,
-          onOpen: (s) => context.push(
-            AppRoutes.instructorStudent,
-            extra: StudentDetailArgs(
-              uid: s['uid'] as String,
-              name: s['name'] as String? ?? '',
-              notes: s['notes'] as String?,
-            ),
-          ),
+          onOpen: (s) => _open(context, s),
         ),
       ]),
     );
   }
+
+  void _open(BuildContext context, Map<String, dynamic> s) => context.push(
+    AppRoutes.instructorStudent,
+    extra: StudentDetailArgs(
+      uid: s['uid'] as String,
+      name: s['name'] as String? ?? '',
+      notes: s['notes'] as String?,
+    ),
+  );
+
+  static const _tips = [
+    'Mande uma mensagem para quem está há mais de uma semana sem treinar: '
+        'um "e aí, bora?" faz diferença.',
+    'Revise o plano de quem treinou 3 vezes seguidas com a mesma carga: '
+        'pode ser hora de progredir.',
+    'Use os modelos de treino para montar planos parecidos mais rápido.',
+    'Comemore os recordes dos alunos: reconhecimento mantém a constância.',
+    'Aluno sem plano não sabe o que fazer: monte um treino simples para '
+        'ele começar hoje.',
+    'Peça uma avaliação física a cada 6 a 8 semanas para mostrar a '
+        'evolução com números.',
+    'Vídeo no exercício ajuda o aluno a fazer certo quando você não está '
+        'por perto.',
+  ];
 }
 
 class _TodayAgendaCard extends StatelessWidget {

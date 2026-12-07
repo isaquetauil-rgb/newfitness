@@ -71,6 +71,29 @@ class _NutritionistDashboardScreenState
     await next;
   }
 
+  void _open(BuildContext context, Map<String, dynamic> s) => context.push(
+    AppRoutes.nutritionistStudent,
+    extra: NutritionStudentDetailArgs(
+      uid: s['uid'] as String,
+      name: s['name'] as String? ?? '',
+    ),
+  );
+
+  static const _tips = [
+    'Aluno que fotografa as refeições tende a seguir melhor o plano: '
+        'incentive o registro.',
+    'Quem está há dias sem registrar pode estar com dificuldade: uma '
+        'mensagem curta ajuda.',
+    'Planos com opções de troca (ex.: arroz ou batata) são mais fáceis de '
+        'seguir no dia a dia.',
+    'Combine a meta de água junto com o plano: é simples e o aluno sente '
+        'resultado rápido.',
+    'Revise o plano quando o peso ficar parado por 3 semanas ou mais.',
+    'Elogie a constância, não só o resultado na balança.',
+    'Aluno sem plano alimentar não sabe por onde começar: um plano simples '
+        'já ajuda.',
+  ];
+
   static String _statusLine(StudentActivity a, DateTime now) =>
       studentStatusLine(
         a,
@@ -149,13 +172,32 @@ class _NutritionistDashboardScreenState
                           )
                           .length;
                 final code = profile.inviteCode ?? '';
+                final today = activity?.values
+                    .where(
+                      (a) =>
+                          a?.lastActivity != null &&
+                          daysSince(a!.lastActivity!, now) == 0,
+                    )
+                    .length;
                 return RefreshIndicator(
                   onRefresh: () => _refresh(uids),
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: staggered([
-                      DashboardGreeting(name: profile.name, now: now),
+                      DashboardGreeting(
+                        name: profile.name,
+                        now: now,
+                        colors: DashboardColors.nutritionist,
+                        icon: Icons.eco_outlined,
+                        message: today == null
+                            ? null
+                            : today == 0
+                            ? 'Nenhuma refeição registrada hoje ainda'
+                            : today == 1
+                            ? '🥗 1 aluno registrou refeição hoje'
+                            : '🥗 $today alunos registraram refeição hoje',
+                      ),
                       const SizedBox(height: 16),
                       IntrinsicHeight(
                         child: Row(
@@ -169,6 +211,7 @@ class _NutritionistDashboardScreenState
                                     ? 'aluno'
                                     : 'alunos',
                                 icon: Icons.groups_outlined,
+                                color: DashboardColors.blue,
                                 onTap: () => setState(
                                   () => _filter = StudentListFilter.all,
                                 ),
@@ -181,6 +224,7 @@ class _NutritionistDashboardScreenState
                                 value: week == null ? '–' : '$week',
                                 label: 'registraram refeição na semana',
                                 icon: Icons.restaurant_outlined,
+                                color: DashboardColors.green,
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -190,6 +234,7 @@ class _NutritionistDashboardScreenState
                                 value: attention == null ? '–' : '$attention',
                                 label: 'precisam de atenção',
                                 icon: Icons.warning_amber_rounded,
+                                color: DashboardColors.orange,
                                 highlight: (attention ?? 0) > 0,
                                 onTap: () => setState(
                                   () => _filter = StudentListFilter.attention,
@@ -222,6 +267,21 @@ class _NutritionistDashboardScreenState
                           ),
                         ),
                       ],
+                      ProfessionalHighlights(
+                        students: students,
+                        activity: activity,
+                        now: now,
+                        one: 'refeição',
+                        many: 'refeições',
+                        statusLine: _statusLine,
+                        onOpen: (s) => _open(context, s),
+                      ),
+                      const SizedBox(height: 16),
+                      DashboardTipCard(
+                        tips: _tips,
+                        now: now,
+                        color: DashboardColors.teal,
+                      ),
                       const SizedBox(height: 12),
                       ProfessionalInviteCard(
                         code: code,
@@ -240,13 +300,7 @@ class _NutritionistDashboardScreenState
                         onQueryChanged: (v) => setState(() => _query = v),
                         onFilterChanged: (f) => setState(() => _filter = f),
                         statusLine: _statusLine,
-                        onOpen: (s) => context.push(
-                          AppRoutes.nutritionistStudent,
-                          extra: NutritionStudentDetailArgs(
-                            uid: s['uid'] as String,
-                            name: s['name'] as String? ?? '',
-                          ),
-                        ),
+                        onOpen: (s) => _open(context, s),
                       ),
                     ]),
                   ),

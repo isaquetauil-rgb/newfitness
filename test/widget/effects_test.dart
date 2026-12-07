@@ -101,4 +101,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(fade(), 1);
   });
+
+  testWidgets('despedida: mostra a mensagem e termina sozinha', (tester) async {
+    var done = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              await showAppFarewell(context);
+              done = true;
+            },
+            child: const Text('sair'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('sair'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Até o próximo treino! 💪'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Até o próximo treino! 💪'), findsNothing);
+    expect(done, isTrue);
+  });
 }

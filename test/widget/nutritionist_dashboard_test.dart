@@ -10,7 +10,15 @@ import 'package:newfitness/shared/models/meal_photo.dart';
 import 'package:newfitness/shared/models/nutrition_plan.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 
+import 'package:newfitness/features/professional/presentation/professional_student_list.dart';
+
 import '../helpers/mocks.dart';
+
+/// Texto dentro da lista de alunos (os destaques do topo repetem nomes).
+Finder inList(String text) => find.descendant(
+  of: find.byType(ProfessionalStudentList),
+  matching: find.text(text),
+);
 
 /// Painel da nutricionista: resumo, aviso de quem está sem plano alimentar
 /// e situação de cada aluno pelas refeições registradas.
@@ -100,17 +108,17 @@ void main() {
     expect(find.text('NUT987'), findsOneWidget);
     expect(find.text('1 aluno sem plano alimentar'), findsOneWidget);
     expect(
-      find.text('Registrou refeição hoje · 1 refeição na semana'),
+      inList('Registrou refeição hoje · 1 refeição na semana'),
       findsOneWidget,
     );
     expect(
-      find.text('Ainda não registrou refeição · sem plano alimentar'),
+      inList('Ainda não registrou refeição · sem plano alimentar'),
       findsOneWidget,
     );
 
     await tester.tap(find.byKey(const ValueKey('no-plan-hint')));
     await tester.pumpAndSettle();
-    expect(find.text('Ana Souza'), findsNothing);
-    expect(find.text('Bia Lima'), findsOneWidget);
+    expect(inList('Ana Souza'), findsNothing);
+    expect(inList('Bia Lima'), findsOneWidget);
   });
 }
