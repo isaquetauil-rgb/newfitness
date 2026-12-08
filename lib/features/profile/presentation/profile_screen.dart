@@ -151,6 +151,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Future<void> _pickThemeMode(
+    BuildContext context,
+    ThemeProvider themeProvider,
+  ) async {
+    final mode = await showDialog<ThemeMode>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Aparência'),
+        children: [
+          RadioGroup<ThemeMode>(
+            groupValue: themeProvider.themeMode,
+            onChanged: (m) => Navigator.pop(ctx, m),
+            child: Column(
+              children: [
+                for (final m in const [
+                  ThemeMode.system,
+                  ThemeMode.light,
+                  ThemeMode.dark,
+                ])
+                  RadioListTile<ThemeMode>(
+                    key: ValueKey('theme-mode-${m.name}'),
+                    value: m,
+                    title: Text(themeModeLabel(m)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (mode != null) await themeProvider.setThemeMode(mode);
+  }
+
   Future<void> _contactSupport() async {
     final uri = Uri(
       scheme: 'mailto',
@@ -453,11 +486,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           onTap: () => context.push(AppRoutes.achievements),
                         ),
                         const Divider(height: 1),
-                        SwitchListTile(
-                          secondary: const Icon(Icons.dark_mode_outlined),
-                          title: const Text('Modo escuro'),
-                          value: themeProvider.isDarkMode,
-                          onChanged: themeProvider.setDarkMode,
+                        ListTile(
+                          key: const ValueKey('theme-mode-tile'),
+                          leading: const Icon(Icons.dark_mode_outlined),
+                          title: const Text('Aparência'),
+                          subtitle: Text(
+                            themeModeLabel(themeProvider.themeMode),
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _pickThemeMode(context, themeProvider),
                         ),
                         const Divider(height: 1),
                         const RestTimerSettingsTiles(),

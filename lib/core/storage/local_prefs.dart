@@ -10,6 +10,7 @@ class LocalPrefs {
 
   static const _lastTabIndexKey = 'last_tab_index';
   static const _darkModeKey = 'dark_mode';
+  static const _themeModeKey = 'theme_mode';
   static const _activeWorkoutKey = 'active_workout_v1';
   static const _onboardingSeenKey = 'onboarding_seen';
 
@@ -26,6 +27,19 @@ class LocalPrefs {
   bool get isDarkMode => _prefs.getBool(_darkModeKey) ?? false;
 
   Future<void> setDarkMode(bool value) => _prefs.setBool(_darkModeKey, value);
+
+  /// Tema escolhido: 'light', 'dark' ou 'system'. Quem nunca escolheu segue
+  /// a chave antiga (liga/desliga) e, sem ela, fica no claro (como sempre foi).
+  String get themeMode {
+    final saved = _prefs.getString(_themeModeKey);
+    if (saved != null) return saved;
+    final legacy = _prefs.getBool(_darkModeKey);
+    if (legacy == null) return 'light';
+    return legacy ? 'dark' : 'light';
+  }
+
+  Future<void> setThemeMode(String value) =>
+      _prefs.setString(_themeModeKey, value);
 
   /// Rascunho do treino em andamento (JSON) — ver `ActiveWorkoutStore`.
   String? get activeWorkoutJson => _prefs.getString(_activeWorkoutKey);
