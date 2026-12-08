@@ -5,10 +5,11 @@ import 'package:newfitness/app/widgets/rename_dialog.dart';
 
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/instructor/logic/plan_template_provider.dart';
+import 'package:newfitness/features/instructor/presentation/bulk_plan_sheet.dart';
 import 'package:newfitness/shared/models/plan_template.dart';
 
-/// Lista dos modelos de plano salvos pelo instrutor — só gerenciamento
-/// (renomear/apagar). Escolher um modelo pra usar num plano novo acontece
+/// Lista dos modelos de plano salvos pelo instrutor: enviar para vários
+/// alunos de uma vez, renomear e apagar. Escolher um modelo pra usar num plano novo acontece
 /// direto em [PlanEditorScreen], via o botão "Usar modelo".
 class PlanTemplatesScreen extends StatelessWidget {
   const PlanTemplatesScreen({super.key});
@@ -63,6 +64,16 @@ class PlanTemplatesScreen extends StatelessWidget {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            IconButton(
+                              key: ValueKey('send-template-${template.id}'),
+                              icon: const Icon(Icons.group_add_outlined),
+                              tooltip: 'Enviar para alunos',
+                              onPressed: () => showBulkPlanSheet(
+                                context,
+                                template: template,
+                                instructorUid: instructorUid,
+                              ),
+                            ),
                             IconButton(
                               key: ValueKey('rename-template-${template.id}'),
                               icon: const Icon(Icons.edit_outlined),
