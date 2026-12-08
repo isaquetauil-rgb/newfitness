@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -98,16 +100,11 @@ class CustomExercisesScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (exercises.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(
-                  'Nenhum exercício próprio ainda.\nCrie um com um link do '
-                  'YouTube ou um vídeo gravado por você.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey.shade600),
-                ),
-              ),
+            return const FriendlyEmpty(
+              icon: Icons.video_library_outlined,
+              color: AppPalette.pink,
+              title: 'Nenhum exercício próprio ainda',
+              message: 'Crie um com um link do YouTube ou um vídeo gravado por você.',
             );
           }
           final missing = customWithoutGroup(exercises);

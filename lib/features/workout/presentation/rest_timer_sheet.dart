@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'package:newfitness/core/di/injector.dart';
@@ -357,7 +359,11 @@ class RestTimerSettingsTiles extends StatelessWidget {
           children: [
             SwitchListTile(
               key: const ValueKey('rest-auto-start'),
-              secondary: const Icon(Icons.timer_outlined),
+              secondary: const ColorIconBadge(
+                Icons.timer_outlined,
+                color: AppPalette.teal,
+                size: 38,
+              ),
               title: const Text('Descanso automático'),
               subtitle: const Text('Começa ao marcar uma série como feita'),
               value: s.autoStart,
@@ -370,7 +376,11 @@ class RestTimerSettingsTiles extends StatelessWidget {
             ),
             SwitchListTile(
               key: const ValueKey('rest-sound'),
-              secondary: const Icon(Icons.volume_up_outlined),
+              secondary: const ColorIconBadge(
+                Icons.volume_up_outlined,
+                color: AppPalette.indigo,
+                size: 38,
+              ),
               title: const Text('Som nas notificações'),
               subtitle: const Text('Lembretes e fim do descanso'),
               value: s.sound,
@@ -384,7 +394,11 @@ class RestTimerSettingsTiles extends StatelessWidget {
             ),
             SwitchListTile(
               key: const ValueKey('rest-vibration'),
-              secondary: const Icon(Icons.vibration),
+              secondary: const ColorIconBadge(
+                Icons.vibration,
+                color: AppPalette.purple,
+                size: 38,
+              ),
               title: const Text('Vibrar nas notificações'),
               subtitle: const Text('Lembretes e fim do descanso'),
               value: s.vibration,

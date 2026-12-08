@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -84,7 +86,13 @@ class TimelineScreen extends StatelessWidget {
           }
           final posts = snapshot.data ?? [];
           if (posts.isEmpty) {
-            return const Center(child: Text('Nenhum aviso publicado ainda.'));
+            return const FriendlyEmpty(
+              icon: Icons.campaign_outlined,
+              color: AppPalette.coral,
+              title: 'Nenhum aviso ainda',
+              message:
+                  'Quando houver novidades da academia, elas aparecem aqui.',
+            );
           }
           return ListView.builder(
             padding: const EdgeInsets.all(16),

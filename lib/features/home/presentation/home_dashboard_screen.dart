@@ -12,9 +12,9 @@ import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/body_map/presentation/body_map_card.dart';
 import 'package:newfitness/features/health/presentation/free_workout_gate.dart';
 import 'package:newfitness/features/home/data/home_widget_updater.dart';
+import 'package:newfitness/features/home/presentation/professional_home.dart';
 import 'package:newfitness/features/home/logic/week_summary.dart';
 import 'package:newfitness/features/notifications/data/come_back_scheduler.dart';
-import 'package:newfitness/features/instructor/presentation/ai_suggestion_sheet.dart';
 import 'package:newfitness/features/notifications/logic/reminder_provider.dart';
 import 'package:newfitness/features/workout/logic/training_plan_provider.dart';
 import 'package:newfitness/features/workout/logic/workout_provider.dart';
@@ -24,7 +24,6 @@ import 'package:newfitness/shared/models/training_plan.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/models/workout_templates.dart';
-import 'package:newfitness/shared/services/firestore_service.dart';
 import 'package:newfitness/shared/utils/format.dart';
 import 'package:newfitness/app/widgets/effects.dart';
 
@@ -55,7 +54,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final profile = context.watch<AuthProvider>().profile;
-    final isInstructor = profile?.role == UserRole.instructor;
+    final isProfessional =
+        profile?.role == UserRole.instructor ||
+        profile?.role == UserRole.nutritionist;
 
     return Scaffold(
       appBar: AppBar(
@@ -66,9 +67,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
         icon: Icons.fitness_center,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
-          child: isInstructor
-              ? _InstructorHomeBody(
-                  key: ValueKey(profile?.uid),
+          child: isProfessional
+              ? ProfessionalHome(
+                  key: ValueKey('pro-${profile?.uid}'),
                   profile: profile!,
                 )
               : _StudentHomeBody(key: ValueKey(profile?.uid), profile: profile),
@@ -739,87 +740,6 @@ class _ExploreGrid extends StatelessWidget {
   }
 }
 
-class _InstructorHomeBody extends StatelessWidget {
-  const _InstructorHomeBody({super.key, required this.profile});
-
-  final UserProfile profile;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          'Olá, ${profile.name.split(' ').first} 👋',
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Acompanhe seus alunos e monte treinos com apoio de IA.',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-        const SizedBox(height: 20),
-        StreamBuilder<List<Map<String, dynamic>>>(
-          stream: getIt<FirestoreService>().watchStudents(profile.uid),
-          builder: (context, snapshot) {
-            final count = snapshot.data?.length ?? 0;
-            return Card(
-              child: ListTile(
-                leading: Icon(
-                  Icons.groups_outlined,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 32,
-                ),
-                title: Text(
-                  count == 0
-                      ? 'Nenhum aluno vinculado'
-                      : '$count aluno(s) vinculado(s)',
-                ),
-                subtitle: const Text('Toque para ver a lista de alunos.'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go(AppRoutes.instructor),
-              ),
-            );
-          },
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: ListTile(
-            leading: Icon(
-              Icons.smart_toy_outlined,
-              color: Theme.of(context).colorScheme.secondary,
-              size: 32,
-            ),
-            title: const Text('Assistente de IA'),
-            subtitle: const Text('Peça ideias de treino ou tire dúvidas.'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showAiSuggestionSheet(context),
-          ),
-        ),
-        const SizedBox(height: 20),
-        const Text('Atalhos', style: TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            _ShortcutChip(
-              icon: Icons.groups_outlined,
-              label: 'Meus alunos',
-              onTap: () => context.go(AppRoutes.instructor),
-            ),
-            _ShortcutChip(
-              icon: Icons.list_alt,
-              label: 'Exercícios',
-              onTap: () => context.go(AppRoutes.exercises),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
 class _RemindersCard extends StatelessWidget {
   const _RemindersCard({required this.count});
 
@@ -841,27 +761,6 @@ class _RemindersCard extends StatelessWidget {
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.go(AppRoutes.notifications),
       ),
-    );
-  }
-}
-
-class _ShortcutChip extends StatelessWidget {
-  const _ShortcutChip({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: Icon(icon, size: 18),
-      label: Text(label),
-      onPressed: onTap,
     );
   }
 }

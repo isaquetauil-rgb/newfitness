@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'package:newfitness/app/widgets/rename_dialog.dart';
@@ -31,16 +33,13 @@ class PlanTemplatesScreen extends StatelessWidget {
                 }
                 final templates = snapshot.data ?? [];
                 if (templates.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(
-                        'Nenhum modelo salvo ainda.\nAo montar um plano, use '
-                        '"Salvar como modelo" para reaproveitá-lo depois.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey.shade600),
-                      ),
-                    ),
+                  return const FriendlyEmpty(
+                    icon: Icons.copy_all_outlined,
+                    color: AppPalette.purple,
+                    title: 'Nenhum modelo salvo ainda',
+                    message:
+                        'Ao montar um plano, use "Salvar como modelo". Depois '
+                        'é só enviar para vários alunos de uma vez.',
                   );
                 }
                 return ListView.builder(

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -202,18 +204,32 @@ class _ExerciseTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        leading: CircleAvatar(
-          backgroundColor: Colors.grey.shade100,
-          child: const Icon(Icons.play_circle_outline, color: Colors.black54),
+        leading: ColorIconBadge(
+          muscleGroupIcon(exercise.muscleGroup),
+          color: muscleGroupColor(exercise.muscleGroup),
+          size: 46,
         ),
         title: Text(
           exercise.name,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: Text(
-          isCustom
-              ? '${exercise.muscleGroup} · ${exercise.equipment} · do instrutor'
-              : '${exercise.muscleGroup} · ${exercise.equipment}',
+        subtitle: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: exercise.muscleGroup,
+                style: TextStyle(
+                  color: muscleGroupColor(exercise.muscleGroup),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              TextSpan(
+                text: isCustom
+                    ? ' · ${exercise.equipment} · do instrutor'
+                    : ' · ${exercise.equipment}',
+              ),
+            ],
+          ),
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.push(AppRoutes.exerciseDetail, extra: exercise),

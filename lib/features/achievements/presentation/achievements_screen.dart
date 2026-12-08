@@ -183,7 +183,6 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
   Widget build(BuildContext context) {
     final profile = context.watch<AuthProvider>().profile;
     final goal = profile?.effectiveWeeklyGoal ?? defaultWeeklyGoal;
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Conquistas')),
       body: StreamBuilder<List<Workout>>(
@@ -237,51 +236,100 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               '${best.clamp(0, a.target)} de ${a.target} semanas (melhor sequência)',
           };
 
+          double fraction(Achievement a) => switch (a.kind) {
+            AchievementKind.workouts => workouts.length / a.target,
+            AchievementKind.record => hasRecord ? 1 : 0,
+            AchievementKind.weekStreak => best / a.target,
+          }.clamp(0.0, 1.0).toDouble();
+
           final date = DateFormat("d 'de' MMM 'de' y", 'pt_BR');
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.local_fire_department,
-                        size: 40,
-                        color: week.weekStreak > 0
-                            ? Colors.deepOrange
-                            : scheme.outline,
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFFF8A3D), Color(0xFFE8445A)],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFE8445A).withValues(alpha: 0.3),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              week.weekStreak == 1
-                                  ? '1 semana seguida'
-                                  : '${week.weekStreak} semanas seguidas',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
+                      child: const Icon(
+                        Icons.local_fire_department,
+                        size: 34,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            week.weekStreak == 1
+                                ? '1 semana seguida'
+                                : '${week.weekStreak} semanas seguidas',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Esta semana: ${week.workoutsThisWeek} de $goal '
+                            '${goal == 1 ? 'treino' : 'treinos'}'
+                            '${week.goalMetThisWeek ? ' · meta batida!' : ''}',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.92),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: LinearProgressIndicator(
+                              value: (week.workoutsThisWeek / goal).clamp(
+                                0.0,
+                                1.0,
+                              ),
+                              minHeight: 6,
+                              color: Colors.white,
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.3,
                               ),
                             ),
-                            Text(
-                              'Esta semana: ${week.workoutsThisWeek} de $goal '
-                              '${goal == 1 ? 'treino' : 'treinos'}'
-                              '${week.goalMetThisWeek ? ' · meta batida!' : ''}',
-                              style: TextStyle(color: scheme.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      TextButton(
-                        onPressed: () => showWeeklyGoalDialog(context),
-                        child: const Text('Mudar meta'),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        backgroundColor: Colors.white.withValues(alpha: 0.2),
                       ),
-                    ],
-                  ),
+                      onPressed: () => showWeeklyGoalDialog(context),
+                      child: const Text('Mudar meta'),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),
@@ -291,42 +339,152 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               ),
               const SizedBox(height: 8),
               for (final a in Achievement.values)
-                Card(
-                  color: earned.containsKey(a)
-                      ? null
-                      : scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: earned.containsKey(a)
-                          ? const Color(0xFFF5C451)
-                          : scheme.surfaceContainerHighest,
-                      foregroundColor: earned.containsKey(a)
-                          ? Colors.black87
-                          : scheme.outline,
-                      child: Icon(
-                        earned.containsKey(a) ? achievementIcon(a) : Icons.lock,
-                      ),
-                    ),
-                    title: Text(
-                      a.title,
-                      style: TextStyle(
-                        color: earned.containsKey(a) ? null : scheme.outline,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    subtitle: Text(
-                      earned.containsKey(a)
-                          ? 'Conquistada em ${date.format(earned[a]!)}'
-                          : [
-                              a.description,
-                              progress(a),
-                            ].where((s) => s.isNotEmpty).join('\n'),
-                    ),
-                  ),
+                _AchievementCard(
+                  icon: achievementIcon(a),
+                  color: _kindColor(a.kind),
+                  title: a.title,
+                  earnedText: earned.containsKey(a)
+                      ? 'Conquistada em ${date.format(earned[a]!)}'
+                      : null,
+                  description: a.description,
+                  progressText: progress(a),
+                  fraction: fraction(a),
                 ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+Color _kindColor(AchievementKind kind) => switch (kind) {
+  AchievementKind.workouts => const Color(0xFF1E88E5),
+  AchievementKind.record => const Color(0xFFF5A300),
+  AchievementKind.weekStreak => const Color(0xFFE8445A),
+};
+
+class _AchievementCard extends StatelessWidget {
+  const _AchievementCard({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.earnedText,
+    required this.description,
+    required this.progressText,
+    required this.fraction,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+
+  /// "Conquistada em ..."; `null` = ainda bloqueada.
+  final String? earnedText;
+  final String description;
+  final String progressText;
+  final double fraction;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final earned = earnedText != null;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: earned
+              ? const Color(0xFFF5C451)
+              : color.withValues(alpha: 0.18),
+          width: earned ? 1.5 : 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: earned
+                        ? const LinearGradient(
+                            colors: [Color(0xFFFFD86B), Color(0xFFF5A300)],
+                          )
+                        : null,
+                    color: earned ? null : color.withValues(alpha: 0.12),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: earned
+                        ? Colors.black87
+                        : color.withValues(alpha: 0.7),
+                  ),
+                ),
+                if (!earned)
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: scheme.surface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.lock, size: 14, color: scheme.outline),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    earned ? earnedText! : description,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                  if (!earned) ...[
+                    const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: fraction,
+                        minHeight: 6,
+                        color: color,
+                        backgroundColor: color.withValues(alpha: 0.12),
+                      ),
+                    ),
+                    if (progressText.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        progressText,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

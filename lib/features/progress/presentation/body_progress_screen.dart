@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -73,11 +75,16 @@ class _BodyPhotoGalleryState extends State<BodyPhotoGallery> {
           }
           final all = snapshot.data ?? [];
           if (all.isEmpty) {
-            return _Message(
-              widget.canAdd
-                  ? 'Nenhuma foto ainda.\nRegistre fotos periódicas '
-                        '(frente, costas, lados) para acompanhar sua evolução.'
-                  : 'Nenhuma foto de evolução registrada.',
+            return FriendlyEmpty(
+              icon: Icons.photo_camera_outlined,
+              color: AppPalette.pink,
+              title: widget.canAdd
+                  ? 'Nenhuma foto ainda'
+                  : 'Nenhuma foto de evolução registrada',
+              message: widget.canAdd
+                  ? 'Tire fotos de frente, costas e lados a cada poucas '
+                        'semanas e compare a sua evolução.'
+                  : null,
             );
           }
 

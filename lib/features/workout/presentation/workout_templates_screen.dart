@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -167,7 +169,12 @@ class _TemplateTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+        contentPadding: const EdgeInsets.fromLTRB(14, 8, 12, 8),
+        leading: ColorIconBadge(
+          templateIcon(template.id),
+          color: templateColor(template.id),
+          size: 46,
+        ),
         title: Row(
           children: [
             Flexible(
@@ -190,6 +197,41 @@ class _TemplateTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Ícone de cada treino pronto (esporte, casa, saúde...).
+IconData templateIcon(String id) => switch (id) {
+  'em_casa' => Icons.home_outlined,
+  'primeiros_passos' => Icons.emoji_people,
+  'futebol' || 'futevolei' => Icons.sports_soccer,
+  'basquete' => Icons.sports_basketball,
+  'volei' => Icons.sports_volleyball,
+  'beach_tennis' => Icons.sports_tennis,
+  'corrida' || 'atleta' => Icons.directions_run,
+  'ciclismo' => Icons.directions_bike,
+  'natacao' => Icons.pool,
+  'jiu_jitsu' || 'mma' || 'muay_thai' => Icons.sports_mma,
+  'boxe' => Icons.sports_kabaddi,
+  'postura' || 'pouca_mobilidade' => Icons.accessibility_new,
+  'idosos' => Icons.elderly,
+  'gluteos_pernas' => Icons.directions_walk,
+  _ => Icons.fitness_center,
+};
+
+/// Cor de cada treino pronto (estável pelo id).
+Color templateColor(String id) {
+  const palette = [
+    AppPalette.green,
+    AppPalette.blue,
+    AppPalette.coral,
+    AppPalette.purple,
+    AppPalette.orange,
+    AppPalette.teal,
+    AppPalette.pink,
+    AppPalette.indigo,
+  ];
+  final hash = id.codeUnits.fold<int>(0, (h, c) => (h * 31 + c) & 0x7fffffff);
+  return palette[hash % palette.length];
 }
 
 /// Nível, frequência e duração em uma linha.

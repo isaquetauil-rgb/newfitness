@@ -20,6 +20,35 @@ class AppTheme {
   /// Acento de módulo: Progresso (evoluções/avaliação física) e Nutrição.
   static const Color progressAccent = Color(0xFFD98C4A);
 
+  /// Verde mais forte, para texto/ícone em cima de fundo claro (o [primary]
+  /// sozinho fica fraco em letras).
+  static const Color primaryStrong = Color(0xFF1F9D61);
+
+  /// Abas no estilo "pílula": a selecionada fica preenchida e em negrito.
+  static TabBarThemeData _tabs({required bool dark}) => TabBarThemeData(
+    indicatorSize: TabBarIndicatorSize.tab,
+    dividerColor: Colors.transparent,
+    labelColor: dark ? Colors.white : primaryStrong,
+    unselectedLabelColor: dark ? Colors.grey.shade400 : const Color(0xFF6B7480),
+    labelStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+    unselectedLabelStyle: const TextStyle(
+      fontSize: 15,
+      fontWeight: FontWeight.w500,
+    ),
+    indicator: BoxDecoration(
+      color: primary.withValues(alpha: dark ? 0.28 : 0.18),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    splashBorderRadius: BorderRadius.circular(14),
+    overlayColor: WidgetStatePropertyAll(primary.withValues(alpha: 0.08)),
+  );
+
+  static const _fab = FloatingActionButtonThemeData(
+    backgroundColor: primary,
+    foregroundColor: Colors.white,
+    elevation: 3,
+  );
+
   static ThemeData get light {
     final base = ThemeData(
       useMaterial3: true,
@@ -98,8 +127,10 @@ class AppTheme {
       listTileTheme: ListTileThemeData(
         selectedColor: textDark,
         selectedTileColor: primary.withValues(alpha: 0.12),
-        iconColor: secondary,
+        iconColor: primaryStrong,
       ),
+      tabBarTheme: _tabs(dark: false),
+      floatingActionButtonTheme: _fab,
     );
   }
 
@@ -183,8 +214,10 @@ class AppTheme {
       listTileTheme: ListTileThemeData(
         selectedColor: textLight,
         selectedTileColor: primary.withValues(alpha: 0.16),
-        iconColor: secondary,
+        iconColor: primary,
       ),
+      tabBarTheme: _tabs(dark: true),
+      floatingActionButtonTheme: _fab,
     );
   }
 }

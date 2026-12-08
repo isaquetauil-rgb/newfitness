@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -365,7 +367,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 12),
                     Card(
                       child: ListTile(
-                        leading: const Icon(Icons.verified_outlined),
+                        leading: const ColorIconBadge(
+                          Icons.verified_outlined,
+                          color: AppPalette.green,
+                          size: 38,
+                        ),
                         title: const Text('Sou profissional'),
                         subtitle: const Text(
                           'Personal (CREF) ou nutricionista (CRN)? Peça a '
@@ -440,35 +446,55 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Column(
                       children: [
                         ListTile(
-                          leading: const Icon(Icons.lock_outline),
+                          leading: const ColorIconBadge(
+                            Icons.lock_outline,
+                            color: AppPalette.slate,
+                            size: 38,
+                          ),
                           title: const Text('Alterar senha'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => _changePassword(profile),
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.credit_card_outlined),
+                          leading: const ColorIconBadge(
+                            Icons.credit_card_outlined,
+                            color: AppPalette.blue,
+                            size: 38,
+                          ),
                           title: const Text('Meus cartões'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => context.push(AppRoutes.myCards),
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.description_outlined),
+                          leading: const ColorIconBadge(
+                            Icons.description_outlined,
+                            color: AppPalette.indigo,
+                            size: 38,
+                          ),
                           title: const Text('Contratos ativos'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => context.push(AppRoutes.activeContracts),
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.folder_outlined),
+                          leading: const ColorIconBadge(
+                            Icons.folder_outlined,
+                            color: AppPalette.amber,
+                            size: 38,
+                          ),
                           title: const Text('Documentos'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => context.push(AppRoutes.documents),
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.flag_outlined),
+                          leading: const ColorIconBadge(
+                            Icons.flag_outlined,
+                            color: AppPalette.coral,
+                            size: 38,
+                          ),
                           title: const Text('Meta semanal'),
                           subtitle: Text(
                             profile.effectiveWeeklyGoal == 1
@@ -480,7 +506,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.military_tech_outlined),
+                          leading: const ColorIconBadge(
+                            Icons.military_tech_outlined,
+                            color: AppPalette.orange,
+                            size: 38,
+                          ),
                           title: const Text('Conquistas'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => context.push(AppRoutes.achievements),
@@ -488,7 +518,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const Divider(height: 1),
                         ListTile(
                           key: const ValueKey('theme-mode-tile'),
-                          leading: const Icon(Icons.dark_mode_outlined),
+                          leading: const ColorIconBadge(
+                            Icons.dark_mode_outlined,
+                            color: AppPalette.purple,
+                            size: 38,
+                          ),
                           title: const Text('Aparência'),
                           subtitle: Text(
                             themeModeLabel(themeProvider.themeMode),
@@ -500,7 +534,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const RestTimerSettingsTiles(),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.favorite_outline),
+                          leading: const ColorIconBadge(
+                            Icons.favorite_outline,
+                            color: AppPalette.pink,
+                            size: 38,
+                          ),
                           title: const Text('Integrações'),
                           subtitle: Text(healthAppName()),
                           trailing: const Icon(Icons.chevron_right),
@@ -508,7 +546,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.upload_file_outlined),
+                          leading: const ColorIconBadge(
+                            Icons.upload_file_outlined,
+                            color: AppPalette.teal,
+                            size: 38,
+                          ),
                           title: const Text('Importar treinos'),
                           subtitle: const Text('Do Hevy ou do Strong (CSV)'),
                           trailing: const Icon(Icons.chevron_right),
@@ -516,7 +558,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.privacy_tip_outlined),
+                          leading: const ColorIconBadge(
+                            Icons.privacy_tip_outlined,
+                            color: AppPalette.slate,
+                            size: 38,
+                          ),
                           title: const Text('Privacidade'),
                           subtitle: const Text('Exportar meus dados'),
                           trailing: const Icon(Icons.chevron_right),
@@ -524,7 +570,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.gavel_outlined),
+                          leading: const ColorIconBadge(
+                            Icons.gavel_outlined,
+                            color: AppPalette.slate,
+                            size: 38,
+                          ),
                           title: const Text('Licenças de software'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () {

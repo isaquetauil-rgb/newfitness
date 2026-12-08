@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
+
 import 'package:newfitness/features/professional/logic/student_activity.dart';
 import 'package:newfitness/features/professional/presentation/professional_dashboard_widgets.dart';
 
@@ -121,23 +123,12 @@ class ProfessionalStudentList extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         if (students.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.person_add_alt_1_outlined,
-                  size: 40,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  emptyText,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: muted),
-                ),
-              ],
-            ),
+          FriendlyEmpty(
+            compact: true,
+            icon: Icons.person_add_alt_1_outlined,
+            color: AppPalette.blue,
+            title: 'Nenhum aluno ainda',
+            message: emptyText,
           )
         else if (visible.isEmpty)
           Padding(

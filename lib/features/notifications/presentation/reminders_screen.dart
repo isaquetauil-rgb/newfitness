@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'package:newfitness/app/widgets/drawer_menu_button.dart';
@@ -74,12 +76,17 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 _SectionHeader(
                   icon: Icons.water_drop_outlined,
                   title: 'Água',
+                  color: AppPalette.blue,
                   onAdd: () =>
                       _openReminderSheet(context, uid, ReminderType.water),
                 ),
                 const SizedBox(height: 8),
                 if (reminderProvider.waterReminders.isEmpty)
-                  const _EmptyHint(text: 'Nenhum lembrete de água ainda')
+                  const _EmptyHint(
+                    text: 'Nenhum lembrete de água ainda',
+                    icon: Icons.local_drink_outlined,
+                    color: AppPalette.blue,
+                  )
                 else
                   for (final r in reminderProvider.waterReminders)
                     _ReminderTile(reminder: r, uid: uid),
@@ -87,12 +94,17 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 _SectionHeader(
                   icon: Icons.medication_outlined,
                   title: 'Suplementos',
+                  color: AppPalette.purple,
                   onAdd: () =>
                       _openReminderSheet(context, uid, ReminderType.supplement),
                 ),
                 const SizedBox(height: 8),
                 if (reminderProvider.supplementReminders.isEmpty)
-                  const _EmptyHint(text: 'Nenhum lembrete de suplemento ainda')
+                  const _EmptyHint(
+                    text: 'Nenhum lembrete de suplemento ainda',
+                    icon: Icons.medication_outlined,
+                    color: AppPalette.purple,
+                  )
                 else
                   for (final r in reminderProvider.supplementReminders)
                     _ReminderTile(reminder: r, uid: uid),
@@ -117,19 +129,21 @@ class _SectionHeader extends StatelessWidget {
   final IconData icon;
   final String title;
   final VoidCallback onAdd;
+  final Color color;
 
   const _SectionHeader({
     required this.icon,
     required this.title,
     required this.onAdd,
+    required this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon),
-        const SizedBox(width: 8),
+        ColorIconBadge(icon, color: color, size: 36),
+        const SizedBox(width: 10),
         Text(
           title,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
@@ -147,14 +161,36 @@ class _SectionHeader extends StatelessWidget {
 
 class _EmptyHint extends StatelessWidget {
   final String text;
+  final IconData icon;
+  final Color color;
 
-  const _EmptyHint({required this.text});
+  const _EmptyHint({
+    required this.text,
+    required this.icon,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(text, style: TextStyle(color: Colors.grey.shade600)),
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              '$text — toque em Adicionar para criar.',
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -299,7 +335,11 @@ class _ReminderFormSheetState extends State<_ReminderFormSheet> {
           const SizedBox(height: 12),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.access_time),
+            leading: const ColorIconBadge(
+              Icons.access_time,
+              color: AppPalette.blue,
+              size: 38,
+            ),
             title: const Text('Horário'),
             trailing: Text(
               _time.format(context),
@@ -344,7 +384,11 @@ class _ComeBackSwitchState extends State<_ComeBackSwitch> {
       margin: const EdgeInsets.only(bottom: 24),
       child: SwitchListTile(
         key: const Key('come-back-switch'),
-        secondary: const Icon(Icons.local_fire_department_outlined),
+        secondary: const ColorIconBadge(
+          Icons.local_fire_department_outlined,
+          color: AppPalette.coral,
+          size: 38,
+        ),
         title: const Text('Me lembrar de voltar a treinar'),
         subtitle: const Text(
           'Se você ficar $comeBackAfterDays dias sem treinar, o celular avisa '

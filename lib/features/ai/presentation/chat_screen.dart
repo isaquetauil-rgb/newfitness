@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'package:newfitness/features/ai/logic/chat_provider.dart';
@@ -60,16 +62,39 @@ class _ChatScreenState extends State<ChatScreen> {
               final messages = snapshot.data ?? [];
 
               if (messages.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(
+                return FriendlyEmpty(
+                  icon: Icons.auto_awesome,
+                  color: AppPalette.purple,
+                  title: 'Pergunte o que quiser',
+                  message:
                       'Pergunte sobre treino, dieta, suplementação ou hábitos '
                       'saudáveis. A IA não substitui orientação médica ou de '
                       'um nutricionista.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey.shade600),
-                    ),
+                  extra: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final q in const [
+                        'Como ganhar massa?',
+                        'O que comer antes do treino?',
+                        'Quantas vezes treinar por semana?',
+                      ])
+                        ActionChip(
+                          avatar: const Icon(
+                            Icons.chat_bubble_outline,
+                            size: 16,
+                            color: AppPalette.purple,
+                          ),
+                          label: Text(q),
+                          onPressed: () => setState(() {
+                            _controller.text = q;
+                            _controller.selection = TextSelection.collapsed(
+                              offset: q.length,
+                            );
+                          }),
+                        ),
+                    ],
                   ),
                 );
               }

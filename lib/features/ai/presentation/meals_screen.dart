@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -46,16 +48,13 @@ class MealsScreen extends StatelessWidget {
                 final meals = snapshot.data ?? [];
 
                 if (meals.isEmpty) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Text(
-                        'Nenhuma refeição registrada ainda.\nFotografe seu '
-                        'café, almoço ou janta e a IA comenta sobre a '
-                        'refeição.',
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
+                  return const FriendlyEmpty(
+                    icon: Icons.restaurant_outlined,
+                    color: AppPalette.orange,
+                    title: 'Nenhuma refeição ainda',
+                    message:
+                        'Fotografe seu café, almoço ou janta no botão '
+                        '"Refeição" e a IA comenta sobre o prato.',
                   );
                 }
 
