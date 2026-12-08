@@ -462,6 +462,20 @@ class FirestoreService {
     });
   }
 
+  /// O personal vinculado grava (ou apaga, com [comment] nulo) o comentário
+  /// de um treino do aluno. As regras só deixam mexer em `coachComment`.
+  Future<void> setCoachComment(
+    String studentUid,
+    String workoutId,
+    CoachComment? comment,
+  ) {
+    return _guard('setCoachComment', () {
+      return _workoutsRef(studentUid).doc(workoutId).update({
+        'coachComment': comment == null ? FieldValue.delete() : comment.toMap(),
+      });
+    });
+  }
+
   Stream<List<Workout>> watchWorkouts(String uid) {
     return _guardStream(
       'watchWorkouts',

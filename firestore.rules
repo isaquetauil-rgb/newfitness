@@ -98,6 +98,25 @@ service cloud.firestore {
           isAdmin()
         );
         allow write: if request.auth != null && request.auth.uid == userId;
+        // O personal vinculado pode comentar o treino: só o campo
+        // `coachComment` muda ({text 1..500, authorName, at}) ou é apagado.
+        allow update: if request.auth != null &&
+          get(/databases/$(database)/documents/users/$(userId)).data.get('instructorId', null) == request.auth.uid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coachComment']) &&
+          (
+            !('coachComment' in request.resource.data) ||
+            (
+              request.resource.data.coachComment is map &&
+              request.resource.data.coachComment.keys().hasOnly(['text', 'authorName', 'at']) &&
+              request.resource.data.coachComment.keys().hasAll(['text', 'authorName', 'at']) &&
+              request.resource.data.coachComment.text is string &&
+              request.resource.data.coachComment.text.size() >= 1 &&
+              request.resource.data.coachComment.text.size() <= 500 &&
+              request.resource.data.coachComment.authorName is string &&
+              request.resource.data.coachComment.authorName.size() <= 100 &&
+              request.resource.data.coachComment.at is int
+            )
+          );
       }
       match /progress_records/{exerciseId} {
         // Resumo de evolução derivado dos próprios treinos do aluno — mesmo

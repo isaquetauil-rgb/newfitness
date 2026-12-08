@@ -25,9 +25,12 @@ String describeSet(WorkoutSet s) {
 /// Detalhes de um treino do histórico: exercícios, séries (com distância,
 /// tempo, RPE) e anotações.
 class WorkoutDetails extends StatelessWidget {
-  const WorkoutDetails({super.key, required this.workout});
+  const WorkoutDetails({super.key, required this.workout, this.onComment});
 
   final Workout workout;
+
+  /// Quando informado (tela do personal), mostra o botão "Comentar".
+  final VoidCallback? onComment;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +62,69 @@ class WorkoutDetails extends StatelessWidget {
             Text('Anotação do treino', style: muted),
             Text(workout.notes!.trim()),
           ],
+          if (workout.coachComment != null) ...[
+            const SizedBox(height: 10),
+            CoachCommentCard(comment: workout.coachComment!),
+          ],
+          if (onComment != null) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                key: ValueKey('comment-workout-${workout.id}'),
+                onPressed: onComment,
+                icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                label: Text(
+                  workout.coachComment == null
+                      ? 'Comentar'
+                      : 'Editar comentário',
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Balão com o comentário do personal sobre o treino.
+class CoachCommentCard extends StatelessWidget {
+  const CoachCommentCard({super.key, required this.comment});
+
+  final CoachComment comment;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const ValueKey('coach-comment-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.sports, size: 18, color: scheme.primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Comentário de ${comment.authorName}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: scheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(comment.text),
         ],
       ),
     );

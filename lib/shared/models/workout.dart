@@ -33,6 +33,43 @@ class WorkoutSource {
 }
 
 /// Um treino completo: uma sessão feita em uma data, com vários exercícios.
+/// Comentário do personal sobre um treino do aluno (ex.: "Boa! Na próxima
+/// sobe 2 kg no supino"). Só o personal vinculado escreve; o aluno lê no
+/// histórico.
+class CoachComment {
+  const CoachComment({
+    required this.text,
+    required this.authorName,
+    required this.at,
+  });
+
+  /// Limite de tamanho do texto (o mesmo das regras do Firestore).
+  static const maxLength = 500;
+
+  final String text;
+  final String authorName;
+  final DateTime at;
+
+  static CoachComment? fromMapOrNull(Object? raw) {
+    if (raw is! Map) return null;
+    final text = (raw['text'] as String? ?? '').trim();
+    if (text.isEmpty) return null;
+    return CoachComment(
+      text: text,
+      authorName: raw['authorName'] as String? ?? 'Personal',
+      at: DateTime.fromMillisecondsSinceEpoch(
+        (raw['at'] as num?)?.toInt() ?? 0,
+      ),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'text': text,
+    'authorName': authorName,
+    'at': at.millisecondsSinceEpoch,
+  };
+}
+
 class Workout {
   final String id;
   final String userId;
@@ -56,6 +93,10 @@ class Workout {
   /// Anotação do treino (ex.: descrição vinda do Hevy/Strong). Opcional.
   final String? notes;
 
+  /// Comentário do personal (opcional). Vai no [toMap] para o aluno não
+  /// apagar o comentário ao regravar o próprio treino.
+  final CoachComment? coachComment;
+
   bool get isImported => importedFrom != null;
 
   /// "Importado do Hevy" / "Importado do Strong"; `null` se não importado.
@@ -77,6 +118,7 @@ class Workout {
     this.importedFrom,
     this.importKey,
     this.notes,
+    this.coachComment,
   }) : exercises = exercises ?? [];
 
   /// Cópia com outro [name] — o resto do treino é o mesmo.
@@ -91,6 +133,7 @@ class Workout {
     importedFrom: importedFrom,
     importKey: importKey,
     notes: notes,
+    coachComment: coachComment,
   );
 
   /// Volume total do treino (soma de reps * peso de todas as séries).
@@ -122,6 +165,7 @@ class Workout {
       importedFrom: map['importedFrom'] as String?,
       importKey: map['importKey'] as String?,
       notes: map['notes'] as String?,
+      coachComment: CoachComment.fromMapOrNull(map['coachComment']),
     );
   }
 
@@ -137,6 +181,7 @@ class Workout {
       'importedFrom': ?importedFrom,
       'importKey': ?importKey,
       if (notes != null && notes!.trim().isNotEmpty) 'notes': notes,
+      'coachComment': ?coachComment?.toMap(),
     };
   }
 }

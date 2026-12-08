@@ -403,10 +403,15 @@ class _WorkoutHistoryTile extends StatelessWidget {
         title: Text(workout.name),
         subtitle: Text(
           '${DateFormat('dd/MM/yyyy').format(workout.date)} · ${workout.totalSets} séries'
-          '${workout.importLabel == null ? '' : ' · ${workout.importLabel}'}',
+          '${workout.importLabel == null ? '' : ' · ${workout.importLabel}'}'
+          '${workout.coachComment == null ? '' : ' · 💬 comentário do personal'}',
         ),
         trailing: Text(formatKg(workout.totalVolume)),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        // Com comentário do personal, já abre para o aluno ver o recado.
+        initiallyExpanded:
+            workout.coachComment != null &&
+            DateTime.now().difference(workout.coachComment!.at).inDays < 2,
         children: [WorkoutDetails(workout: workout)],
       ),
     );

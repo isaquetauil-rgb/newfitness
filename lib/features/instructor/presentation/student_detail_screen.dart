@@ -9,6 +9,7 @@ import 'package:newfitness/core/di/injector.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/body_map/presentation/body_map_screen.dart';
 import 'package:newfitness/features/instructor/presentation/ai_suggestion_sheet.dart';
+import 'package:newfitness/features/instructor/presentation/coach_comment_dialog.dart';
 import 'package:newfitness/features/instructor/presentation/plan_editor_screen.dart';
 import 'package:newfitness/features/progress/presentation/exercise_progress_list.dart';
 import 'package:newfitness/features/progress/presentation/workout_details.dart';
@@ -71,6 +72,43 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   void dispose() {
     _notesCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _editComment(Workout w) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final author = context.read<AuthProvider>().profile?.name ?? 'Personal';
+    final result = await showCoachCommentDialog(
+      context,
+      workoutName: w.name,
+      current: w.coachComment,
+    );
+    if (result == null) return;
+    try {
+      await _firestoreService.setCoachComment(
+        widget.studentUid,
+        w.id,
+        result.text.isEmpty
+            ? null
+            : CoachComment(
+                text: result.text,
+                authorName: author.trim().isEmpty ? 'Personal' : author.trim(),
+                at: DateTime.now(),
+              ),
+      );
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            result.text.isEmpty
+                ? 'Comentário apagado.'
+                : 'Comentário enviado para ${widget.studentName}.',
+          ),
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Não foi possível salvar o comentário.')),
+      );
+    }
   }
 
   Future<void> _saveNotes(String instructorUid) async {
@@ -369,7 +407,12 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                         ),
                         trailing: Text(formatKg(w.totalVolume)),
                         expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                        children: [WorkoutDetails(workout: w)],
+                        children: [
+                          WorkoutDetails(
+                            workout: w,
+                            onComment: () => _editComment(w),
+                          ),
+                        ],
                       ),
                     ),
                 ],
