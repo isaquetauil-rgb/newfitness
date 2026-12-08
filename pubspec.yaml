@@ -78,6 +78,7 @@ dependencies:
   health: ^13.3.2
   firebase_crashlytics: ^6.1.0
   pdf: ^3.13.1
+  home_widget: ^0.10.0
 
 dev_dependencies:
   flutter_test:

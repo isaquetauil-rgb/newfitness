@@ -11,6 +11,7 @@ import 'package:newfitness/core/storage/local_prefs.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/body_map/presentation/body_map_card.dart';
 import 'package:newfitness/features/health/presentation/free_workout_gate.dart';
+import 'package:newfitness/features/home/data/home_widget_updater.dart';
 import 'package:newfitness/features/home/logic/week_summary.dart';
 import 'package:newfitness/features/notifications/data/come_back_scheduler.dart';
 import 'package:newfitness/features/instructor/presentation/ai_suggestion_sheet.dart';
@@ -153,6 +154,12 @@ class _StudentHomeBodyState extends State<_StudentHomeBody> {
         if (loaded && !_comeBackScheduled) {
           _comeBackScheduled = true;
           rescheduleComeBack(
+            workouts,
+            weeklyGoal:
+                widget.profile?.effectiveWeeklyGoal ?? defaultWeeklyGoal,
+            goalForWeek: widget.profile?.goalSchedule.goalFor,
+          );
+          updateHomeWidget(
             workouts,
             weeklyGoal:
                 widget.profile?.effectiveWeeklyGoal ?? defaultWeeklyGoal,

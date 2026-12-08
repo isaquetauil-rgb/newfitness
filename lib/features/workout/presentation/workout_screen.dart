@@ -10,6 +10,7 @@ import 'package:newfitness/app/widgets/rename_dialog.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/app/widgets/drawer_menu_button.dart';
 import 'package:newfitness/core/di/injector.dart';
+import 'package:newfitness/features/home/data/home_widget_updater.dart';
 import 'package:newfitness/features/achievements/presentation/achievements_screen.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/body_map/presentation/body_map_screen.dart';
@@ -1379,9 +1380,17 @@ Future<void> finishActiveWorkout(BuildContext context) async {
     } catch (_) {}
     if (!context.mounted) return;
     final profile = context.read<AuthProvider>().profile;
+    final updated = [...history.where((w) => w.id != saved.id), saved];
     unawaited(
       rescheduleComeBack(
-        [...history.where((w) => w.id != saved.id), saved],
+        updated,
+        weeklyGoal: profile?.effectiveWeeklyGoal ?? defaultWeeklyGoal,
+        goalForWeek: profile?.goalSchedule.goalFor,
+      ),
+    );
+    unawaited(
+      updateHomeWidget(
+        updated,
         weeklyGoal: profile?.effectiveWeeklyGoal ?? defaultWeeklyGoal,
         goalForWeek: profile?.goalSchedule.goalFor,
       ),

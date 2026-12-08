@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:newfitness/features/home/data/home_widget_updater.dart';
 import 'package:newfitness/core/constants/admin_config.dart';
 import 'package:newfitness/core/di/injector.dart';
 import 'package:newfitness/core/error/app_exception.dart';
@@ -300,7 +301,12 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> signOut() => _authService.signOut();
+  Future<void> signOut() async {
+    // O widget da tela inicial não pode continuar mostrando a semana de
+    // quem saiu.
+    unawaited(clearHomeWidget());
+    await _authService.signOut();
+  }
 
   Future<void> refreshProfile() async {
     final uid = _user?.uid;
