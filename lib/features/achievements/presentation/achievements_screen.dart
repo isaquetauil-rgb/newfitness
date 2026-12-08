@@ -339,7 +339,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               ),
               const SizedBox(height: 8),
               for (final a in Achievement.values)
-                _AchievementCard(
+                AchievementCard(
                   icon: achievementIcon(a),
                   color: _kindColor(a.kind),
                   title: a.title,
@@ -364,8 +364,9 @@ Color _kindColor(AchievementKind kind) => switch (kind) {
   AchievementKind.weekStreak => const Color(0xFFE8445A),
 };
 
-class _AchievementCard extends StatelessWidget {
-  const _AchievementCard({
+class AchievementCard extends StatelessWidget {
+  const AchievementCard({
+    super.key,
     required this.icon,
     required this.color,
     required this.title,
