@@ -14,6 +14,8 @@ import 'package:newfitness/features/instructor/presentation/plan_editor_screen.d
 import 'package:newfitness/features/progress/presentation/exercise_progress_list.dart';
 import 'package:newfitness/features/progress/presentation/workout_details.dart';
 import 'package:newfitness/features/progress/presentation/physical_assessment_screen.dart';
+import 'package:newfitness/features/stats/logic/period_stats.dart';
+import 'package:newfitness/features/stats/presentation/monthly_report_share.dart';
 import 'package:newfitness/features/workout/data/health_screening_service.dart';
 import 'package:newfitness/features/workout/logic/training_plan_provider.dart';
 import 'package:newfitness/shared/models/health_screening.dart';
@@ -392,6 +394,24 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('student-month-report'),
+                      icon: const Icon(Icons.picture_as_pdf_outlined),
+                      label: const Text('Relatório do mês (PDF)'),
+                      onPressed: () => shareMonthlyReport(
+                        context,
+                        studentName: widget.studentName,
+                        history: workouts,
+                        period: Period.containing(
+                          PeriodKind.month,
+                          DateTime.now(),
+                        ),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   for (final w in workouts)

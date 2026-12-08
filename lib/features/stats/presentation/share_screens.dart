@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/body_map/logic/muscle_map_logic.dart';
 import 'package:newfitness/features/body_map/presentation/body_map_screen.dart';
+import 'package:newfitness/features/stats/presentation/monthly_report_share.dart';
 import 'package:newfitness/features/stats/logic/period_stats.dart';
 import 'package:newfitness/features/stats/presentation/share_card.dart';
 import 'package:newfitness/features/workout/logic/workout_provider.dart';
@@ -98,6 +99,7 @@ class PeriodSummaryScreen extends StatefulWidget {
 class _PeriodSummaryScreenState extends State<PeriodSummaryScreen> {
   late final Stream<List<Workout>> _history;
   late Period _period;
+  List<Workout> _lastHistory = const [];
 
   @override
   void initState() {
@@ -114,7 +116,28 @@ class _PeriodSummaryScreenState extends State<PeriodSummaryScreen> {
     final isMonth = widget.kind == PeriodKind.month;
     final current = Period.containing(widget.kind, DateTime.now());
     return Scaffold(
-      appBar: AppBar(title: Text(isMonth ? 'Meu mês' : 'Meu ano')),
+      appBar: AppBar(
+        title: Text(isMonth ? 'Meu mês' : 'Meu ano'),
+        actions: [
+          if (isMonth)
+            IconButton(
+              key: const ValueKey('month-report-pdf'),
+              tooltip: 'Relatório em PDF',
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: () {
+                final profile = context.read<AuthProvider>().profile;
+                shareMonthlyReport(
+                  context,
+                  studentName: profile?.name ?? 'Aluno',
+                  history: _lastHistory,
+                  period: _period,
+                  weeklyGoal: profile?.effectiveWeeklyGoal ?? defaultWeeklyGoal,
+                  goalForWeek: profile?.goalSchedule.goalFor,
+                );
+              },
+            ),
+        ],
+      ),
       body: SafeArea(
         child: StreamBuilder<List<Workout>>(
           stream: _history,
@@ -127,6 +150,7 @@ class _PeriodSummaryScreenState extends State<PeriodSummaryScreen> {
             if (!snap.hasData) {
               return const Center(child: CircularProgressIndicator());
             }
+            _lastHistory = snap.data!;
             final profile = context.watch<AuthProvider>().profile;
             final stats = PeriodStats.from(
               snap.data!,
