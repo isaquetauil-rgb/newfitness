@@ -29,7 +29,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
       _youtubeController = YoutubePlayerController.fromVideoId(
         videoId: videoId,
         autoPlay: false,
-        params: const YoutubePlayerParams(showFullscreenButton: true),
+        params: const YoutubePlayerParams(
+          showFullscreenButton: true,
+          interfaceLanguage: 'pt',
+        ),
       );
     } else if (widget.exercise.videoUrl.isNotEmpty) {
       // Não é um link do YouTube reconhecível — trata como vídeo próprio do

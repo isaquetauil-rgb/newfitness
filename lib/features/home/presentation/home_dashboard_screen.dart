@@ -54,6 +54,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Refaz a tela ao voltar para esta aba: saudação e datas do momento.
+    TickerMode.valuesOf(context);
     final profile = context.watch<AuthProvider>().profile;
     final isProfessional =
         profile?.role == UserRole.instructor ||
@@ -140,6 +142,8 @@ class _StudentHomeBodyState extends State<_StudentHomeBody> {
 
   @override
   Widget build(BuildContext context) {
+    // Refaz a tela ao voltar para esta aba: saudação e datas do momento.
+    TickerMode.valuesOf(context);
     final hasActive = context.watch<WorkoutProvider>().hasActiveWorkout;
     // Treino esquecido aberto há mais de 3 h: pergunta (uma vez por abertura).
     if (hasActive) scheduleStaleWorkoutCheck(context);

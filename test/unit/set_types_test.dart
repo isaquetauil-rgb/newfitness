@@ -91,6 +91,15 @@ void main() {
   });
 
   group('generateWarmupSets', () {
+    test('opções de 1 a 3 séries; carga leve tem menos opções', () {
+      List<int> counts(double kg) =>
+          warmupOptions(kg).map((o) => o.length).toList();
+      expect(counts(50), [1, 2, 3]);
+      expect(counts(5), [1]);
+      expect(counts(2.5), isEmpty);
+      expect(warmupOptions(50).first.single.weightKg, 25);
+    });
+
     List<(double, int)> v(List<WorkoutSet> s) => [
       for (final x in s) (x.weightKg, x.reps),
     ];

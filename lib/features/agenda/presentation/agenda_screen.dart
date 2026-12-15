@@ -25,6 +25,9 @@ class _AgendaScreenState extends State<AgendaScreen> {
   DateTime _selectedDay = _dateOnly(DateTime.now());
   DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
 
+  (String, bool)? _streamKey;
+  Stream<List<Appointment>>? _stream;
+
   static DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 
@@ -44,16 +47,20 @@ class _AgendaScreenState extends State<AgendaScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final stream = isInstructor
-        ? appointmentProvider.watchForInstructor(uid)
-        : appointmentProvider.watchForStudent(uid);
+    // Um stream só: recriá-lo a cada toque fazia o calendário piscar.
+    if (_streamKey != (uid, isInstructor)) {
+      _streamKey = (uid, isInstructor);
+      _stream = isInstructor
+          ? appointmentProvider.watchForInstructor(uid)
+          : appointmentProvider.watchForStudent(uid);
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Agenda')),
       body: ScreenWatermark(
         icon: Icons.event_outlined,
         child: StreamBuilder<List<Appointment>>(
-          stream: stream,
+          stream: _stream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
@@ -173,11 +180,14 @@ class _MonthCalendar extends StatelessWidget {
                   icon: const Icon(Icons.chevron_left),
                   onPressed: () => onChangeMonth(-1),
                 ),
-                Text(
-                  DateFormat('MMMM \'de\' y', 'pt_BR').format(month),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  child: Text(
+                    DateFormat('MMMM \'de\' y', 'pt_BR').format(month),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -350,7 +360,9 @@ class _NewAppointmentSheet extends StatefulWidget {
 }
 
 class _NewAppointmentSheetState extends State<_NewAppointmentSheet> {
-  final _firestoreService = getIt<FirestoreService>();
+  late final _students = getIt<FirestoreService>().watchStudents(
+    widget.instructorUid,
+  );
   final _titleCtrl = TextEditingController(text: 'Treino presencial');
   final _durationCtrl = TextEditingController(text: '60');
   Map<String, dynamic>? _selectedStudent;
@@ -366,11 +378,20 @@ class _NewAppointmentSheetState extends State<_NewAppointmentSheet> {
   }
 
   Future<void> _pickDate() async {
+    final first = DateUtils.dateOnly(
+      DateTime.now().subtract(const Duration(days: 1)),
+    );
+    final last = first.add(const Duration(days: 366));
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      // O dia tocado no calendário pode estar fora do intervalo permitido.
+      initialDate: _date.isBefore(first)
+          ? first
+          : _date.isAfter(last)
+          ? last
+          : _date,
+      firstDate: first,
+      lastDate: last,
     );
     if (picked != null) setState(() => _date = picked);
   }
@@ -447,21 +468,24 @@ class _NewAppointmentSheetState extends State<_NewAppointmentSheet> {
             ),
             const SizedBox(height: 16),
             StreamBuilder<List<Map<String, dynamic>>>(
-              stream: _firestoreService.watchStudents(widget.instructorUid),
+              stream: _students,
               builder: (context, snapshot) {
                 final students = snapshot.data ?? [];
-                return DropdownButtonFormField<Map<String, dynamic>>(
-                  initialValue: _selectedStudent,
+                return DropdownButtonFormField<String>(
+                  initialValue: _selectedStudent?['uid'] as String?,
                   decoration: const InputDecoration(labelText: 'Aluno'),
                   items: [
                     for (final s in students)
                       DropdownMenuItem(
-                        value: s,
+                        value: s['uid'] as String?,
                         child: Text(s['name'] as String? ?? ''),
                       ),
                   ],
-                  onChanged: (value) =>
-                      setState(() => _selectedStudent = value),
+                  onChanged: (uid) => setState(
+                    () => _selectedStudent = students.firstWhere(
+                      (s) => s['uid'] == uid,
+                    ),
+                  ),
                 );
               },
             ),
@@ -497,18 +521,21 @@ class _NewAppointmentSheetState extends State<_NewAppointmentSheet> {
               decoration: const InputDecoration(labelText: 'Duração (min)'),
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Text('Agendar'),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _saving ? null : _save,
+                child: _saving
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Agendar'),
+              ),
             ),
           ],
         ),

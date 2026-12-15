@@ -78,7 +78,7 @@ class TimelineScreen extends StatelessWidget {
     final uid = auth.user?.uid;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Timeline')),
+      appBar: AppBar(title: const Text('Linha do tempo')),
       body: StreamBuilder<List<Announcement>>(
         stream: timeline.watchAnnouncements(),
         builder: (context, snapshot) {

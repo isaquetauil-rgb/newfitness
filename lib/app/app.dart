@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -130,6 +131,10 @@ class _NewFitnessAppState extends State<NewFitnessApp> {
         builder: (context, themeProvider, _) => MaterialApp.router(
           title: 'NewFitness',
           debugShowCheckedModeBanner: false,
+          // Sempre em português, qualquer que seja o idioma do celular.
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: themeProvider.themeMode,

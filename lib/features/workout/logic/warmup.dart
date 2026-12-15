@@ -9,15 +9,19 @@ import 'package:newfitness/shared/models/workout_set.dart';
 /// - a partir de 40 kg: 40%, 60% e 80% (10, 6 e 3 reps);
 /// - abaixo disso: 50% e 75% (8 e 4 reps).
 ///
+/// [count] escolhe quantas séries (1 a 3); sem ele vale a regra acima.
+///
 /// Arredonda para múltiplos de [warmupStepKg] (2,5 kg), com mínimo de
 /// 2,5 kg. Descarta séries que ficariam iguais ou acima da carga de
 /// trabalho ou que repetem a anterior (com carga de trabalho de até 2,5 kg
 /// não há aquecimento).
-List<WorkoutSet> generateWarmupSets(double workKg) {
+List<WorkoutSet> generateWarmupSets(double workKg, {int? count}) {
   if (workKg <= 0) return const [];
-  final plan = workKg >= 40
-      ? const [(0.4, 10), (0.6, 6), (0.8, 3)]
-      : const [(0.5, 8), (0.75, 4)];
+  final plan = switch (count ?? (workKg >= 40 ? 3 : 2)) {
+    <= 1 => const [(0.5, 8)],
+    2 => const [(0.5, 8), (0.75, 4)],
+    _ => const [(0.4, 10), (0.6, 6), (0.8, 3)],
+  };
 
   final sets = <WorkoutSet>[];
   for (final (pct, reps) in plan) {
@@ -29,6 +33,15 @@ List<WorkoutSet> generateWarmupSets(double workKg) {
   }
   return sets;
 }
+
+/// Opções de aquecimento para o aluno escolher: 1, 2 ou 3 séries. Carga leve
+/// não comporta todas, então só entram as que fecham a quantidade.
+List<List<WorkoutSet>> warmupOptions(double workKg) => [
+  for (var n = 1; n <= 3; n++)
+    if (generateWarmupSets(workKg, count: n) case final sets
+        when sets.length == n)
+      sets,
+];
 
 /// Passo (e mínimo) das cargas de aquecimento.
 const double warmupStepKg = 2.5;

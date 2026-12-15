@@ -265,6 +265,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(button);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('warmup-option-3')));
+    await tester.pumpAndSettle();
     final sets = workoutProvider.activeWorkout!.exercises.single.sets;
     expect(sets.where((s) => s.isWarmup).map((s) => s.weightKg), [
       17.5,

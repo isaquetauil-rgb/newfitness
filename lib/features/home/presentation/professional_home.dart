@@ -156,6 +156,8 @@ class ProfessionalHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Refaz a tela ao voltar para esta aba: saudação e datas do momento.
+    TickerMode.valuesOf(context);
     final clock = now ?? DateTime.now();
     final colors = _isNutri
         ? DashboardColors.nutritionist

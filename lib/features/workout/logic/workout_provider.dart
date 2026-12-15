@@ -560,23 +560,28 @@ class WorkoutProvider extends ChangeNotifier {
     _changed();
   }
 
+  /// Carga da primeira série de trabalho preenchida (base do aquecimento).
+  double? workWeight(int exerciseIndex) => _activeWorkout
+      ?.exercises[exerciseIndex]
+      .sets
+      .where((s) => !s.isWarmup && s.weightKg > 0)
+      .map((s) => s.weightKg)
+      .firstOrNull;
+
   /// Monta séries de aquecimento antes da primeira série de trabalho, a
   /// partir da carga dela (ver [generateWarmupSets]).
   ///
   /// NUNCA altera, apaga ou reordena séries que já existem (feitas ou não):
   /// só insere as novas antes da primeira série de trabalho.
-  WarmupResult generateWarmup(int exerciseIndex) {
+  WarmupResult generateWarmup(int exerciseIndex, {int? count}) {
     final exercise = _activeWorkout?.exercises[exerciseIndex];
     if (exercise == null) return const WarmupResult.noWorkWeight();
     if (exercise.sets.any((s) => s.isWarmup)) {
       return const WarmupResult.alreadyHas();
     }
-    final work = exercise.sets
-        .where((s) => s.weightKg > 0)
-        .map((s) => s.weightKg)
-        .firstOrNull;
+    final work = workWeight(exerciseIndex);
     if (work == null) return const WarmupResult.noWorkWeight();
-    final warmups = generateWarmupSets(work);
+    final warmups = generateWarmupSets(work, count: count);
     if (warmups.isEmpty) return const WarmupResult.noWorkWeight();
     exercise.sets.insertAll(0, warmups);
     _changed();

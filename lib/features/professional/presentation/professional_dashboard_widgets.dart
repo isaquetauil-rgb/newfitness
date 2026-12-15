@@ -605,11 +605,12 @@ class ProfessionalInviteCard extends StatelessWidget {
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   SelectableText(
-                    _hasCode ? code : 'Gerando...',
-                    style: const TextStyle(
-                      fontSize: 22,
+                    // Sem código: o servidor ainda não o emitiu.
+                    _hasCode ? code : 'Ainda não disponível',
+                    style: TextStyle(
+                      fontSize: _hasCode ? 22 : 16,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
+                      letterSpacing: _hasCode ? 2 : 0,
                     ),
                   ),
                 ],

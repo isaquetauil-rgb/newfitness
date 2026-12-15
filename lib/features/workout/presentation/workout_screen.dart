@@ -808,41 +808,118 @@ class _ExerciseCard extends StatelessWidget {
     }
   }
 
-  void _generateWarmup(BuildContext context) {
+  Future<void> _generateWarmup(BuildContext context) async {
     // Fecha o teclado antes de mexer na lista: o campo em foco muda de
     // posição quando as séries de aquecimento entram.
     FocusScope.of(context).unfocus();
-    final result = context.read<WorkoutProvider>().generateWarmup(
-      exerciseIndex,
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          result.alreadyHasWarmup
-              ? 'Este exercício já tem aquecimento.'
-              : result.count == 0
-              ? 'Preencha a carga da série de trabalho para gerar o '
-                    'aquecimento.'
-              : '${result.count} séries de aquecimento adicionadas.',
+    final provider = context.read<WorkoutProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    void notify(String text) => messenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(duration: const Duration(seconds: 3), content: Text(text)),
+      );
+
+    final work = provider.workWeight(exerciseIndex);
+    if (work == null) {
+      notify('Preencha a carga da série de trabalho para gerar o aquecimento.');
+      return;
+    }
+    final options = warmupOptions(work);
+    if (options.isEmpty) {
+      notify('Carga leve: não precisa de série de aquecimento.');
+      return;
+    }
+    final count = await showModalBottomSheet<int>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ListTile(
+                title: Text(
+                  'Quantas séries de aquecimento?',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  'São séries leves, marcadas com "A", para preparar o corpo. '
+                  'Não contam no total do treino.',
+                ),
+              ),
+              for (final sets in options)
+                ListTile(
+                  key: ValueKey('warmup-option-${sets.length}'),
+                  leading: CircleAvatar(child: Text('${sets.length}')),
+                  title: Text(
+                    sets.length == 1 ? '1 série' : '${sets.length} séries',
+                  ),
+                  subtitle: Text(_warmupText(sets)),
+                  onTap: () => Navigator.pop(ctx, sets.length),
+                ),
+            ],
+          ),
         ),
       ),
     );
+    if (count == null) return;
+    final added = provider.generateWarmup(exerciseIndex, count: count).count;
+    if (added == 0) return;
+    notify(
+      added == 1
+          ? '1 série de aquecimento adicionada.'
+          : '$added séries de aquecimento adicionadas.',
+    );
   }
 
-  void _removeWarmup(BuildContext context) {
+  static String _warmupText(List<WorkoutSet> sets) =>
+      sets.map((s) => '${formatKg(s.weightKg)} × ${s.reps}').join(' · ');
+
+  Future<void> _removeWarmup(BuildContext context) async {
     FocusScope.of(context).unfocus();
+    final last = exercise.sets.lastIndexWhere((s) => s.isWarmup);
+    final warmups = exercise.sets.where((s) => s.isWarmup).toList();
+    if (warmups.length <= 1) {
+      if (last >= 0) deleteSet(context, exerciseIndex, last);
+      return;
+    }
+    final all = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const ValueKey('remove-one-warmup'),
+              leading: const Icon(Icons.remove),
+              title: const Text('Tirar uma'),
+              subtitle: Text('Sai a de ${_warmupText([warmups.last])}'),
+              onTap: () => Navigator.pop(ctx, false),
+            ),
+            ListTile(
+              key: const ValueKey('remove-all-warmup'),
+              leading: const Icon(Icons.close),
+              title: Text('Tirar as ${warmups.length}'),
+              onTap: () => Navigator.pop(ctx, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (all == null || !context.mounted) return;
+    if (!all) {
+      deleteSet(context, exerciseIndex, last);
+      return;
+    }
     final provider = context.read<WorkoutProvider>();
     final removed = provider.removeWarmup(exerciseIndex);
     if (removed.isEmpty) return;
     ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
+      ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            removed.length == 1
-                ? 'Aquecimento retirado.'
-                : '${removed.length} séries de aquecimento retiradas.',
-          ),
+          persist: false,
+          content: Text('${removed.length} séries de aquecimento retiradas.'),
           action: SnackBarAction(
             label: 'Desfazer',
             onPressed: () => provider.restoreSets(exerciseIndex, removed),
@@ -858,9 +935,11 @@ class _ExerciseCard extends StatelessWidget {
     final removed = provider.removeSet(exerciseIndex, setIndex);
     if (removed == null) return;
     ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
+      ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
+          // Com botão, o Flutter deixa o aviso aberto para sempre.
+          persist: false,
           content: Text(
             removed.isWarmup
                 ? 'Série de aquecimento excluída.'
@@ -1344,6 +1423,15 @@ class _SetRow extends StatelessWidget {
                   itemBuilder: (_) => [
                     for (final t in SetType.values)
                       PopupMenuItem(value: t, child: Text(t.label)),
+                    const PopupMenuDivider(),
+                    PopupMenuItem(
+                      onTap: () => _ExerciseCard.deleteSet(
+                        context,
+                        exerciseIndex,
+                        setIndex,
+                      ),
+                      child: const Text('Excluir esta série'),
+                    ),
                   ],
                   child: Text(
                     set.type == SetType.normal

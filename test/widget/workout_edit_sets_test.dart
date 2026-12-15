@@ -191,6 +191,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('generate-warmup')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('warmup-option-3')));
+    await tester.pumpAndSettle();
     final withWarmup = sets().length;
     expect(withWarmup, greaterThan(3));
     expect(find.byKey(const ValueKey('generate-warmup')), findsNothing);
@@ -198,6 +200,8 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('remove-warmup')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('remove-warmup')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('remove-all-warmup')));
     await tester.pumpAndSettle();
     expect(sets(), hasLength(3));
     expect(sets().any((s) => s.isWarmup), isFalse);
@@ -208,6 +212,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(sets(), hasLength(withWarmup));
     expect(sets().first.isWarmup, isTrue);
+  });
+
+  testWidgets('aquecimento: escolhe quantas, tira uma e o aviso some', (
+    tester,
+  ) async {
+    await pump(tester);
+    Future<void> tapKey(String key) async {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    int warmups() => sets().where((s) => s.isWarmup).length;
+
+    await tester.enterText(find.byType(TextField).first, '60');
+    await tester.pump();
+    await tapKey('generate-warmup');
+    await tapKey('warmup-option-2');
+    expect(warmups(), 2);
+
+    await tapKey('remove-warmup');
+    await tapKey('remove-one-warmup');
+    expect(warmups(), 1);
+    expect(sets().first.weightKg, 30); // ficou a mais leve
+
+    // O aviso com "Desfazer" não pode ficar em cima do "Finalizar treino".
+    expect(find.text('Desfazer'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Desfazer'), findsNothing);
+
+    // Tocar no "A" também deixa excluir aquela série.
+    await tapKey('set-type-0-0');
+    await tester.tap(find.text('Excluir esta série'));
+    await tester.pumpAndSettle();
+    expect(warmups(), 0);
+    expect(sets(), hasLength(3));
   });
 
   testWidgets('renomear o treino e o exercício', (tester) async {

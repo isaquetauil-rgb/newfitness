@@ -6,18 +6,18 @@ import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/models/workout_set.dart';
 
 Workout _w(String id, String name, DateTime date, double kg) => Workout(
-      id: id,
-      userId: 'u1',
-      date: date,
-      name: name,
-      exercises: [
-        LoggedExercise(
-          exerciseId: 'e1',
-          exerciseName: 'Supino',
-          sets: [WorkoutSet(reps: 10, weightKg: kg / 10, completed: true)],
-        ),
-      ],
-    );
+  id: id,
+  userId: 'u1',
+  date: date,
+  name: name,
+  exercises: [
+    LoggedExercise(
+      exerciseId: 'e1',
+      exerciseName: 'Supino',
+      sets: [WorkoutSet(reps: 10, weightKg: kg / 10, completed: true)],
+    ),
+  ],
+);
 
 void main() {
   final today = DateTime(2026, 12, 10, 18); // quinta-feira

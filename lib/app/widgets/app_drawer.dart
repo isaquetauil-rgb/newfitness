@@ -125,7 +125,7 @@ class AppDrawer extends StatelessWidget {
                   const Divider(),
                   _DrawerTile(
                     icon: Icons.forum_outlined,
-                    label: 'Timeline',
+                    label: 'Linha do tempo',
                     onTap: () => _pushRoute(context, AppRoutes.timeline),
                   ),
                   _DrawerTile(
