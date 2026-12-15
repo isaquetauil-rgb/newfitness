@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -132,7 +133,7 @@ class TimelineScreen extends StatelessWidget {
                                       .format(post.createdAt),
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey.shade600,
+                                    color: context.mutedColor,
                                   ),
                                 ),
                               ],

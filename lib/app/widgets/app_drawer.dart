@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/app/theme/app_theme.dart';
 import 'package:newfitness/app/widgets/tab_switch_signal.dart';
@@ -225,7 +226,7 @@ class _DrawerHeader extends StatelessWidget {
           if (profile?.email != null)
             Text(
               profile!.email,
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 13, color: context.mutedColor),
               overflow: TextOverflow.ellipsis,
             ),
         ],

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/features/ai/logic/meal_photo_provider.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
@@ -103,7 +104,7 @@ class _MealHistoryTab extends StatelessWidget {
               padding: const EdgeInsets.all(32),
               child: Text(
                 'Nenhuma refeição registrada ainda.',
-                style: TextStyle(color: Colors.grey.shade600),
+                style: TextStyle(color: context.mutedColor),
               ),
             ),
           );
@@ -147,7 +148,7 @@ class _MealHistoryTab extends StatelessWidget {
                                 DateFormat('dd/MM HH:mm').format(meal.date),
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.grey.shade600,
+                                  color: context.mutedColor,
                                 ),
                               ),
                             ],
@@ -220,7 +221,7 @@ class _PlanTab extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(
                   'Nenhum plano alimentar criado ainda.',
-                  style: TextStyle(color: Colors.grey.shade600),
+                  style: TextStyle(color: context.mutedColor),
                 ),
               ),
             const SizedBox(height: 8),

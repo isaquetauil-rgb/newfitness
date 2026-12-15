@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 
 /// Tela de recuperação de senha: envia um e-mail de redefinição via
@@ -70,7 +71,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           const SizedBox(height: 4),
           Text(
             'Informe seu e-mail e enviaremos um link para redefinir sua senha.',
-            style: TextStyle(color: Colors.grey.shade600),
+            style: TextStyle(color: context.mutedColor),
           ),
           const SizedBox(height: 24),
           TextFormField(
@@ -122,7 +123,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         Text(
           'Confira sua caixa de entrada (e o spam) para redefinir sua senha.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey.shade600),
+          style: TextStyle(color: context.mutedColor),
         ),
         const SizedBox(height: 24),
         OutlinedButton(

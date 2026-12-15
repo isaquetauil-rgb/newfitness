@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 
 import 'alternative_exercises_field.dart';
@@ -71,7 +72,10 @@ class ExerciseFormFields extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Text('Categoria', style: TextStyle(color: Colors.grey.shade700)),
+            Text(
+              'Categoria',
+              style: TextStyle(color: context.mutedStrongColor),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -144,7 +148,7 @@ class ExerciseFormFields extends StatelessWidget {
             Text(
               'Usada para pré-preencher a ficha do instrutor — cada plano '
               'pode ajustar livremente.',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 12, color: context.mutedColor),
             ),
             const SizedBox(height: 8),
             Row(
@@ -268,12 +272,12 @@ class ExerciseFormFields extends StatelessWidget {
             Text(
               'Usada para sugerir automaticamente exercícios equivalentes e '
               'para os filtros da biblioteca.',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 12, color: context.mutedColor),
             ),
             const SizedBox(height: 12),
             Text(
               'Nível de dificuldade',
-              style: TextStyle(color: Colors.grey.shade700),
+              style: TextStyle(color: context.mutedStrongColor),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -323,7 +327,7 @@ class ExerciseFormFields extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               'Cadeia muscular/movimento',
-              style: TextStyle(color: Colors.grey.shade700),
+              style: TextStyle(color: context.mutedStrongColor),
             ),
             const SizedBox(height: 8),
             Wrap(

@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -202,7 +203,7 @@ class _SummaryTab extends StatelessWidget {
         Text(
           'Última avaliação: ${_dateFmt.format(summary.latest!.date)} · '
           '${summary.chronological.length} avaliação(ões) no histórico',
-          style: TextStyle(color: Colors.grey.shade600),
+          style: TextStyle(color: context.mutedColor),
         ),
         const SizedBox(height: 12),
         GridView.count(
@@ -274,7 +275,7 @@ class _StatTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(label, style: TextStyle(color: Colors.grey.shade600)),
+            Text(label, style: TextStyle(color: context.mutedColor)),
             const SizedBox(height: 4),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -289,7 +290,7 @@ class _StatTile extends StatelessWidget {
             if (caption != null)
               Text(
                 caption!,
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 11, color: context.mutedColor),
               ),
           ],
         ),
@@ -608,7 +609,7 @@ class _AssessmentCard extends StatelessWidget {
                         author,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade600,
+                          color: context.mutedColor,
                         ),
                       ),
                     ],
@@ -646,7 +647,7 @@ class _AssessmentCard extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 12),
                 child: Text(
                   a.notes!,
-                  style: TextStyle(color: Colors.grey.shade700),
+                  style: TextStyle(color: context.mutedStrongColor),
                 ),
               ),
             ],
@@ -745,7 +746,7 @@ class _CompareTabState extends State<_CompareTab> {
           'Os valores acima são apenas os registrados em cada avaliação e a '
           'diferença entre eles. "—" indica que o dado não foi medido naquela '
           'data.',
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style: TextStyle(fontSize: 12, color: context.mutedColor),
         ),
       ],
     );
@@ -779,7 +780,7 @@ class _ComparisonRow extends StatelessWidget {
               diff == null
                   ? 'Diferença: —'
                   : 'Diferença: ${formatDifference(diff)} ${row.unit}',
-              style: TextStyle(color: Colors.grey.shade700),
+              style: TextStyle(color: context.mutedStrongColor),
             ),
           ],
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 
@@ -55,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'Entre para continuar seus treinos',
-                  style: TextStyle(color: Colors.grey.shade600),
+                  style: TextStyle(color: context.mutedColor),
                 ),
                 const SizedBox(height: 32),
                 TextFormField(

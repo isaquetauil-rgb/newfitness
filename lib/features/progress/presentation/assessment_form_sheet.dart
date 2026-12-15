@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/progress/logic/evolution_summary.dart';
 import 'package:newfitness/features/progress/logic/physical_assessment_provider.dart';
@@ -212,7 +213,7 @@ class _AssessmentFormSheetState extends State<AssessmentFormSheet> {
             const SizedBox(height: 4),
             Text(
               'Todos os campos são opcionais — preencha só o que foi medido.',
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              style: TextStyle(color: context.mutedColor, fontSize: 12),
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(

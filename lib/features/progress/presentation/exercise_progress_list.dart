@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/features/progress/logic/progress_record_provider.dart';
 import 'package:newfitness/shared/utils/one_rep_max.dart';
 import 'package:newfitness/shared/models/exercise_progress_record.dart';
@@ -44,7 +45,7 @@ class _ExerciseProgressListState extends State<ExerciseProgressList> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
               'Não foi possível carregar a evolução por exercício.',
-              style: TextStyle(color: Colors.grey.shade600),
+              style: TextStyle(color: context.mutedColor),
             ),
           );
         }
@@ -61,7 +62,7 @@ class _ExerciseProgressListState extends State<ExerciseProgressList> {
             child: Text(
               'Nenhuma evolução de carga registrada ainda — finalize um '
               'treino com peso preenchido para começar a acompanhar aqui.',
-              style: TextStyle(color: Colors.grey.shade600),
+              style: TextStyle(color: context.mutedColor),
             ),
           );
         }
@@ -99,7 +100,7 @@ class _ProgressRecordTile extends StatelessWidget {
                 ),
                 Text(
                   '${record.totalSessions} treino(s)',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  style: TextStyle(fontSize: 12, color: context.mutedColor),
                 ),
               ],
             ),
@@ -143,7 +144,7 @@ class _ProgressRecordTile extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 '1RM estimado ao longo do tempo',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                style: TextStyle(fontSize: 12, color: context.mutedStrongColor),
               ),
               const SizedBox(height: 8),
               SizedBox(
@@ -174,10 +175,7 @@ class _MiniStat extends StatelessWidget {
           value,
           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
-        Text(
-          label,
-          style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-        ),
+        Text(label, style: TextStyle(fontSize: 11, color: context.mutedColor)),
       ],
     );
   }

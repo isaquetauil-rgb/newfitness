@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -333,7 +334,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Center(
                     child: Text(
                       profile.email,
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: context.mutedColor),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -621,7 +622,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Text(
               auth.profileError!,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey.shade700),
+              style: TextStyle(color: context.mutedStrongColor),
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
@@ -710,7 +711,7 @@ class _WeeklyProgressCard extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           '$doneCount de 7 dias concluídos',
-                          style: TextStyle(color: Colors.grey.shade600),
+                          style: TextStyle(color: context.mutedColor),
                         ),
                       ],
                     ),
@@ -753,10 +754,7 @@ class _DayDot extends StatelessWidget {
           size: 22,
         ),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-        ),
+        Text(label, style: TextStyle(fontSize: 12, color: context.mutedColor)),
       ],
     );
   }
@@ -788,7 +786,7 @@ class _InstructorCard extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                Text('Código: ', style: TextStyle(color: Colors.grey.shade600)),
+                Text('Código: ', style: TextStyle(color: context.mutedColor)),
                 Text(
                   profile.inviteCode ?? '—',
                   style: const TextStyle(

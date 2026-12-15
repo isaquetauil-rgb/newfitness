@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 
 /// Campo de formulário para curar manualmente `Exercise.alternativeExerciseIds`
@@ -78,13 +79,13 @@ class AlternativeExercisesField extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           helperText,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          style: TextStyle(fontSize: 12, color: context.mutedColor),
         ),
         const SizedBox(height: 8),
         if (selectedExercises.isEmpty)
           Text(
             emptyText,
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+            style: TextStyle(color: context.mutedColor, fontSize: 13),
           )
         else
           Wrap(

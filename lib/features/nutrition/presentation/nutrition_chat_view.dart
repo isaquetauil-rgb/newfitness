@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/features/ai/logic/chat_provider.dart'
     show maxAiMessageLength;
 import 'package:newfitness/features/ai/presentation/ai_disclaimer.dart';
@@ -98,7 +99,7 @@ class _NutritionChatViewState extends State<NutritionChatView> {
                                 'suplementação. Sua nutricionista pode ver e '
                                 'corrigir as respostas da IA.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: context.mutedColor),
                     ),
                   ),
                 );
@@ -195,8 +196,13 @@ class _NutritionBubble extends StatelessWidget {
         ? Theme.of(context).colorScheme.primary
         : isNutritionist
         ? Colors.amber.shade100
-        : Colors.grey.shade100;
-    final textColor = isUser ? Colors.white : Colors.black87;
+        : context.softFill;
+    final textColor = isUser
+        ? Colors.white
+        : isNutritionist
+        ? Colors
+              .black87 // o balão amarelo é claro nos dois temas
+        : Theme.of(context).colorScheme.onSurface;
 
     return Align(
       alignment: alignment,
@@ -218,9 +224,10 @@ class _NutritionBubble extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   '${message.authorName ?? 'Nutricionista'} corrigiu:',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
+                    color: textColor,
                   ),
                 ),
               ),

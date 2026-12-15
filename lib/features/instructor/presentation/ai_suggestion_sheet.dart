@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/features/exercises/logic/exercise_provider.dart';
 import 'package:newfitness/features/instructor/logic/instructor_ai_provider.dart';
 import 'package:newfitness/features/workout/logic/training_plan_provider.dart';
@@ -191,7 +192,7 @@ class _AiSuggestionSheetState extends State<AiSuggestionSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
+                  color: context.softFill,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(ai.rawText!),
@@ -252,7 +253,7 @@ class _SuggestionCard extends StatelessWidget {
             Text(
               '${suggestion.sets}x${suggestion.reps} · '
               '${suggestion.restSeconds}s descanso',
-              style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+              style: TextStyle(color: context.mutedStrongColor, fontSize: 13),
             ),
             if (suggestion.reason.isNotEmpty) ...[
               const SizedBox(height: 6),
@@ -394,7 +395,7 @@ class _UseInPlanSheetState extends State<_UseInPlanSheet> {
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Text(
                 'Não foi possível carregar os planos deste aluno.',
-                style: TextStyle(color: Colors.grey.shade600),
+                style: TextStyle(color: context.mutedColor),
               ),
             );
           }
@@ -410,7 +411,7 @@ class _UseInPlanSheetState extends State<_UseInPlanSheet> {
               child: Text(
                 'Este aluno ainda não tem nenhum plano. Crie um plano '
                 'primeiro para poder adicionar exercícios sugeridos a ele.',
-                style: TextStyle(color: Colors.grey.shade600),
+                style: TextStyle(color: context.mutedColor),
               ),
             );
           }
@@ -455,7 +456,7 @@ class _UseInPlanSheetState extends State<_UseInPlanSheet> {
                 if (subWorkouts.isEmpty)
                   Text(
                     'Este plano ainda não tem sub-treinos.',
-                    style: TextStyle(color: Colors.grey.shade600),
+                    style: TextStyle(color: context.mutedColor),
                   )
                 else ...[
                   DropdownButtonFormField<int>(

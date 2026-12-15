@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 
 import 'package:newfitness/app/widgets/drawer_menu_button.dart';
@@ -177,7 +178,7 @@ class _WorkoutProgressTab extends StatelessWidget {
                   Text(
                     'Cada treino comparado com ele mesmo. Toque para mostrar '
                     'ou esconder.',
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                    style: TextStyle(color: context.mutedColor, fontSize: 12),
                   ),
                   const SizedBox(height: 10),
                   VolumeByWorkoutChart(workouts: workouts),
@@ -296,7 +297,7 @@ class _SummaryRow extends StatelessWidget {
             'Total: ${formatKgCompact(totalVolume)} em $totalWorkouts '
             'treino${totalWorkouts == 1 ? '' : 's'}',
             key: const Key('volume-total'),
-            style: TextStyle(color: Colors.grey.shade500),
+            style: TextStyle(color: context.mutedColor),
           ),
         ),
       ],

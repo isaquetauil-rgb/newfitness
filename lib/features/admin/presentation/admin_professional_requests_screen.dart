@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/core/error/app_exception.dart';
 import 'package:newfitness/features/professional/logic/professional_request_provider.dart';
 import 'package:newfitness/features/professional/logic/professional_request_validation.dart';
@@ -166,7 +167,7 @@ class _RequestTileState extends State<_RequestTile> {
             if (date.isNotEmpty)
               Text(
                 'Pedido em $date',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 12, color: context.mutedColor),
               ),
             const SizedBox(height: 8),
             if (_busy)

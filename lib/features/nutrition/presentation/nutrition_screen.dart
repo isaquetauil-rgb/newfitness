@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/drawer_menu_button.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/profile/presentation/manage_link_sheet.dart';
@@ -92,7 +93,7 @@ class _NutritionScreenState extends State<NutritionScreen>
                     Text(
                       'Peça o código de convite à sua nutricionista pra '
                       'liberar plano alimentar e perguntas com correção dela.',
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: context.mutedColor),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -188,7 +189,7 @@ class _MyPlanTab extends StatelessWidget {
               child: Text(
                 'Sua nutricionista ainda não enviou um plano alimentar.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey.shade600),
+                style: TextStyle(color: context.mutedColor),
               ),
             ),
           );

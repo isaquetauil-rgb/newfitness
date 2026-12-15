@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/core/di/injector.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/finance/logic/finance_provider.dart';
@@ -173,7 +174,7 @@ class _StudentFinanceView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
                   'Nenhum pagamento registrado ainda.',
-                  style: TextStyle(color: Colors.grey.shade600),
+                  style: TextStyle(color: context.mutedColor),
                 ),
               );
             }
@@ -211,7 +212,7 @@ class _AiPlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isPremium = planTier == PlanTier.premium;
     final limits = AiUsageLimits.forTier(planTier);
-    final muted = TextStyle(color: Colors.grey.shade600);
+    final muted = TextStyle(color: context.mutedColor);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -251,7 +252,7 @@ class _AiPlanCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'O plano é definido pelo administrador do app.',
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+              style: TextStyle(color: context.mutedColor, fontSize: 12),
             ),
           ],
         ),
@@ -282,7 +283,7 @@ class _InstructorFinanceView extends StatelessWidget {
               padding: const EdgeInsets.all(32),
               child: Text(
                 'Nenhum aluno vinculado ainda.',
-                style: TextStyle(color: Colors.grey.shade600),
+                style: TextStyle(color: context.mutedColor),
               ),
             ),
           );
@@ -379,7 +380,7 @@ class _StudentFinanceTileState extends State<_StudentFinanceTile> {
                               ? 'IA Premium · '
                               : 'IA Básico · ',
                           style: TextStyle(
-                            color: Colors.grey.shade600,
+                            color: context.mutedColor,
                             fontSize: 13,
                           ),
                         ),

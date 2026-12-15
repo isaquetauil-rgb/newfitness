@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/features/exercises/logic/exercise_filter.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 
@@ -193,7 +194,7 @@ class _FilterSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(color: Colors.grey.shade700)),
+          Text(label, style: TextStyle(color: context.mutedStrongColor)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -236,7 +237,7 @@ class ExerciseResultsBar extends StatelessWidget {
           Expanded(
             child: Text(
               count == 1 ? '1 exercício' : '$count exercícios',
-              style: TextStyle(color: Colors.grey.shade700),
+              style: TextStyle(color: context.mutedStrongColor),
             ),
           ),
           if (canClear)

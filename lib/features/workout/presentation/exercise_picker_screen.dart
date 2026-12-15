@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/exercises/logic/exercise_filter.dart';
 import 'package:newfitness/features/exercises/logic/exercise_search.dart';
@@ -156,7 +157,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                     child: Text(
                       'Nenhum exercício encontrado com essa busca/filtros.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: context.mutedColor),
                     ),
                   ),
                 if (filteredCustom.isNotEmpty) ...[
@@ -190,7 +191,7 @@ class _SectionHeader extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: Colors.grey.shade600,
+          color: context.mutedColor,
         ),
       ),
     );

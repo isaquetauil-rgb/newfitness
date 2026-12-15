@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/features/exercises/logic/exercise_pool.dart';
 import 'package:newfitness/features/exercises/presentation/exercise_alternatives_sheet.dart';
@@ -555,7 +556,7 @@ class _SubWorkoutEditor extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
                   'Nenhum exercício adicionado ainda.',
-                  style: TextStyle(color: Colors.grey.shade600),
+                  style: TextStyle(color: context.mutedColor),
                 ),
               )
             else
@@ -1037,7 +1038,7 @@ class _TemplatePickerSheet extends StatelessWidget {
                   final templates = snapshot.data ?? [];
                   final waiting =
                       snapshot.connectionState == ConnectionState.waiting;
-                  final muted = TextStyle(color: Colors.grey.shade600);
+                  final muted = TextStyle(color: context.mutedColor);
 
                   Widget tile(PlanTemplate template, {String? subtitle}) {
                     final exerciseCount = template.workouts.fold<int>(

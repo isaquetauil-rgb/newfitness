@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/features/exercises/logic/exercise_similarity.dart';
 import 'package:newfitness/shared/models/exercise.dart';
@@ -109,7 +110,7 @@ class ExerciseAlternativesSheet extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Alternativas compatíveis com "${current.name}"',
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: context.mutedColor),
                     ),
                   ],
                 ),
@@ -179,7 +180,7 @@ class _SectionHeader extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: Colors.grey.shade600,
+          color: context.mutedColor,
         ),
       ),
     );
@@ -204,7 +205,7 @@ class _EmptyState extends StatelessWidget {
             Text(
               'Nenhuma alternativa semelhante encontrada ainda.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey.shade600),
+              style: TextStyle(color: context.mutedColor),
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
@@ -239,12 +240,12 @@ class _AlternativeTile extends StatelessWidget {
 
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: Colors.grey.shade100,
+        backgroundColor: context.softFill,
         backgroundImage: thumbnail != null && thumbnail.isNotEmpty
             ? NetworkImage(thumbnail)
             : null,
         child: thumbnail == null || thumbnail.isEmpty
-            ? const Icon(Icons.fitness_center, color: Colors.black54)
+            ? Icon(Icons.fitness_center, color: context.mutedStrongColor)
             : null,
       ),
       title: Text(
@@ -257,7 +258,7 @@ class _AlternativeTile extends StatelessWidget {
           Text(details.join(' · ')),
           Text(
             alternative.reason,
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+            style: TextStyle(fontSize: 12, color: context.mutedColor),
           ),
         ],
       ),

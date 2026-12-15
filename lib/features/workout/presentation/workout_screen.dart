@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/rename_dialog.dart';
 
 import 'package:newfitness/app/routes/app_routes.dart';
@@ -254,7 +255,7 @@ class _StartWorkoutBodyState extends State<_StartWorkoutBody> {
                     'monte um treino livre.'
               : 'Quer fazer outro treino hoje?',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey.shade600),
+          style: TextStyle(color: context.mutedColor),
         ),
         const SizedBox(height: 24),
         Center(
@@ -329,7 +330,7 @@ class _StartWorkoutBodyState extends State<_StartWorkoutBody> {
                             const SizedBox(height: 4),
                             Text(
                               plan.instructions!,
-                              style: TextStyle(color: Colors.grey.shade700),
+                              style: TextStyle(color: context.mutedStrongColor),
                             ),
                           ],
                           for (int w = 0; w < plan.workouts.length; w++) ...[
@@ -637,7 +638,7 @@ class _ActiveWorkoutBodyState extends State<_ActiveWorkoutBody> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Text(
             'Preencha cada série e toque em Finalizar treino para salvar.',
-            style: TextStyle(color: Colors.grey.shade600),
+            style: TextStyle(color: context.mutedColor),
           ),
         ),
         if (provider.isOrderChanged)
@@ -1015,7 +1016,7 @@ class _ExerciseCard extends StatelessWidget {
             if (exercise.replacedExerciseName != null)
               Text(
                 'No lugar de ${exercise.replacedExerciseName}',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 12, color: context.mutedColor),
               ),
             if (isTimed && (record?.bestSeconds ?? 0) > 0)
               Text(
@@ -1067,7 +1068,7 @@ class _ExerciseCard extends StatelessWidget {
                 'Realizado',
                 style: TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: Colors.grey.shade700,
+                  color: context.mutedStrongColor,
                 ),
               ),
             ],

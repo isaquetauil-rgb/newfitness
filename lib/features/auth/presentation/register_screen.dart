@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -109,7 +110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     'Se seu instrutor te passou um código, insira aqui para já '
                     'ficar vinculado. Se não tiver, pode deixar em branco e '
                     'vincular depois no seu perfil.',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(fontSize: 12, color: context.mutedColor),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -127,7 +128,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   key: const ValueKey('professional-signup-note'),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
+                    color: context.softFill,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Row(

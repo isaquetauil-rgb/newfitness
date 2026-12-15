@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/workout/logic/workout_provider.dart';
@@ -108,7 +109,7 @@ class _ProgressCalendarScreenState extends State<ProgressCalendarScreen> {
                                           label,
                                           style: TextStyle(
                                             fontWeight: FontWeight.w700,
-                                            color: Colors.grey.shade600,
+                                            color: context.mutedColor,
                                           ),
                                         ),
                                       ),
@@ -150,7 +151,9 @@ class _ProgressCalendarScreenState extends State<ProgressCalendarScreen> {
                                                   .withValues(alpha: 0.15)
                                             : null,
                                         border: Border.all(
-                                          color: Colors.grey.shade200,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .outlineVariant,
                                         ),
                                       ),
                                       child: Text(
@@ -158,7 +161,9 @@ class _ProgressCalendarScreenState extends State<ProgressCalendarScreen> {
                                         style: TextStyle(
                                           color: isToday
                                               ? Colors.white
-                                              : Colors.black87,
+                                              : Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface,
                                           fontWeight: hasWorkout || isToday
                                               ? FontWeight.w700
                                               : FontWeight.normal,

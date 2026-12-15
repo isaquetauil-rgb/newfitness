@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
+
 /// Aviso fixo das telas de conversa com a IA (chat geral e nutrição).
 class AiDisclaimer extends StatelessWidget {
   const AiDisclaimer({super.key});
@@ -8,7 +10,7 @@ class AiDisclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Colors.grey.shade600;
+    final color = context.mutedColor;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
       child: Row(

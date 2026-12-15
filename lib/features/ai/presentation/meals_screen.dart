@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -213,7 +214,7 @@ class _MealCard extends StatelessWidget {
                         DateFormat('dd/MM HH:mm').format(meal.date),
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade600,
+                          color: context.mutedColor,
                         ),
                       ),
                     ],
@@ -225,10 +226,7 @@ class _MealCard extends StatelessWidget {
                       meal.aiAnalysisError != null
                           ? 'Sem análise da IA: ${meal.aiAnalysisError}'
                           : 'Sem análise da IA.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey.shade600,
-                      ),
+                      style: TextStyle(fontSize: 13, color: context.mutedColor),
                     ),
                     TextButton(
                       onPressed: () => _retry(context),
@@ -247,7 +245,7 @@ class _MealCard extends StatelessWidget {
                           'Analisando com IA...',
                           style: TextStyle(
                             fontSize: 13,
-                            color: Colors.grey.shade600,
+                            color: context.mutedColor,
                           ),
                         ),
                       ],

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/routes/app_router.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/core/di/injector.dart';
@@ -352,7 +353,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
                     'Nenhum plano criado ainda.',
-                    style: TextStyle(color: Colors.grey.shade600),
+                    style: TextStyle(color: context.mutedColor),
                   ),
                 );
               }
@@ -444,7 +445,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                     'Não foi possível carregar os treinos deste aluno. '
                     'Verifique as regras de segurança do Firestore.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey.shade600),
+                    style: TextStyle(color: context.mutedColor),
                   ),
                 );
               }
@@ -558,7 +559,7 @@ class _StatCard extends StatelessWidget {
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            Text(label, style: TextStyle(color: Colors.grey.shade600)),
+            Text(label, style: TextStyle(color: context.mutedColor)),
           ],
         ),
       ),

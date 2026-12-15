@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -188,12 +189,16 @@ class _ChatBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: isUser
               ? Theme.of(context).colorScheme.primary
-              : Colors.grey.shade100,
+              : context.softFill,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
           message.content,
-          style: TextStyle(color: isUser ? Colors.white : Colors.black87),
+          style: TextStyle(
+            color: isUser
+                ? Colors.white
+                : Theme.of(context).colorScheme.onSurface,
+          ),
         ),
       ),
     );

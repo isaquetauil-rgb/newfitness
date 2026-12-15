@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/core/di/injector.dart';
 import 'package:newfitness/features/agenda/logic/appointment_provider.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
@@ -90,7 +91,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(
                       'Nenhum compromisso neste dia.',
-                      style: TextStyle(color: Colors.grey.shade600),
+                      style: TextStyle(color: context.mutedColor),
                     ),
                   )
                 else
@@ -195,7 +196,7 @@ class _MonthCalendar extends StatelessWidget {
                         label,
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
-                          color: Colors.grey.shade600,
+                          color: context.mutedColor,
                         ),
                       ),
                     ),
@@ -231,7 +232,9 @@ class _MonthCalendar extends StatelessWidget {
                             ? Theme.of(context).colorScheme.primary
                                   .withValues(alpha: 0.15)
                             : null,
-                        border: Border.all(color: Colors.grey.shade200),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
                       ),
                       child: Stack(
                         alignment: Alignment.center,
@@ -239,7 +242,9 @@ class _MonthCalendar extends StatelessWidget {
                           Text(
                             '${day.day}',
                             style: TextStyle(
-                              color: isSelected ? Colors.white : Colors.black87,
+                              color: isSelected
+                                  ? Colors.white
+                                  : Theme.of(context).colorScheme.onSurface,
                               fontWeight: hasAppointment || isToday
                                   ? FontWeight.w700
                                   : FontWeight.normal,

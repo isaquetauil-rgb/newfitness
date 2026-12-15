@@ -371,21 +371,18 @@ GoRouter buildAppRouter(AuthProvider authProvider) {
                         ),
                       );
                     },
-                    routes: [
-                      GoRoute(
-                        path: 'plan',
-                        redirect: (context, state) =>
-                            state.extra is PlanEditorArgs
-                            ? null
-                            : AppRoutes.instructor,
-                        pageBuilder: (context, state) => _fadeThrough(
-                          state,
-                          PlanEditorScreen(
-                            args: state.extra! as PlanEditorArgs,
-                          ),
-                        ),
-                      ),
-                    ],
+                  ),
+                  // Fora de 'student': a proteção daquela rota exige os dados
+                  // do aluno e devolveria o editor para o painel.
+                  GoRoute(
+                    path: 'student/plan',
+                    redirect: (context, state) => state.extra is PlanEditorArgs
+                        ? null
+                        : AppRoutes.instructor,
+                    pageBuilder: (context, state) => _fadeThrough(
+                      state,
+                      PlanEditorScreen(args: state.extra! as PlanEditorArgs),
+                    ),
                   ),
                 ],
               ),
@@ -486,21 +483,21 @@ GoRouter buildAppRouter(AuthProvider authProvider) {
                         NutritionStudentDetailScreen(args: args),
                       );
                     },
-                    routes: [
-                      GoRoute(
-                        path: 'plan',
-                        redirect: (context, state) =>
-                            state.extra is NutritionPlanEditorArgs
-                            ? null
-                            : AppRoutes.nutritionist,
-                        pageBuilder: (context, state) => _fadeThrough(
-                          state,
-                          NutritionPlanEditorScreen(
-                            args: state.extra! as NutritionPlanEditorArgs,
-                          ),
-                        ),
+                  ),
+                  // Fora de 'student': a proteção daquela rota exige os dados
+                  // do aluno e devolveria o editor para o painel.
+                  GoRoute(
+                    path: 'student/plan',
+                    redirect: (context, state) =>
+                        state.extra is NutritionPlanEditorArgs
+                        ? null
+                        : AppRoutes.nutritionist,
+                    pageBuilder: (context, state) => _fadeThrough(
+                      state,
+                      NutritionPlanEditorScreen(
+                        args: state.extra! as NutritionPlanEditorArgs,
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),
