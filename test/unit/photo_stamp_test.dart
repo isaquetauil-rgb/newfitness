@@ -1,9 +1,16 @@
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:newfitness/core/di/injector.dart';
+import 'package:newfitness/core/storage/local_prefs.dart';
 import 'package:newfitness/features/stats/logic/photo_stamp.dart';
+import 'package:newfitness/features/stats/presentation/workout_photo_screen.dart';
 import 'package:newfitness/shared/models/workout.dart';
 
 Future<Uint8List> _photo(int w, int h) async {
@@ -71,6 +78,47 @@ void main() {
       workoutPhotoCaption(fromPlan),
       startsWith('Treino concluído: Peito'),
     );
+  });
+
+  test('limpa o @ digitado pelo aluno', () {
+    expect(cleanInstagramHandle(' @Academia.Top '), 'Academia.Top');
+    expect(
+      cleanInstagramHandle('https://www.instagram.com/academia_top/?hl=pt'),
+      'academia_top',
+    );
+    expect(cleanInstagramHandle('@'), '');
+  });
+
+  testWidgets('aluno escreve o @ da academia e ele fica guardado', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = LocalPrefs(await SharedPreferences.getInstance());
+    // Assíncrono, como em setupInjector.
+    getIt.registerSingletonAsync<LocalPrefs>(() async => prefs);
+    await getIt.isReady<LocalPrefs>();
+    addTearDown(() => getIt.unregister<LocalPrefs>());
+    final photo = XFile.fromData(
+      File('assets/branding/app_icon_1024.png').readAsBytesSync(),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: WorkoutPhotoScreen(photo: photo, workout: workout),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Marcar a academia'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('gym-handle')));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.enterText(
+      find.byKey(const ValueKey('gym-handle-field')),
+      '@academia_top',
+    );
+    await tester.tap(find.byKey(const ValueKey('gym-handle-save')));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('@academia_top'), findsOneWidget);
+    expect(prefs.gymInstagram, 'academia_top');
+    expect(tester.takeException(), isNull);
   });
 
   test('legenda marca a academia só quando há @', () {

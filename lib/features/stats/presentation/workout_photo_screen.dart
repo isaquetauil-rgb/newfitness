@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:newfitness/core/di/injector.dart';
 import 'package:newfitness/core/logging/app_logger.dart';
+import 'package:newfitness/core/storage/local_prefs.dart';
 import 'package:newfitness/features/stats/logic/photo_stamp.dart';
 import 'package:newfitness/shared/models/workout.dart';
 
@@ -30,7 +32,7 @@ Future<void> openWorkoutPhoto(BuildContext context, Workout workout) async {
               'Mostre seu treino!',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
-            subtitle: Text('Tire uma no espelho e marque a NewFitness.'),
+            subtitle: Text('Tire uma no espelho e marque a sua academia.'),
           ),
           ListTile(
             key: const ValueKey('photo-camera'),
@@ -93,6 +95,29 @@ class _WorkoutPhotoScreenState extends State<WorkoutPhotoScreen> {
   bool _withStamp = true;
   bool _sharing = false;
 
+  /// Guardado no celular: o aluno informa uma vez só.
+  final LocalPrefs? _prefs =
+      getIt.isRegistered<LocalPrefs>() && getIt.isReadySync<LocalPrefs>()
+      ? getIt<LocalPrefs>()
+      : null;
+  late String _gym = _prefs?.gymInstagram ?? '';
+
+  Future<void> _editGym() async {
+    final typed = await showDialog<String>(
+      context: context,
+      builder: (_) => _GymHandleDialog(initial: _gym),
+    );
+    if (typed == null || !mounted) return;
+    final gym = cleanInstagramHandle(typed);
+    if (gym == _gym) return;
+    setState(() {
+      _gym = gym;
+      _stamped = null; // refaz o selo com o novo @
+    });
+    _prefs?.setGymInstagram(gym);
+    await _load();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -100,8 +125,9 @@ class _WorkoutPhotoScreenState extends State<WorkoutPhotoScreen> {
   }
 
   Future<void> _load() async {
+    final gym = _gym;
     try {
-      final original = await widget.photo.readAsBytes();
+      final original = _original ?? await widget.photo.readAsBytes();
       if (!mounted) return;
       setState(() => _original = original);
       final logo = await _loadLogo();
@@ -109,9 +135,11 @@ class _WorkoutPhotoScreenState extends State<WorkoutPhotoScreen> {
         original,
         widget.workout,
         logo: logo,
+        handle: gym,
       );
       logo?.dispose();
-      if (mounted) setState(() => _stamped = stamped);
+      // O @ mudou enquanto o selo era feito: vale o mais novo.
+      if (mounted && gym == _gym) setState(() => _stamped = stamped);
     } catch (e, st) {
       _log.warning('Falha ao pôr o selo na foto', e, st);
       // Ainda dá para compartilhar a original.
@@ -140,7 +168,7 @@ class _WorkoutPhotoScreenState extends State<WorkoutPhotoScreen> {
   Future<void> _share() async {
     setState(() => _sharing = true);
     final messenger = ScaffoldMessenger.of(context);
-    final caption = workoutPhotoCaption(widget.workout);
+    final caption = workoutPhotoCaption(widget.workout, handle: _gym);
     try {
       // O Instagram costuma ignorar o texto enviado: fica copiado.
       await Clipboard.setData(ClipboardData(text: caption));
@@ -210,6 +238,18 @@ class _WorkoutPhotoScreenState extends State<WorkoutPhotoScreen> {
                     ? null
                     : (v) => setState(() => _withStamp = v),
               ),
+              ListTile(
+                key: const ValueKey('gym-handle'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(_gym.isEmpty ? 'Marcar a academia' : '@$_gym'),
+                subtitle: Text(
+                  _gym.isEmpty
+                      ? 'Escreva o @ da sua academia no Instagram.'
+                      : 'Sua academia sai marcada na legenda.',
+                ),
+                trailing: const Icon(Icons.edit_outlined),
+                onTap: _sharing ? null : _editGym,
+              ),
               const SizedBox(height: 4),
               SizedBox(
                 width: double.infinity,
@@ -233,4 +273,52 @@ class _WorkoutPhotoScreenState extends State<WorkoutPhotoScreen> {
       ),
     );
   }
+}
+
+class _GymHandleDialog extends StatefulWidget {
+  const _GymHandleDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_GymHandleDialog> createState() => _GymHandleDialogState();
+}
+
+class _GymHandleDialogState extends State<_GymHandleDialog> {
+  late final _ctrl = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('@ da sua academia'),
+    content: TextField(
+      key: const ValueKey('gym-handle-field'),
+      controller: _ctrl,
+      autofocus: true,
+      autocorrect: false,
+      decoration: const InputDecoration(
+        prefixText: '@',
+        hintText: 'suaacademia',
+        helperText: 'Fica guardado. Deixe vazio para não marcar.',
+        helperMaxLines: 2,
+      ),
+      onSubmitted: (v) => Navigator.pop(context, v),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancelar'),
+      ),
+      FilledButton(
+        key: const ValueKey('gym-handle-save'),
+        onPressed: () => Navigator.pop(context, _ctrl.text),
+        child: const Text('Salvar'),
+      ),
+    ],
+  );
 }

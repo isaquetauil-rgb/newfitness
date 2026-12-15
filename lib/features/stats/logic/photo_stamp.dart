@@ -7,9 +7,18 @@ import 'package:newfitness/features/workout/logic/workout_summary.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/utils/one_rep_max.dart';
 
-/// @ da NewFitness no Instagram, para marcar no post. Vazio = ainda não
-/// informado: a legenda e o selo saem só com o nome.
-const gymInstagram = '';
+/// Deixa só o usuário do Instagram: aceita "@academia", "academia" ou o link
+/// do perfil. Vazio se não sobrar nada válido.
+String cleanInstagramHandle(String raw) {
+  var h = raw.trim();
+  final link = RegExp(
+    r'instagram\.com/([^/?#\s]+)',
+    caseSensitive: false,
+  ).firstMatch(h);
+  if (link != null) h = link.group(1)!;
+  h = h.replaceAll(RegExp(r'[^A-Za-z0-9._]'), '');
+  return h.length > 30 ? h.substring(0, 30) : h;
+}
 
 /// Menor lado da foto com selo. O dobro do que o Instagram mostra (1080),
 /// sem estourar a memória com fotos de 50 MP.
@@ -22,16 +31,13 @@ String photoWorkoutName(Workout workout) {
   return label.isEmpty ? workout.name : label;
 }
 
-/// Legenda sugerida para o post.
-String workoutPhotoCaption(Workout workout, {String handle = gymInstagram}) {
-  final mention = handle.trim().isEmpty ? '' : ' ${_at(handle)}';
+/// Legenda sugerida para o post. [handle]: @ da academia que o aluno
+/// informou (vazio = sem marcação).
+String workoutPhotoCaption(Workout workout, {String handle = ''}) {
+  final clean = cleanInstagramHandle(handle);
+  final mention = clean.isEmpty ? '' : ' @$clean';
   return 'Treino concluído: ${photoWorkoutName(workout)} 💪$mention\n'
       '#NewFitness #TreinoConcluído';
-}
-
-String _at(String handle) {
-  final h = handle.trim();
-  return h.startsWith('@') ? h : '@$h';
 }
 
 /// "52 min · 4.230 kg · 18 séries".
@@ -52,7 +58,7 @@ Future<Uint8List> stampWorkoutPhoto(
   Workout workout, {
   ui.Image? logo,
   int shortSide = stampedShortSide,
-  String handle = gymInstagram,
+  String handle = '',
 }) async {
   final buffer = await ui.ImmutableBuffer.fromUint8List(photo);
   // Só reduz fotos maiores que o limite; nunca amplia.
@@ -106,8 +112,9 @@ Future<Uint8List> stampWorkoutPhoto(
   y -= name.height + 2 * u;
   name.paint(canvas, Offset(16 * u, y));
 
+  final gym = cleanInstagramHandle(handle);
   final brand = text(
-    handle.trim().isEmpty ? 'NewFitness' : 'NewFitness · ${_at(handle)}',
+    gym.isEmpty ? 'NewFitness' : 'NewFitness · @$gym',
     13,
     FontWeight.w700,
   );

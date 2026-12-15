@@ -80,6 +80,12 @@ class LocalPrefs {
   Future<void> setHealthSyncEnabled(bool v) =>
       _prefs.setBool(_healthSyncKey, v);
 
+  /// @ da academia do aluno no Instagram, sem o "@" (foto pós-treino).
+  static const _gymInstagramKey = 'gym_instagram';
+  String get gymInstagram => _prefs.getString(_gymInstagramKey) ?? '';
+  Future<void> setGymInstagram(String v) =>
+      _prefs.setString(_gymInstagramKey, v);
+
   /// Lembrete "volta a treinar" depois de alguns dias parado. Ligado por
   /// padrão.
   static const _comeBackKey = 'come_back_reminder';
