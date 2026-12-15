@@ -2,25 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:newfitness/app/routes/app_router.dart';
 import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/core/di/injector.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/body_map/presentation/body_map_screen.dart';
+import 'package:newfitness/features/instructor/logic/student_set_changes.dart';
 import 'package:newfitness/features/instructor/presentation/ai_suggestion_sheet.dart';
+import 'package:newfitness/features/instructor/presentation/bulk_plan_sheet.dart';
 import 'package:newfitness/features/instructor/presentation/coach_comment_dialog.dart';
+import 'package:newfitness/features/instructor/presentation/copy_plan_dialog.dart';
 import 'package:newfitness/features/instructor/presentation/plan_editor_screen.dart';
+import 'package:newfitness/features/instructor/presentation/student_reports.dart';
 import 'package:newfitness/features/progress/presentation/exercise_progress_list.dart';
 import 'package:newfitness/features/progress/presentation/workout_details.dart';
 import 'package:newfitness/features/progress/presentation/physical_assessment_screen.dart';
 import 'package:newfitness/features/stats/logic/period_stats.dart';
 import 'package:newfitness/features/stats/presentation/monthly_report_share.dart';
 import 'package:newfitness/features/workout/data/health_screening_service.dart';
+import 'package:newfitness/features/workout/logic/plan_share_text.dart';
 import 'package:newfitness/features/workout/logic/training_plan_provider.dart';
 import 'package:newfitness/shared/models/health_screening.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/utils/format.dart';
+import 'package:newfitness/shared/models/plan_set_adjustments.dart';
 import 'package:newfitness/shared/models/training_plan.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/services/firestore_service.dart';
@@ -69,6 +76,44 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
   late final _studentStream = _firestoreService.watchUserProfile(
     widget.studentUid,
   );
+
+  // Outro stream do mesmo perfil (o de cima já tem quem escute): séries que
+  // o aluno mudou, junto dos planos.
+  late final _adjustmentsStream = _firestoreService.watchUserProfile(
+    widget.studentUid,
+  );
+
+  Future<void> _acceptSetChange(StudentSetChange change) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.read<TrainingPlanProvider>().savePlan(
+        acceptSetChange(change),
+      );
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            '${change.exercise.exerciseName}: o plano agora pede '
+            '${change.sets} ${change.sets == 1 ? 'série' : 'séries'}.',
+          ),
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Não foi possível atualizar o plano.')),
+      );
+    }
+  }
+
+  Future<void> _copyPlan(TrainingPlan plan, String instructorUid) async {
+    final template = await showCopyPlanDialog(context, plan);
+    if (template == null || !mounted) return;
+    await showBulkPlanSheet(
+      context,
+      template: template,
+      instructorUid: instructorUid,
+      excludeStudentUid: widget.studentUid,
+    );
+  }
 
   @override
   void dispose() {
@@ -313,6 +358,17 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
               }
               return Column(
                 children: [
+                  StreamBuilder<UserProfile?>(
+                    stream: _adjustmentsStream,
+                    builder: (context, student) => SetChangesCard(
+                      changes: studentSetChanges(
+                        plans,
+                        student.data?.planSetAdjustments ??
+                            PlanSetAdjustments.empty,
+                      ),
+                      onAccept: _acceptSetChange,
+                    ),
+                  ),
                   for (final plan in plans)
                     Card(
                       margin: const EdgeInsets.only(bottom: 8),
@@ -324,11 +380,41 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                         ),
                         onTap: () =>
                             _openPlanEditor(instructorUid, existing: plan),
-                        trailing: IconButton(
-                          tooltip: 'Apagar plano',
-                          icon: const Icon(Icons.delete_outline, size: 20),
-                          onPressed: () =>
-                              _confirmDeletePlan(planProvider, plan),
+                        trailing: PopupMenuButton<VoidCallback>(
+                          key: ValueKey('plan-menu-${plan.id}'),
+                          tooltip: 'Opções do plano',
+                          onSelected: (action) => action(),
+                          itemBuilder: (_) => [
+                            PopupMenuItem(
+                              value: () => SharePlus.instance.share(
+                                ShareParams(
+                                  text: planShareText(
+                                    plan,
+                                    studentName: widget.studentName,
+                                  ),
+                                ),
+                              ),
+                              child: const ListTile(
+                                leading: Icon(Icons.share_outlined),
+                                title: Text('Enviar ficha no WhatsApp'),
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: () => _copyPlan(plan, instructorUid),
+                              child: const ListTile(
+                                leading: Icon(Icons.group_add_outlined),
+                                title: Text('Copiar para outro aluno'),
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: () =>
+                                  _confirmDeletePlan(planProvider, plan),
+                              child: const ListTile(
+                                leading: Icon(Icons.delete_outline),
+                                title: Text('Apagar plano'),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -414,6 +500,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  RestReportCard(workouts: workouts),
                   for (final w in workouts)
                     Card(
                       margin: const EdgeInsets.only(bottom: 8),

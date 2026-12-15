@@ -16,6 +16,7 @@ Future<void> showWorkoutSummary(
   required List<PersonalRecord> records,
   required List<Workout> history,
   required VoidCallback onShare,
+  VoidCallback? onPhoto,
   required VoidCallback onOpenHistory,
 }) {
   return showDialog<void>(
@@ -28,6 +29,12 @@ Future<void> showWorkoutSummary(
         Navigator.pop(ctx);
         onShare();
       },
+      onPhoto: onPhoto == null
+          ? null
+          : () {
+              Navigator.pop(ctx);
+              onPhoto();
+            },
       onOpenHistory: () {
         Navigator.pop(ctx);
         onOpenHistory();
@@ -43,6 +50,7 @@ class WorkoutSummaryDialog extends StatelessWidget {
     required this.records,
     required this.history,
     required this.onShare,
+    this.onPhoto,
     required this.onOpenHistory,
   });
 
@@ -50,6 +58,9 @@ class WorkoutSummaryDialog extends StatelessWidget {
   final List<PersonalRecord> records;
   final List<Workout> history;
   final VoidCallback onShare;
+
+  /// Oferece tirar a foto do treino para postar.
+  final VoidCallback? onPhoto;
   final VoidCallback onOpenHistory;
 
   @override
@@ -182,6 +193,16 @@ class WorkoutSummaryDialog extends StatelessWidget {
                   ],
                 ),
               ),
+            if (onPhoto != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: FilledButton.icon(
+                  key: const ValueKey('summary-photo'),
+                  onPressed: onPhoto,
+                  icon: const Icon(Icons.photo_camera),
+                  label: const Text('Tirar foto e postar'),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
               child: Wrap(
@@ -197,7 +218,7 @@ class WorkoutSummaryDialog extends StatelessWidget {
                     icon: const Icon(Icons.share, size: 18),
                     label: const Text('Compartilhar'),
                   ),
-                  FilledButton(
+                  TextButton(
                     onPressed: onOpenHistory,
                     child: const Text('Ver no histórico'),
                   ),

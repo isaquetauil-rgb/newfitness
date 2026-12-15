@@ -161,7 +161,7 @@ class RestTimerBar extends StatelessWidget {
                     child: const Text('+15s'),
                   ),
                   TextButton(
-                    onPressed: controller.skip,
+                    onPressed: () => controller.skip(byUser: true),
                     style: buttonStyle,
                     child: const Text('Pular'),
                   ),
@@ -302,7 +302,7 @@ class _RestTimerSheetState extends State<RestTimerSheet> {
                 const SizedBox(height: 12),
                 TextButton(
                   onPressed: () {
-                    _c.skip();
+                    _c.skip(byUser: true);
                     Navigator.of(context).maybePop();
                   },
                   child: const Text('Pular descanso'),

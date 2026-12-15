@@ -391,6 +391,38 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Guarda a ordem dos exercícios escolhida pelo aluno ([ids] `null` =
+  /// volta à do professor). O perfil local muda na hora; `false` se a
+  /// gravação falhar (e o perfil local volta ao que era).
+  Future<bool> savePlanExerciseOrder(
+    String planId,
+    String workoutLabel,
+    List<String>? ids,
+  ) async {
+    final profile = _profile;
+    if (profile == null) return false;
+    final before = profile.planExerciseOrder;
+    final after = before.withOrder(planId, workoutLabel, ids);
+    _profile = profile.copyWith(planExerciseOrder: after);
+    notifyListeners();
+    try {
+      await _firestoreService.savePlanExerciseOrder(
+        profile.uid,
+        planId,
+        workoutLabel,
+        ids,
+      );
+      return true;
+    } catch (_) {
+      // Só desfaz se o aluno não mudou a ordem de novo nesse meio tempo.
+      if (identical(_profile?.planExerciseOrder, after)) {
+        _profile = _profile!.copyWith(planExerciseOrder: before);
+        notifyListeners();
+      }
+      return false;
+    }
+  }
+
   /// Salva só o peso corporal no perfil (ex.: trazido do Health Connect /
   /// Apple Saúde).
   Future<bool> saveWeight(double kg) async {

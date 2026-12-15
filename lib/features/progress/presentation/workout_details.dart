@@ -57,6 +57,12 @@ class WorkoutDetails extends StatelessWidget {
                 ),
             ],
           ],
+          if (workout.restAdjustments.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text('Descansos alterados', style: muted),
+            for (final r in workout.restAdjustments)
+              Text('${r.exerciseName}: ${r.describe()}'),
+          ],
           if ((workout.notes ?? '').trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Text('Anotação do treino', style: muted),

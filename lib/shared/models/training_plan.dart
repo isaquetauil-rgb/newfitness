@@ -1,3 +1,5 @@
+import 'package:newfitness/shared/utils/weekdays.dart';
+
 /// Um exercício prescrito dentro de um [TrainingSubWorkout] — diferente de
 /// [LoggedExercise] (que registra séries já executadas), este guarda metas
 /// (séries/reps/peso/descanso alvo) definidas pelo instrutor.
@@ -90,13 +92,14 @@ class PlanExercise {
   PlanExercise copyWith({
     String? exerciseId,
     String? exerciseName,
+    int? targetSets,
     String? replacedExerciseId,
     String? replacedExerciseName,
   }) {
     return PlanExercise(
       exerciseId: exerciseId ?? this.exerciseId,
       exerciseName: exerciseName ?? this.exerciseName,
-      targetSets: targetSets,
+      targetSets: targetSets ?? this.targetSets,
       targetReps: targetReps,
       targetWeightsKg: targetWeightsKg,
       restSeconds: restSeconds,
@@ -117,7 +120,26 @@ class TrainingSubWorkout {
   final String label;
   final List<PlanExercise> exercises;
 
-  const TrainingSubWorkout({required this.label, this.exercises = const []});
+  /// Dias da semana escolhidos pelo personal (1 = segunda ... 7 = domingo).
+  /// `null` = não escolheu (plano antigo): vale o dia escrito no nome; lista
+  /// vazia = sem dia fixo. Campo opcional.
+  final List<int>? weekdays;
+
+  const TrainingSubWorkout({
+    required this.label,
+    this.exercises = const [],
+    this.weekdays,
+  });
+
+  /// Dias em que este treino é feito.
+  List<int> get days => weekdays ?? weekdaysFromLabel(label);
+
+  TrainingSubWorkout copyWith({List<PlanExercise>? exercises}) =>
+      TrainingSubWorkout(
+        label: label,
+        exercises: exercises ?? this.exercises,
+        weekdays: weekdays,
+      );
 
   factory TrainingSubWorkout.fromMap(Map<String, dynamic> map) {
     return TrainingSubWorkout(
@@ -127,6 +149,12 @@ class TrainingSubWorkout {
               ?.map((e) => PlanExercise.fromMap(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      weekdays: map['weekdays'] is List
+          ? [
+              for (final d in map['weekdays'] as List)
+                if (d is num && d >= 1 && d <= 7) d.toInt(),
+            ]
+          : null,
     );
   }
 
@@ -134,6 +162,7 @@ class TrainingSubWorkout {
     return {
       'label': label,
       'exercises': exercises.map((e) => e.toMap()).toList(),
+      'weekdays': ?weekdays,
     };
   }
 }

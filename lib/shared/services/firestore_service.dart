@@ -20,6 +20,7 @@ import '../models/nutrition_plan.dart';
 import '../models/physical_assessment.dart';
 import '../models/professional_request.dart';
 import '../models/parq.dart';
+import '../models/plan_exercise_order.dart';
 import '../models/plan_set_adjustments.dart';
 import '../models/plan_template.dart';
 import '../models/plate_setup.dart';
@@ -267,6 +268,24 @@ class FirestoreService {
             ]): c.backToPlan
                 ? FieldValue.delete()
                 : SetAdjustment(base: c.planned, sets: c.after).toMap(),
+        }),
+      );
+    });
+  }
+
+  /// Grava a ordem dos exercícios que o aluno escolheu num treino do plano;
+  /// [ids] `null` apaga (volta à ordem do professor).
+  Future<void> savePlanExerciseOrder(
+    String uid,
+    String planId,
+    String workoutLabel,
+    List<String>? ids,
+  ) {
+    return _guard('savePlanExerciseOrder', () {
+      return waitOrQueue(
+        _db.collection(FirestorePaths.users).doc(uid).update({
+          FieldPath([PlanExerciseOrder.field, planId, workoutLabel]):
+              ids ?? FieldValue.delete(),
         }),
       );
     });

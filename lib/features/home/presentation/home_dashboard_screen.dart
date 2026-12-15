@@ -16,6 +16,7 @@ import 'package:newfitness/features/home/presentation/professional_home.dart';
 import 'package:newfitness/features/home/logic/week_summary.dart';
 import 'package:newfitness/features/notifications/data/come_back_scheduler.dart';
 import 'package:newfitness/features/notifications/logic/reminder_provider.dart';
+import 'package:newfitness/features/workout/logic/today_workout.dart';
 import 'package:newfitness/features/workout/logic/training_plan_provider.dart';
 import 'package:newfitness/features/workout/logic/workout_provider.dart';
 import 'package:newfitness/features/workout/presentation/workout_templates_screen.dart';
@@ -319,11 +320,18 @@ class _NextStepCard extends StatelessWidget {
     final String action;
     final VoidCallback onPressed;
     final last = lastWorkout;
+    final today = workoutsOfDay(plans, DateTime.now());
 
     if (hasActive) {
       title = 'Treino em andamento';
       subtitle = 'Continue de onde você parou.';
       action = 'Continuar treino';
+      onPressed = () => context.go(AppRoutes.workout);
+    } else if (today.isNotEmpty) {
+      final (plan, index) = today.first;
+      title = plan.workouts[index].label;
+      subtitle = 'É o seu treino de hoje.';
+      action = 'Abrir treino de hoje';
       onPressed = () => context.go(AppRoutes.workout);
     } else if (plans.isNotEmpty) {
       title = plans.first.title;

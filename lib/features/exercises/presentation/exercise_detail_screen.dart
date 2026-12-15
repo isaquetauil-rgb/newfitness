@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import 'package:newfitness/features/exercises/logic/youtube_search.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 
 class ExerciseDetailScreen extends StatefulWidget {
@@ -106,6 +108,19 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     );
   }
 
+  Future<void> _searchYoutube() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await launchUrl(
+      youtubeSearchUri(widget.exercise.name),
+      mode: LaunchMode.externalApplication,
+    ).catchError((_) => false);
+    if (!ok) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Não foi possível abrir o YouTube.')),
+      );
+    }
+  }
+
   Widget _buildVideoArea() {
     if (_youtubeController != null) {
       return YoutubePlayer(controller: _youtubeController!);
@@ -113,8 +128,20 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     if (_isOwnVideo) {
       return _OwnVideoPlayer(url: widget.exercise.videoUrl);
     }
-    return const Center(
-      child: Icon(Icons.videocam_off, color: Colors.grey, size: 40),
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.videocam_off, color: Colors.grey, size: 40),
+          const SizedBox(height: 8),
+          FilledButton.tonalIcon(
+            key: const ValueKey('search-youtube'),
+            onPressed: _searchYoutube,
+            icon: const Icon(Icons.search),
+            label: const Text('Buscar no YouTube'),
+          ),
+        ],
+      ),
     );
   }
 }

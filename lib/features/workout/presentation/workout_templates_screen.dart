@@ -4,6 +4,7 @@ import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:newfitness/shared/models/plan_exercise_order.dart';
 import 'package:newfitness/shared/models/plan_set_adjustments.dart';
 
 import 'package:newfitness/app/routes/app_routes.dart';
@@ -309,6 +310,9 @@ class _TemplateSheet extends StatelessWidget {
         adjustments:
             hostContext.read<AuthProvider>().profile?.planSetAdjustments ??
             PlanSetAdjustments.empty,
+        order:
+            hostContext.read<AuthProvider>().profile?.planExerciseOrder ??
+            PlanExerciseOrder.empty,
       );
     }
     hostContext.go(AppRoutes.workout);

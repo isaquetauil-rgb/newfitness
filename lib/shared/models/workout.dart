@@ -1,4 +1,5 @@
 import 'logged_exercise.dart';
+import 'rest_adjustment.dart';
 
 /// De qual plano/sub-treino um treino foi iniciado (ver
 /// `WorkoutProvider.startFromPlan`). Cópia dos dados no momento do início —
@@ -9,10 +10,15 @@ class WorkoutSource {
   final String planTitle;
   final String subWorkoutLabel;
 
+  /// Exercícios na ordem do professor quando o treino começou, para o
+  /// "Voltar à ordem do professor". Campo opcional.
+  final List<String>? planOrder;
+
   const WorkoutSource({
     required this.planId,
     required this.planTitle,
     required this.subWorkoutLabel,
+    this.planOrder,
   });
 
   factory WorkoutSource.fromMap(Map<String, dynamic> map) {
@@ -20,6 +26,9 @@ class WorkoutSource {
       planId: map['planId'] as String? ?? '',
       planTitle: map['planTitle'] as String? ?? '',
       subWorkoutLabel: map['subWorkoutLabel'] as String? ?? '',
+      planOrder: (map['planOrder'] as List<dynamic>?)
+          ?.whereType<String>()
+          .toList(),
     );
   }
 
@@ -28,6 +37,7 @@ class WorkoutSource {
       'planId': planId,
       'planTitle': planTitle,
       'subWorkoutLabel': subWorkoutLabel,
+      'planOrder': ?planOrder,
     };
   }
 }
@@ -97,6 +107,10 @@ class Workout {
   /// apagar o comentário ao regravar o próprio treino.
   final CoachComment? coachComment;
 
+  /// Descansos que o aluno aumentou, diminuiu ou pulou (um por exercício).
+  /// Campo opcional.
+  final List<RestAdjustment> restAdjustments;
+
   bool get isImported => importedFrom != null;
 
   /// "Importado do Hevy" / "Importado do Strong"; `null` se não importado.
@@ -119,7 +133,9 @@ class Workout {
     this.importKey,
     this.notes,
     this.coachComment,
-  }) : exercises = exercises ?? [];
+    List<RestAdjustment>? restAdjustments,
+  }) : exercises = exercises ?? [],
+       restAdjustments = restAdjustments ?? [];
 
   /// Cópia com outro [name] — o resto do treino é o mesmo.
   Workout copyWith({String? name}) => Workout(
@@ -134,6 +150,7 @@ class Workout {
     importKey: importKey,
     notes: notes,
     coachComment: coachComment,
+    restAdjustments: restAdjustments,
   );
 
   /// Volume total do treino (soma de reps * peso de todas as séries).
@@ -166,6 +183,11 @@ class Workout {
       importKey: map['importKey'] as String?,
       notes: map['notes'] as String?,
       coachComment: CoachComment.fromMapOrNull(map['coachComment']),
+      restAdjustments: [
+        if (map['restAdjustments'] is List)
+          for (final raw in map['restAdjustments'] as List)
+            ?RestAdjustment.fromMap(raw),
+      ],
     );
   }
 
@@ -182,6 +204,8 @@ class Workout {
       'importKey': ?importKey,
       if (notes != null && notes!.trim().isNotEmpty) 'notes': notes,
       'coachComment': ?coachComment?.toMap(),
+      if (restAdjustments.isNotEmpty)
+        'restAdjustments': restAdjustments.map((r) => r.toMap()).toList(),
     };
   }
 }

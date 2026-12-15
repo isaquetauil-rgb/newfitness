@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:newfitness/app/widgets/rename_dialog.dart';
 
@@ -17,12 +19,17 @@ import 'package:newfitness/features/body_map/presentation/body_map_screen.dart';
 import 'package:newfitness/features/exercises/logic/exercise_pool.dart';
 import 'package:newfitness/features/exercises/logic/exercise_provider.dart';
 import 'package:newfitness/features/exercises/presentation/exercise_alternatives_sheet.dart';
+import 'package:newfitness/features/exercises/presentation/exercise_detail_screen.dart';
 import 'package:newfitness/features/health/presentation/free_workout_gate.dart';
 import 'package:newfitness/features/instructor/logic/custom_exercise_provider.dart';
 import 'package:newfitness/features/notifications/data/come_back_scheduler.dart';
 import 'package:newfitness/features/progress/logic/progress_record_provider.dart';
 import 'package:newfitness/features/stats/presentation/share_screens.dart';
+import 'package:newfitness/features/stats/presentation/workout_photo_screen.dart';
+import 'package:newfitness/features/exercises/logic/youtube_search.dart';
+import 'package:newfitness/features/workout/logic/plan_share_text.dart';
 import 'package:newfitness/features/workout/logic/prescription_format.dart';
+import 'package:newfitness/features/workout/logic/today_workout.dart';
 import 'package:newfitness/shared/utils/one_rep_max.dart';
 import 'package:newfitness/features/workout/logic/progression/suggest_next.dart';
 import 'package:newfitness/features/workout/logic/progression/workout_suggestion.dart';
@@ -33,6 +40,7 @@ import 'package:newfitness/features/workout/logic/workout_provider.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 import 'package:newfitness/shared/models/exercise_progress_record.dart';
 import 'package:newfitness/shared/models/logged_exercise.dart';
+import 'package:newfitness/shared/models/plan_exercise_order.dart';
 import 'package:newfitness/shared/models/plan_set_adjustments.dart';
 import 'package:newfitness/shared/models/plate_setup.dart';
 import 'package:newfitness/shared/models/sample_exercises.dart';
@@ -156,34 +164,95 @@ class WorkoutScreen extends StatelessWidget {
   }
 }
 
-class _StartWorkoutBody extends StatelessWidget {
+class _StartWorkoutBody extends StatefulWidget {
   const _StartWorkoutBody();
+
+  @override
+  State<_StartWorkoutBody> createState() => _StartWorkoutBodyState();
+}
+
+class _StartWorkoutBodyState extends State<_StartWorkoutBody> {
+  // Um stream só por aluno: recriá-lo a cada build fazia a tela piscar.
+  Stream<List<TrainingPlan>>? _plans;
+  String? _plansUid;
+
+  Stream<List<TrainingPlan>> _plansFor(String uid) {
+    if (_plans == null || _plansUid != uid) {
+      _plansUid = uid;
+      _plans = context.read<TrainingPlanProvider>().watchPlans(uid);
+    }
+    return _plans!;
+  }
 
   @override
   Widget build(BuildContext context) {
     final uid = context.read<AuthProvider>().user?.uid ?? '';
-    final planProvider = context.watch<TrainingPlanProvider>();
+    if (uid.isEmpty) return _buildBody(context, uid, const []);
+    return StreamBuilder<List<TrainingPlan>>(
+      stream: _plansFor(uid),
+      builder: (context, snapshot) =>
+          _buildBody(context, uid, snapshot.data ?? const []),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    String uid,
+    List<TrainingPlan> plans,
+  ) {
     // Séries que o aluno decidiu manter num treino anterior.
     final adjustments =
         context.select<AuthProvider, PlanSetAdjustments?>(
           (a) => a.profile?.planSetAdjustments,
         ) ??
         PlanSetAdjustments.empty;
+    final order =
+        context.select<AuthProvider, PlanExerciseOrder?>(
+          (a) => a.profile?.planExerciseOrder,
+        ) ??
+        PlanExerciseOrder.empty;
+    final studentName = context.select<AuthProvider, String?>(
+      (a) => a.profile?.name,
+    );
+    final today = workoutsOfDay(plans, DateTime.now());
+
+    void start(TrainingPlan plan, int index) =>
+        context.read<WorkoutProvider>().startFromPlan(
+          uid,
+          plan,
+          index,
+          adjustments: adjustments,
+          order: order,
+        );
 
     return ListView(
-      padding: const EdgeInsets.all(32),
+      padding: today.isEmpty
+          ? const EdgeInsets.all(32)
+          : const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        const Icon(Icons.fitness_center, size: 72, color: Colors.grey),
-        const SizedBox(height: 16),
-        const Text(
-          'Nenhum treino em andamento',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        ),
+        for (final (plan, index) in today)
+          TodayWorkoutCard(
+            plan: plan,
+            workoutIndex: index,
+            adjustments: adjustments,
+            order: order,
+            onStart: () => start(plan, index),
+          ),
+        if (today.isEmpty) ...[
+          const Icon(Icons.fitness_center, size: 72, color: Colors.grey),
+          const SizedBox(height: 16),
+          const Text(
+            'Nenhum treino em andamento',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+        ],
         const SizedBox(height: 8),
         Text(
-          'Escolha um treino pronto, siga o plano do seu personal ou monte '
-          'um treino livre.',
+          today.isEmpty
+              ? 'Escolha um treino pronto, siga o plano do seu personal ou '
+                    'monte um treino livre.'
+              : 'Quer fazer outro treino hoje?',
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.grey.shade600),
         ),
@@ -210,107 +279,187 @@ class _StartWorkoutBody extends StatelessWidget {
             label: const Text('Iniciar treino livre'),
           ),
         ),
-        if (uid.isNotEmpty)
-          StreamBuilder<List<TrainingPlan>>(
-            stream: planProvider.watchPlans(uid),
-            builder: (context, snapshot) {
-              final plans = snapshot.data ?? [];
-              if (plans.isEmpty) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Plano do seu instrutor',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 8),
-                    for (final plan in plans)
-                      Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+        if (plans.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Plano do seu instrutor',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                for (final plan in plans)
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Text(
-                                plan.title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                              Expanded(
+                                child: Text(
+                                  plan.title,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
-                              if (plan.instructions != null) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  plan.instructions!,
-                                  style: TextStyle(color: Colors.grey.shade700),
-                                ),
-                              ],
-                              for (
-                                int w = 0;
-                                w < plan.workouts.length;
-                                w++
-                              ) ...[
-                                const SizedBox(height: 12),
-                                const Divider(height: 1),
-                                const SizedBox(height: 8),
-                                Text(
-                                  plan.workouts[w].label,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                for (final e in plan.workouts[w].exercises)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 2,
-                                    ),
-                                    child: Text(
-                                      prescriptionSummaryLine(
-                                        e,
-                                        adjustedSets: adjustments.setsFor(
-                                          plan.id,
-                                          plan.workouts[w].label,
-                                          e,
-                                        ),
-                                      ),
-                                      style: const TextStyle(fontSize: 13),
-                                    ),
-                                  ),
-                                const SizedBox(height: 4),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: TextButton.icon(
-                                    onPressed: () => context
-                                        .read<WorkoutProvider>()
-                                        .startFromPlan(
-                                          uid,
-                                          plan,
-                                          w,
-                                          adjustments: adjustments,
-                                        ),
-                                    icon: const Icon(
-                                      Icons.play_arrow,
-                                      size: 18,
-                                    ),
-                                    label: Text(
-                                      'Iniciar ${plan.workouts[w].label}',
+                              IconButton(
+                                key: ValueKey('share-plan-${plan.id}'),
+                                tooltip: 'Enviar ficha no WhatsApp',
+                                icon: const Icon(Icons.share_outlined),
+                                onPressed: () => SharePlus.instance.share(
+                                  ShareParams(
+                                    text: planShareText(
+                                      plan,
+                                      studentName: studentName,
+                                      adjustments: adjustments,
+                                      order: order,
                                     ),
                                   ),
                                 ),
-                              ],
+                              ),
                             ],
                           ),
-                        ),
+                          if (plan.instructions != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              plan.instructions!,
+                              style: TextStyle(color: Colors.grey.shade700),
+                            ),
+                          ],
+                          for (int w = 0; w < plan.workouts.length; w++) ...[
+                            const SizedBox(height: 12),
+                            const Divider(height: 1),
+                            const SizedBox(height: 8),
+                            Text(
+                              plan.workouts[w].label,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            for (final e in order.apply(
+                              plan.id,
+                              plan.workouts[w].label,
+                              plan.workouts[w].exercises,
+                              (e) => e.exerciseId,
+                            ))
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 2,
+                                ),
+                                child: Text(
+                                  prescriptionSummaryLine(
+                                    e,
+                                    adjustedSets: adjustments.setsFor(
+                                      plan.id,
+                                      plan.workouts[w].label,
+                                      e,
+                                    ),
+                                  ),
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                              ),
+                            const SizedBox(height: 4),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: () => start(plan, w),
+                                icon: const Icon(Icons.play_arrow, size: 18),
+                                label: Text(
+                                  'Iniciar ${plan.workouts[w].label}',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                  ],
-                ),
-              );
-            },
+                    ),
+                  ),
+              ],
+            ),
           ),
       ],
+    );
+  }
+}
+
+/// Treino do dia, já aberto no topo da aba Treino: é só tocar e começar.
+class TodayWorkoutCard extends StatelessWidget {
+  const TodayWorkoutCard({
+    super.key,
+    required this.plan,
+    required this.workoutIndex,
+    required this.onStart,
+    this.adjustments = PlanSetAdjustments.empty,
+    this.order = PlanExerciseOrder.empty,
+  });
+
+  final TrainingPlan plan;
+  final int workoutIndex;
+  final VoidCallback onStart;
+  final PlanSetAdjustments adjustments;
+  final PlanExerciseOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final workout = plan.workouts[workoutIndex];
+    final colors = Theme.of(context).colorScheme;
+    final exercises = order.apply(
+      plan.id,
+      workout.label,
+      workout.exercises,
+      (e) => e.exerciseId,
+    );
+    return Card(
+      key: const ValueKey('today-workout'),
+      margin: const EdgeInsets.only(bottom: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colors.primary, width: 2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'TREINO DE HOJE',
+              style: TextStyle(
+                fontSize: 12,
+                letterSpacing: 1,
+                fontWeight: FontWeight.w800,
+                color: colors.primary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              workout.label,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            for (final (i, e) in exercises.indexed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Text(
+                  '${i + 1}. ${prescriptionSummaryLine(e, adjustedSets: adjustments.setsFor(plan.id, workout.label, e))}',
+                ),
+              ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              key: const ValueKey('start-today-workout'),
+              onPressed: onStart,
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('Começar treino de hoje'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -491,6 +640,27 @@ class _ActiveWorkoutBodyState extends State<_ActiveWorkoutBody> {
             style: TextStyle(color: Colors.grey.shade600),
           ),
         ),
+        if (provider.isOrderChanged)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('restore-teacher-order'),
+              onPressed: () {
+                FocusScope.of(context).unfocus();
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                provider.restoreTeacherOrder();
+                _saveExerciseOrder(context, null);
+              },
+              icon: const Icon(Icons.restart_alt, size: 18),
+              label: Text(
+                provider.activeWorkout!.source!.planId.startsWith(
+                      templatePlanPrefix,
+                    )
+                    ? 'Voltar à ordem original'
+                    : 'Voltar à ordem do professor',
+              ),
+            ),
+          ),
         for (int i = 0; i < exercises.length; i++)
           // A chave amarra cada card (e os campos de texto dentro dele) ao
           // exercício, não à posição — sem ela, remover um exercício fazia
@@ -500,6 +670,7 @@ class _ActiveWorkoutBodyState extends State<_ActiveWorkoutBody> {
             exerciseIndex: i,
             exercise: exercises[i],
             record: records[exercises[i].exerciseId],
+            libraryExercise: library[exercises[i].exerciseId],
             suggestion: suggestions[i],
             superset: _supersetText(provider, i),
             isUnilateral: unilateralIds.contains(exercises[i].exerciseId),
@@ -532,9 +703,35 @@ class _ActiveWorkoutBodyState extends State<_ActiveWorkoutBody> {
   }
 }
 
+/// Guarda a ordem dos exercícios para os próximos treinos ([ids] `null` =
+/// ordem do professor). Treino livre não tem o que guardar.
+Future<void> _saveExerciseOrder(BuildContext context, List<String>? ids) async {
+  final source = context.read<WorkoutProvider>().activeWorkout?.source;
+  if (source == null || source.planId.isEmpty) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final ok = await context.read<AuthProvider>().savePlanExerciseOrder(
+    source.planId,
+    source.subWorkoutLabel,
+    ids,
+  );
+  if (!ok) {
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'A ordem vale para o treino de hoje, mas não foi possível '
+          'guardá-la para os próximos.',
+        ),
+      ),
+    );
+  }
+}
+
 class _ExerciseCard extends StatelessWidget {
   final int exerciseIndex;
   final LoggedExercise exercise;
+
+  /// O exercício na biblioteca (vídeo e instruções), se existir.
+  final Exercise? libraryExercise;
 
   /// O exercício REALIZADO é unilateral (mostra "(cada lado)" na
   /// prescrição; o modelo da série não muda).
@@ -562,6 +759,7 @@ class _ExerciseCard extends StatelessWidget {
     super.key,
     required this.exerciseIndex,
     required this.exercise,
+    this.libraryExercise,
     this.isUnilateral = false,
     this.isTemplate = false,
     this.record,
@@ -570,6 +768,44 @@ class _ExerciseCard extends StatelessWidget {
     this.isBarbell = false,
     this.isTimed = false,
   });
+
+  /// Sobe/desce o exercício e guarda a ordem para os próximos treinos.
+  void _move(BuildContext context, {required bool up}) {
+    FocusScope.of(context).unfocus();
+    // O "Desfazer" de uma série usa a posição do exercício, que muda agora.
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    final provider = context.read<WorkoutProvider>();
+    provider.moveExercise(exerciseIndex, up: up);
+    _saveExerciseOrder(
+      context,
+      provider.isOrderChanged ? provider.planOrderNow : null,
+    );
+  }
+
+  /// "Como fazer": a ficha do exercício (vídeo e instruções) ou, se ela não
+  /// tem vídeo nem instruções, a busca no YouTube.
+  Future<void> _howTo(BuildContext context) async {
+    final e = libraryExercise;
+    if (e != null && (e.videoUrl.isNotEmpty || e.instructions.isNotEmpty)) {
+      // Por cima do treino (a rota da biblioteca trocaria de aba).
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ExerciseDetailScreen(exercise: e),
+        ),
+      );
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await launchUrl(
+      youtubeSearchUri(exercise.exerciseName),
+      mode: LaunchMode.externalApplication,
+    ).catchError((_) => false);
+    if (!ok) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Não foi possível abrir o YouTube.')),
+      );
+    }
+  }
 
   void _generateWarmup(BuildContext context) {
     // Fecha o teclado antes de mexer na lista: o campo em foco muda de
@@ -732,6 +968,34 @@ class _ExerciseCard extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.close, size: 20),
                   onPressed: () => provider.removeExercise(exerciseIndex),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                TextButton.icon(
+                  key: ValueKey('how-to-$exerciseIndex'),
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  onPressed: () => _howTo(context),
+                  icon: const Icon(Icons.play_circle_outline, size: 20),
+                  label: const Text('Como fazer'),
+                ),
+                const Spacer(),
+                IconButton(
+                  key: ValueKey('move-up-$exerciseIndex'),
+                  tooltip: 'Subir exercício',
+                  icon: const Icon(Icons.keyboard_arrow_up, size: 24),
+                  onPressed: provider.canMoveExercise(exerciseIndex, up: true)
+                      ? () => _move(context, up: true)
+                      : null,
+                ),
+                IconButton(
+                  key: ValueKey('move-down-$exerciseIndex'),
+                  tooltip: 'Descer exercício',
+                  icon: const Icon(Icons.keyboard_arrow_down, size: 24),
+                  onPressed: provider.canMoveExercise(exerciseIndex, up: false)
+                      ? () => _move(context, up: false)
+                      : null,
                 ),
               ],
             ),
@@ -1516,6 +1780,7 @@ void _showSavedSummary(
     records: records,
     history: history,
     onShare: () => openWorkoutShare(context, saved, records),
+    onPhoto: () => openWorkoutPhoto(context, saved),
     onOpenHistory: () => context.go(AppRoutes.progress),
   );
 }

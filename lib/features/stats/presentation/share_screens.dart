@@ -7,6 +7,7 @@ import 'package:newfitness/features/body_map/presentation/body_map_screen.dart';
 import 'package:newfitness/features/stats/presentation/monthly_report_share.dart';
 import 'package:newfitness/features/stats/logic/period_stats.dart';
 import 'package:newfitness/features/stats/presentation/share_card.dart';
+import 'package:newfitness/features/stats/presentation/workout_photo_screen.dart';
 import 'package:newfitness/features/workout/logic/workout_provider.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
@@ -59,7 +60,17 @@ class _WorkoutShareScreenState extends State<_WorkoutShareScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Compartilhar treino')),
+      appBar: AppBar(
+        title: const Text('Compartilhar treino'),
+        actions: [
+          IconButton(
+            key: const ValueKey('share-take-photo'),
+            tooltip: 'Tirar foto e postar',
+            icon: const Icon(Icons.photo_camera_outlined),
+            onPressed: () => openWorkoutPhoto(context, widget.workout),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),

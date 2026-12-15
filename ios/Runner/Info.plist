@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Usamos a câmera para tirar fotos de progresso corporal e de refeições, e para gravar vídeos de exercícios.</string>
+	<string>Usamos a câmera para tirar fotos de progresso corporal, de refeições e do treino, e para gravar vídeos de exercícios.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Usamos o microfone para gravar o áudio dos vídeos de exercícios.</string>
 	<key>NSHealthShareUsageDescription</key>

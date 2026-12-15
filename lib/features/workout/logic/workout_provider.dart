@@ -17,7 +17,9 @@ import 'package:newfitness/features/workout/logic/warmup.dart';
 import 'package:newfitness/shared/utils/one_rep_max.dart';
 import 'package:newfitness/shared/models/exercise.dart';
 import 'package:newfitness/shared/models/logged_exercise.dart';
+import 'package:newfitness/shared/models/plan_exercise_order.dart';
 import 'package:newfitness/shared/models/plan_set_adjustments.dart';
+import 'package:newfitness/shared/models/rest_adjustment.dart';
 import 'package:newfitness/shared/models/training_plan.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/models/workout_set.dart';
@@ -74,7 +76,30 @@ class WorkoutProvider extends ChangeNotifier {
            store ??
            (_prefsReady ? ActiveWorkoutStore(getIt<LocalPrefs>()) : null),
        restTimer = restTimer ?? _defaultRestTimer(),
-       _keepScreenOn = keepScreenOn ?? _defaultKeepScreenOn;
+       _keepScreenOn = keepScreenOn ?? _defaultKeepScreenOn {
+    this.restTimer.onAdjusted = _recordRest;
+  }
+
+  /// Soma no treino o descanso que o aluno aumentou, diminuiu ou pulou.
+  void _recordRest(RestOutcome outcome) {
+    final list = _activeWorkout?.restAdjustments;
+    final exercise = outcome.tag;
+    if (list == null || exercise is! LoggedExercise) return;
+    final i = list.indexWhere((r) => r.exerciseId == exercise.exerciseId);
+    final current = i >= 0
+        ? list[i]
+        : RestAdjustment(
+            exerciseId: exercise.exerciseId,
+            exerciseName: exercise.exerciseName,
+            plannedSeconds: outcome.plannedSeconds,
+          );
+    final next = current.plus(
+      delta: outcome.delta,
+      skippedWith: outcome.skippedWith,
+    );
+    i >= 0 ? list[i] = next : list.add(next);
+    _changed();
+  }
 
   /// Relógio (trocável nos testes).
   final DateTime Function() _now;
@@ -219,13 +244,19 @@ class WorkoutProvider extends ChangeNotifier {
   /// [adjustments]: séries que o aluno decidiu manter num treino anterior
   /// (ver [PlanSetAdjustments]) — mudam só a QUANTIDADE de séries; a
   /// prescrição copiada continua a do plano.
+  ///
+  /// [order]: ordem dos exercícios que o aluno escolheu (ver
+  /// [moveExercise]); sem ela, vale a do plano.
   void startFromPlan(
     String userId,
     TrainingPlan plan,
     int subWorkoutIndex, {
     PlanSetAdjustments adjustments = PlanSetAdjustments.empty,
+    PlanExerciseOrder order = PlanExerciseOrder.empty,
   }) {
     final subWorkout = plan.workouts[subWorkoutIndex];
+    // Bi-set/tri-set: os exercícios do mesmo grupo ficam juntos.
+    final teacherOrder = groupSupersets(subWorkout.exercises);
     startWorkout(
       userId,
       name: '${plan.title} · ${subWorkout.label}',
@@ -233,10 +264,12 @@ class WorkoutProvider extends ChangeNotifier {
         planId: plan.id,
         planTitle: plan.title,
         subWorkoutLabel: subWorkout.label,
+        planOrder: [for (final e in teacherOrder) e.exerciseId],
       ),
     );
-    // Bi-set/tri-set: os exercícios do mesmo grupo ficam juntos.
-    for (final planExercise in groupSupersets(subWorkout.exercises)) {
+    for (final planExercise in groupSupersets(
+      order.apply(plan.id, subWorkout.label, teacherOrder, (e) => e.exerciseId),
+    )) {
       _activeWorkout!.exercises.add(
         LoggedExercise(
           exerciseId: planExercise.exerciseId,
@@ -262,11 +295,13 @@ class WorkoutProvider extends ChangeNotifier {
     WorkoutTemplate template,
     int subWorkoutIndex, {
     PlanSetAdjustments adjustments = PlanSetAdjustments.empty,
+    PlanExerciseOrder order = PlanExerciseOrder.empty,
   }) => startFromPlan(
     userId,
     template.toPlan(userId),
     subWorkoutIndex,
     adjustments: adjustments,
+    order: order,
   );
 
   /// Começa de novo um treino do histórico: mesmos exercícios e quantidade
@@ -417,7 +452,10 @@ class WorkoutProvider extends ChangeNotifier {
     // exercício do grupo.
     if (justCompleted) {
       final rest = restSecondsAfter(exerciseIndex, set);
-      if (rest > 0) restTimer.onSetCompleted(rest);
+      // Descanso de aquecimento não entra no relatório do personal.
+      if (rest > 0) {
+        restTimer.onSetCompleted(rest, tag: set.isWarmup ? null : exercise);
+      }
     }
     _changed();
     if (!justCompleted) return const [];
@@ -546,13 +584,100 @@ class WorkoutProvider extends ChangeNotifier {
   }
 
   /// Atalho para [RestTimerController.skip].
-  void skipRest() => restTimer.skip();
+  void skipRest() => restTimer.skip(byUser: true);
 
   @override
   void dispose() {
     _setScreenOn(false);
     restTimer.dispose();
     super.dispose();
+  }
+
+  /// Posições [início, fim) do bloco de [index]: o bi-set/tri-set inteiro,
+  /// ou só o próprio exercício.
+  (int, int) _blockOf(int index) {
+    final group = supersetGroupOf(index);
+    var start = index;
+    var end = index + 1;
+    if (group != null) {
+      while (start > 0 && supersetGroupOf(start - 1) == group) {
+        start--;
+      }
+      while (end < _activeWorkout!.exercises.length &&
+          supersetGroupOf(end) == group) {
+        end++;
+      }
+    }
+    return (start, end);
+  }
+
+  /// Dá para subir/descer o exercício?
+  bool canMoveExercise(int index, {required bool up}) {
+    final length = _activeWorkout?.exercises.length ?? 0;
+    if (index < 0 || index >= length) return false;
+    final (start, end) = _blockOf(index);
+    return up ? start > 0 : end < length;
+  }
+
+  /// Sobe ou desce o exercício uma posição, com tudo o que é dele (séries,
+  /// carga, descanso). Bi-set/tri-set anda junto.
+  void moveExercise(int index, {required bool up}) {
+    if (!canMoveExercise(index, up: up)) return;
+    final exercises = _activeWorkout!.exercises;
+    final (start, end) = _blockOf(index);
+    if (up) {
+      final (target, _) = _blockOf(start - 1);
+      final block = exercises.sublist(start, end);
+      exercises
+        ..removeRange(start, end)
+        ..insertAll(target, block);
+    } else {
+      final (_, nextEnd) = _blockOf(end);
+      final next = exercises.sublist(end, nextEnd);
+      exercises
+        ..removeRange(end, nextEnd)
+        ..insertAll(start, next);
+    }
+    _changed();
+  }
+
+  /// Ordem atual dos exercícios do plano, para guardar (os que o aluno
+  /// acrescentou na mão ficam de fora).
+  List<String> get planOrderNow => [
+    for (final e in _activeWorkout?.exercises ?? const <LoggedExercise>[])
+      ?e.prescription?.exerciseId,
+  ];
+
+  /// Os exercícios do plano estão fora da ordem do professor?
+  bool get isOrderChanged {
+    final teacher = _activeWorkout?.source?.planOrder;
+    if (teacher == null) return false;
+    final now = planOrderNow;
+    return !listEquals(now, applyExerciseOrder(now, teacher, (id) => id));
+  }
+
+  /// Volta à ordem do professor; os exercícios acrescentados na mão vão
+  /// para o fim.
+  void restoreTeacherOrder() {
+    final workout = _activeWorkout;
+    final teacher = workout?.source?.planOrder;
+    if (workout == null || teacher == null) return;
+    final fromPlan = applyExerciseOrder(
+      [
+        for (final e in workout.exercises)
+          if (e.prescription != null) e,
+      ],
+      teacher,
+      (e) => e.prescription!.exerciseId,
+    );
+    final extra = [
+      for (final e in workout.exercises)
+        if (e.prescription == null) e,
+    ];
+    workout.exercises
+      ..clear()
+      ..addAll([...fromPlan, ...extra]);
+    _changed();
   }
 
   void removeExercise(int exerciseIndex) {
@@ -640,6 +765,8 @@ class WorkoutProvider extends ChangeNotifier {
       return WorkoutFinishResult.endedWithoutSets;
     }
     _saving = true;
+    // O descanso que ainda está contando também entra no relatório.
+    restTimer.reportAdjustment();
     notifyListeners();
     try {
       // Duração até a última série concluída (+ descanso), não até agora:
@@ -661,6 +788,7 @@ class WorkoutProvider extends ChangeNotifier {
         exercises: realized,
         durationSeconds: duration,
         source: _activeWorkout!.source,
+        restAdjustments: [..._activeWorkout!.restAdjustments],
       );
       // Sem internet o treino fica no celular e sobe quando a conexão voltar.
       _lastSavedOffline = !await waitOrQueue(

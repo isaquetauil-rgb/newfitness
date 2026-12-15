@@ -13,6 +13,7 @@ import 'package:newfitness/features/workout/presentation/workout_templates_scree
 import 'package:newfitness/shared/models/exercise.dart';
 import 'package:newfitness/shared/models/plan_template.dart';
 import 'package:newfitness/shared/utils/format.dart';
+import 'package:newfitness/shared/utils/weekdays.dart';
 import 'package:newfitness/shared/models/training_plan.dart';
 import 'package:newfitness/shared/models/workout_templates.dart';
 
@@ -43,12 +44,16 @@ class _SubWorkoutDraft {
   final TextEditingController labelCtrl;
   final List<PlanExercise> exercises = [];
 
+  /// Dias escolhidos; `null` = não mexeu (vale o dia escrito no nome).
+  List<int>? weekdays;
+
   /// Clona um sub-treino já salvo (de um modelo ou plano existente) — as
   /// listas de exercícios são copiadas, não compartilhadas, pra editar o
   /// rascunho não alterar o modelo original.
   factory _SubWorkoutDraft.from(TrainingSubWorkout source) {
     final draft = _SubWorkoutDraft(source.label);
     draft.exercises.addAll(source.exercises);
+    draft.weekdays = source.weekdays;
     return draft;
   }
 
@@ -298,6 +303,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   ? 'Treino'
                   : d.labelCtrl.text.trim(),
               exercises: d.exercises,
+              weekdays: d.weekdays,
             ),
       ],
       createdAt: DateTime.now(),
@@ -342,6 +348,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
                   ? 'Treino'
                   : d.labelCtrl.text.trim(),
               exercises: d.exercises,
+              weekdays: d.weekdays,
             ),
       ],
       createdAt: _existing?.createdAt ?? DateTime.now(),
@@ -432,6 +439,12 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
               onAddExercise: () => _addExercise(i),
               onRemoveExercise: (j) =>
                   setState(() => _subWorkouts[i].exercises.removeAt(j)),
+              onMoveExercise: (j, delta) => setState(() {
+                final list = _subWorkouts[i].exercises;
+                list.insert(j + delta, list.removeAt(j));
+              }),
+              onWeekdays: (days) =>
+                  setState(() => _subWorkouts[i].weekdays = days),
               onSwapExercise: (j) => _swapExercise(i, j),
               onEditExercise: (j) => _editExercise(i, j),
               onRemove: () => _removeSubWorkout(i),
@@ -467,6 +480,8 @@ class _SubWorkoutEditor extends StatelessWidget {
     required this.canRemove,
     required this.onAddExercise,
     required this.onRemoveExercise,
+    required this.onMoveExercise,
+    required this.onWeekdays,
     required this.onSwapExercise,
     required this.onEditExercise,
     required this.onRemove,
@@ -476,6 +491,8 @@ class _SubWorkoutEditor extends StatelessWidget {
   final bool canRemove;
   final VoidCallback onAddExercise;
   final ValueChanged<int> onRemoveExercise;
+  final void Function(int index, int delta) onMoveExercise;
+  final ValueChanged<List<int>> onWeekdays;
   final ValueChanged<int> onSwapExercise;
   final ValueChanged<int> onEditExercise;
   final VoidCallback onRemove;
@@ -509,6 +526,30 @@ class _SubWorkoutEditor extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
+            // Sem escolha, acompanha o dia escrito no nome enquanto digita.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: draft.labelCtrl,
+              builder: (context, value, _) {
+                final days = draft.weekdays ?? weekdaysFromLabel(value.text);
+                return Wrap(
+                  spacing: 4,
+                  children: [
+                    for (var d = 1; d <= 7; d++)
+                      FilterChip(
+                        label: Text(weekdayShortNames[d - 1]),
+                        visualDensity: VisualDensity.compact,
+                        showCheckmark: false,
+                        selected: days.contains(d),
+                        onSelected: (on) => onWeekdays([
+                          for (var x = 1; x <= 7; x++)
+                            if (x == d ? on : days.contains(x)) x,
+                        ]),
+                      ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 4),
             if (draft.exercises.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -521,6 +562,38 @@ class _SubWorkoutEditor extends StatelessWidget {
               for (int i = 0; i < draft.exercises.length; i++)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  horizontalTitleGap: 4,
+                  leading: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      InkWell(
+                        key: ValueKey('plan-up-$i'),
+                        onTap: i == 0 ? null : () => onMoveExercise(i, -1),
+                        child: Icon(
+                          Icons.keyboard_arrow_up,
+                          size: 26,
+                          semanticLabel: 'Subir exercício',
+                          color: i == 0
+                              ? Theme.of(context).disabledColor
+                              : null,
+                        ),
+                      ),
+                      InkWell(
+                        key: ValueKey('plan-down-$i'),
+                        onTap: i == draft.exercises.length - 1
+                            ? null
+                            : () => onMoveExercise(i, 1),
+                        child: Icon(
+                          Icons.keyboard_arrow_down,
+                          size: 26,
+                          semanticLabel: 'Descer exercício',
+                          color: i == draft.exercises.length - 1
+                              ? Theme.of(context).disabledColor
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
                   title: Text(draft.exercises[i].exerciseName),
                   subtitle: Text(_exerciseSummary(draft.exercises[i])),
                   onTap: () => onEditExercise(i),

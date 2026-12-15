@@ -9,10 +9,12 @@ import 'package:newfitness/shared/services/firestore_service.dart';
 
 /// Envia um modelo de treino como plano novo para vários alunos de uma vez.
 /// Não mexe nos planos que o aluno já tem: cria um a mais.
+/// [excludeStudentUid]: aluno de quem o plano está sendo copiado.
 Future<void> showBulkPlanSheet(
   BuildContext context, {
   required PlanTemplate template,
   required String instructorUid,
+  String? excludeStudentUid,
   Stream<List<Map<String, dynamic>>>? students,
 }) {
   final stream =
@@ -26,6 +28,7 @@ Future<void> showBulkPlanSheet(
       child: _BulkPlanSheet(
         template: template,
         instructorUid: instructorUid,
+        excludeStudentUid: excludeStudentUid,
         students: stream,
         messenger: ScaffoldMessenger.of(context),
       ),
@@ -37,12 +40,14 @@ class _BulkPlanSheet extends StatefulWidget {
   const _BulkPlanSheet({
     required this.template,
     required this.instructorUid,
+    this.excludeStudentUid,
     required this.students,
     required this.messenger,
   });
 
   final PlanTemplate template;
   final String instructorUid;
+  final String? excludeStudentUid;
   final Stream<List<Map<String, dynamic>>> students;
   final ScaffoldMessengerState messenger;
 
@@ -105,7 +110,10 @@ class _BulkPlanSheetState extends State<_BulkPlanSheet> {
                 child: Center(child: CircularProgressIndicator()),
               );
             }
-            final students = snapshot.data!;
+            final students = [
+              for (final s in snapshot.data!)
+                if (s['uid'] != widget.excludeStudentUid) s,
+            ];
             final names = {
               for (final s in students)
                 s['uid'] as String: (s['name'] as String?)?.trim() ?? '',
@@ -122,7 +130,7 @@ class _BulkPlanSheetState extends State<_BulkPlanSheet> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Cada aluno marcado ganha um plano novo igual ao modelo. '
+                  'Cada aluno marcado ganha um plano novo igual a este. '
                   'Os planos que ele já tem continuam como estão.',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -130,10 +138,12 @@ class _BulkPlanSheetState extends State<_BulkPlanSheet> {
                 ),
                 const SizedBox(height: 8),
                 if (students.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
                     child: Text(
-                      'Você ainda não tem alunos vinculados.',
+                      widget.excludeStudentUid == null
+                          ? 'Você ainda não tem alunos vinculados.'
+                          : 'Você ainda não tem outros alunos vinculados.',
                       textAlign: TextAlign.center,
                     ),
                   )

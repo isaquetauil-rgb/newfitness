@@ -51,6 +51,23 @@ class SilentRestAlerts implements RestAlerts {
   void vibrate() {}
 }
 
+/// Um descanso que o aluno mexeu: [tag] é quem começou (o exercício),
+/// [delta] os segundos a mais/a menos e [skippedWith] quantos faltavam ao
+/// tocar em Pular (`null` = não pulou).
+class RestOutcome {
+  const RestOutcome({
+    required this.tag,
+    required this.plannedSeconds,
+    required this.delta,
+    this.skippedWith,
+  });
+
+  final Object tag;
+  final int plannedSeconds;
+  final int delta;
+  final int? skippedWith;
+}
+
 /// Cronômetro de descanso entre séries.
 ///
 /// Guarda o HORÁRIO DE FIM, e não um contador: o tempo restante é sempre
@@ -75,6 +92,29 @@ class RestTimerController extends ChangeNotifier {
   int _totalSeconds = 0;
   int? _pausedRemaining;
   Timer? _endTimer;
+
+  /// Chamado ao fim de um descanso com `tag` que o aluno ajustou ou pulou.
+  void Function(RestOutcome outcome)? onAdjusted;
+  Object? _tag;
+  int _planned = 0;
+  int _delta = 0;
+
+  /// Entrega o que o aluno mexeu no descanso atual (uma vez só).
+  void reportAdjustment({int? skippedWith}) {
+    final tag = _tag;
+    final delta = _delta;
+    _tag = null;
+    _delta = 0;
+    if (tag == null || (delta == 0 && skippedWith == null)) return;
+    onAdjusted?.call(
+      RestOutcome(
+        tag: tag,
+        plannedSeconds: _planned,
+        delta: delta,
+        skippedWith: skippedWith,
+      ),
+    );
+  }
 
   /// Tolerância para vibrar ao detectar o fim atrasado (app voltou do
   /// segundo plano bem depois do fim: aí a notificação já avisou).
@@ -110,13 +150,17 @@ class RestTimerController extends ChangeNotifier {
 
   /// Série marcada como feita: começa o descanso se o início automático
   /// estiver ligado.
-  void onSetCompleted(int restSeconds) {
-    if (_settings.autoStart) start(restSeconds);
+  void onSetCompleted(int restSeconds, {Object? tag}) {
+    if (_settings.autoStart) start(restSeconds, tag: tag);
   }
 
-  /// Começa (ou recomeça) um descanso de [seconds].
-  void start(int seconds) {
+  /// Começa (ou recomeça) um descanso de [seconds]. Com [tag], o que o
+  /// aluno mexer é avisado em [onAdjusted].
+  void start(int seconds, {Object? tag}) {
     if (seconds <= 0) return;
+    reportAdjustment();
+    _tag = tag;
+    _planned = seconds;
     _pausedRemaining = null;
     _totalSeconds = seconds;
     _setEnd(_now().add(Duration(seconds: seconds)));
@@ -126,6 +170,10 @@ class RestTimerController extends ChangeNotifier {
   /// Soma (ou tira, se negativo) segundos do descanso em andamento. Se o
   /// tempo acabar com o ajuste, o descanso termina sem alarme.
   void adjust(int deltaSeconds) {
+    if (!isActive) return;
+    // Não dá para tirar mais do que falta.
+    final left = remainingSeconds;
+    _delta += deltaSeconds < -left ? -left : deltaSeconds;
     final paused = _pausedRemaining;
     if (paused != null) {
       final next = paused + deltaSeconds;
@@ -162,8 +210,10 @@ class RestTimerController extends ChangeNotifier {
   }
 
   /// Encerra sem alarme (Pular, cancelar ou finalizar o treino).
-  void skip() {
+  /// [byUser]: o aluno tocou em Pular (conta no relatório).
+  void skip({bool byUser = false}) {
     if (!isActive) return;
+    reportAdjustment(skippedWith: byUser ? remainingSeconds : null);
     _pausedRemaining = null;
     _clearEnd();
     notifyListeners();
@@ -181,6 +231,7 @@ class RestTimerController extends ChangeNotifier {
   }
 
   void _finish({bool late = false}) {
+    reportAdjustment();
     _endTimer?.cancel();
     _endTimer = null;
     _endsAt = null;
