@@ -112,7 +112,9 @@ class WorkoutSummaryDialog extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      car == null ? 'de peso movido' : 'movidos · $car 🚗',
+                      car == null
+                          ? 'de peso movido'
+                          : 'movidos · $car ${carPhraseEmoji(volume)}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: Colors.white),
                     ),

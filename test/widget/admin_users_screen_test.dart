@@ -74,7 +74,7 @@ void main() {
         .thenAnswer((_) => pending.future);
 
     await pumpScreen(tester, [ana]);
-    await chooseRole(tester, 'Instrutor');
+    await chooseRole(tester, 'Personal');
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     verify(
@@ -95,8 +95,8 @@ void main() {
     ]);
     await tester.pumpAndSettle();
 
-    expect(find.text('Ana agora é Instrutor.'), findsOneWidget);
-    expect(find.text('ana@x.com · Instrutor'), findsOneWidget);
+    expect(find.text('Ana agora é Personal.'), findsOneWidget);
+    expect(find.text('ana@x.com · Personal'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
@@ -146,7 +146,7 @@ void main() {
           functionsClient.call('setUserRole', {'uid': 'p1', 'role': 'student'}),
     ).called(1);
     expect(
-      find.text('Prof agora é Aluno · 2 aluno(s) desvinculado(s).'),
+      find.text('Prof agora é Aluno · 2 alunos desvinculados.'),
       findsOneWidget,
     );
   });

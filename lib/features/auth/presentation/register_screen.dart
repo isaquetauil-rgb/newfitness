@@ -100,14 +100,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _instructorCodeCtrl,
                     textCapitalization: TextCapitalization.characters,
                     decoration: const InputDecoration(
-                      labelText: 'Código do instrutor (opcional)',
+                      labelText: 'Código do personal (opcional)',
                       hintText: 'ex: JOAO4F',
                       prefixIcon: Icon(Icons.qr_code),
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Se seu instrutor te passou um código, insira aqui para já '
+                    'Se seu personal te passou um código, insira aqui para já '
                     'ficar vinculado. Se não tiver, pode deixar em branco e '
                     'vincular depois no seu perfil.',
                     style: TextStyle(fontSize: 12, color: context.mutedColor),

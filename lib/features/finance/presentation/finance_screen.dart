@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/core/di/injector.dart';
+import 'package:newfitness/core/error/app_exception.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/finance/logic/finance_provider.dart';
 import 'package:newfitness/features/finance/logic/subscription_labels.dart';
@@ -58,8 +59,9 @@ class _StudentFinanceView extends StatelessWidget {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
     } catch (e) {
+      final detail = e is AppException ? ' ${e.message}' : '';
       messenger.showSnackBar(
-        SnackBar(content: Text('Não foi possível iniciar o pagamento: $e')),
+        SnackBar(content: Text('Não foi possível iniciar o pagamento.$detail')),
       );
     }
   }

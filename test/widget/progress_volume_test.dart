@@ -39,6 +39,10 @@ void main() {
     expect(carPhrase(4818), 'quase 5 carros');
     expect(carPhrase(6049), '6 carros');
     expect(carPhrase(2162), 'mais de 2 carros');
+    // Emoji combina com a comparação: moto não é carro.
+    expect(carPhrase(440), '3 motos');
+    expect(carPhraseEmoji(440), '🏍️');
+    expect(carPhraseEmoji(4818), '🚗');
     expect(carPhrase(950), '1 carro');
     expect(carPhrase(300), '2 motos');
     expect(roundForDisplay(4818), 4800);

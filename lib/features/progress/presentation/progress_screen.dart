@@ -278,7 +278,7 @@ class _SummaryRow extends StatelessWidget {
               if (phrase != null) ...[
                 const SizedBox(height: 6),
                 Text(
-                  '🚗  $phrase',
+                  '${carPhraseEmoji(average)}  $phrase',
                   key: const Key('volume-comparison'),
                   style: TextStyle(
                     color: onCard,

@@ -102,6 +102,14 @@ String? carPhrase(double volumeKg) {
   return 'mais de ${cars(n.floor())}';
 }
 
+/// Emoji que combina com [carPhrase]: carro a partir de meia tonelada; abaixo
+/// disso, o do objeto da comparação (moto, piano...). Antes era sempre 🚗,
+/// mesmo em "3 motos".
+String carPhraseEmoji(double volumeKg) {
+  if (volumeKg / 1000 >= 0.5) return '🚗';
+  return VolumeComparison.pick(volumeKg)?.emoji ?? '🚗';
+}
+
 /// Arredonda para mostrar "≈ 4.800 kg": centena acima de mil, dezena abaixo.
 double roundForDisplay(double kg) =>
     kg >= 1000 ? (kg / 100).round() * 100.0 : (kg / 10).round() * 10.0;

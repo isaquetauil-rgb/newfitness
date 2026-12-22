@@ -376,7 +376,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                       child: ListTile(
                         title: Text(plan.title),
                         subtitle: Text(
-                          '${plan.workouts.length} sub-treino(s) · '
+                          '${countOf(plan.workouts.length, 'treino', 'treinos')} · '
                           'toque para editar',
                         ),
                         onTap: () =>

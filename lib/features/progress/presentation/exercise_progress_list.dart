@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:newfitness/shared/utils/format.dart';
 import 'package:provider/provider.dart';
 
 import 'package:newfitness/app/theme/muted_color.dart';
@@ -99,7 +100,7 @@ class _ProgressRecordTile extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${record.totalSessions} treino(s)',
+                  countOf(record.totalSessions, 'treino', 'treinos'),
                   style: TextStyle(fontSize: 12, color: context.mutedColor),
                 ),
               ],

@@ -143,7 +143,7 @@ void main() {
       );
       expect(find.byKey(const ValueKey('instructor-linked')), findsOneWidget);
       expect(find.text('Treino Hipertrofia'), findsOneWidget);
-      expect(find.text('2 treino(s) · desde 02/11/2026'), findsOneWidget);
+      expect(find.text('2 treinos · desde 02/11/2026'), findsOneWidget);
     });
 
     testWidgets('personal: alunos vinculados', (tester) async {

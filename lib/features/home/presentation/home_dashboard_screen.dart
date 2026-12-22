@@ -56,7 +56,11 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   Widget build(BuildContext context) {
     // Refaz a tela ao voltar para esta aba: saudação e datas do momento.
     TickerMode.valuesOf(context);
-    final profile = context.watch<AuthProvider>().profile;
+    final auth = context.watch<AuthProvider>();
+    final profile = auth.profile;
+    // Até o perfil chegar não dá para saber se é aluno ou profissional:
+    // espera, em vez de mostrar a tela de aluno ao personal.
+    final waitingProfile = profile == null && auth.isLoadingProfile;
     final isProfessional =
         profile?.role == UserRole.instructor ||
         profile?.role == UserRole.nutritionist;
@@ -70,7 +74,12 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
         icon: Icons.fitness_center,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
-          child: isProfessional
+          child: waitingProfile
+              ? const Center(
+                  key: ValueKey('home-loading-profile'),
+                  child: CircularProgressIndicator(),
+                )
+              : isProfessional
               ? ProfessionalHome(
                   key: ValueKey('pro-${profile?.uid}'),
                   profile: profile!,
@@ -504,7 +513,7 @@ class _WeekCard extends StatelessWidget {
                 streak >= 2
                     ? '🔥 $streak semanas seguidas na meta · '
                           '${formatKg(week.volumeThisWeek)} nesta semana'
-                    : '${week.workoutsThisWeek} treino(s) · '
+                    : '${countOf(week.workoutsThisWeek, 'treino', 'treinos')} · '
                           '${formatKg(week.volumeThisWeek)} nesta semana',
                 style: TextStyle(color: colors.onSurfaceVariant),
               ),
@@ -578,7 +587,7 @@ class _LastWorkoutCard extends StatelessWidget {
         title: Text(workout.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           'Último treino · ${DateFormat('dd/MM').format(workout.date)} · '
-          '${workout.totalSets} série(s)',
+          '${countOf(workout.totalSets, 'série', 'séries')}',
         ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.go(AppRoutes.progress),
@@ -767,7 +776,9 @@ class _RemindersCard extends StatelessWidget {
           size: 32,
         ),
         title: Text(
-          count == 0 ? 'Nenhum lembrete ativo' : '$count lembrete(s) ativo(s)',
+          count == 0
+              ? 'Nenhum lembrete ativo'
+              : (count == 1 ? '1 lembrete ativo' : '$count lembretes ativos'),
         ),
         subtitle: const Text('Água e suplementos do dia.'),
         trailing: const Icon(Icons.chevron_right),

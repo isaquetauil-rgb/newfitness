@@ -51,8 +51,8 @@ class _NutritionistDashboardScreenState
 
   Future<Map<String, StudentActivity?>> _loadActivity(List<String> uids) =>
       loadStudentsActivity(uids, (uid) async {
-        final meals = await _db.watchMealPhotos(uid).first;
-        final plans = await _db.watchNutritionPlans(uid).first;
+        final meals = await _db.fetchMealPhotos(uid);
+        final plans = await _db.fetchNutritionPlans(uid);
         return ([for (final m in meals) m.date], plans.isNotEmpty);
       }, _now);
 

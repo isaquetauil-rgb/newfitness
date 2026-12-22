@@ -47,6 +47,12 @@ String lastTimeMessage(LastTimeComparison? c) {
   }
   final p = c.percent;
   if (p >= 1) return 'Você moveu $p% a mais que na última vez. Evoluindo! 📈';
+  // Queda grande quase sempre é treino mais curto (menos séries), não
+  // fraqueza: "um pouco menos (80%)" soava errado e desanimava.
+  if (p <= -30) {
+    return 'Hoje foi mais curto que da última vez. Tudo bem: '
+        'constância vale mais que um dia.';
+  }
   if (p <= -1) {
     return 'Um pouco menos que da última vez (${-p}%). Tudo bem: '
         'constância vale mais que um dia.';

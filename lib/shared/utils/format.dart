@@ -63,3 +63,7 @@ String formatAxisKg(double kg) {
   if (abs < 1000000) return '${formatKgNumber((kg / 100).round() / 10)} mil';
   return '${formatKgNumber((kg / 100000).round() / 10)} mi';
 }
+
+/// "1 treino", "2 treinos": número com a palavra no singular ou plural, em
+/// vez de "treino(s)".
+String countOf(int n, String one, String many) => '$n ${n == 1 ? one : many}';

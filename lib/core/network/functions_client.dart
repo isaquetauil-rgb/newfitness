@@ -105,8 +105,18 @@ class FunctionsClient {
           stackTrace: stack,
         );
       default:
+        // As Functions mandam frases prontas em português. Quando a resposta
+        // vem do próprio Firebase ("NOT_FOUND", "INTERNAL", em inglês, ex.:
+        // função ainda não publicada), mostra uma frase em português.
+        final serverMessage = e.message?.trim() ?? '';
+        final raw =
+            serverMessage.isEmpty ||
+            RegExp(r'^[A-Z_ ]+$').hasMatch(serverMessage) ||
+            serverMessage.toLowerCase() == e.code;
         return UnknownException(
-          e.message ?? 'Erro ao chamar "$name".',
+          raw
+              ? 'Este recurso ainda não está disponível. Tente mais tarde.'
+              : serverMessage,
           cause: e,
           stackTrace: stack,
         );

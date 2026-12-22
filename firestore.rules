@@ -97,7 +97,18 @@ service cloud.firestore {
           get(/databases/$(database)/documents/users/$(userId)).data.instructorId == request.auth.uid ||
           isAdmin()
         );
-        allow write: if request.auth != null && request.auth.uid == userId;
+        // O dono grava o próprio treino, mas não escreve nem altera o
+        // comentário do personal (`coachComment`): antes dava para forjar um
+        // "comentário do personal". Pode ficar sem ele (regravar o treino
+        // com uma cópia antiga), o que não engana ninguém.
+        allow create: if request.auth != null && request.auth.uid == userId &&
+          !('coachComment' in request.resource.data);
+        allow update: if request.auth != null && request.auth.uid == userId &&
+          (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['coachComment']) ||
+            !('coachComment' in request.resource.data)
+          );
+        allow delete: if request.auth != null && request.auth.uid == userId;
         // O personal vinculado pode comentar o treino: só o campo
         // `coachComment` muda ({text 1..500, authorName, at}) ou é apagado.
         allow update: if request.auth != null &&

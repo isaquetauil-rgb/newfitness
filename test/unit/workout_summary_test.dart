@@ -51,6 +51,15 @@ void main() {
       ]);
       expect(lastTimeMessage(c), contains('20%'));
     });
+
+    test('bem menos peso: fala em treino mais curto, sem porcentagem', () {
+      final saved = _w('n', 'Segunda', today, 200);
+      final c = compareWithLastTime(saved, [
+        _w('b', 'Segunda', today.subtract(const Duration(days: 7)), 1000),
+      ]);
+      expect(lastTimeMessage(c), contains('mais curto'));
+      expect(lastTimeMessage(c), isNot(contains('%')));
+    });
   });
 
   test('workoutsThisWeek conta de segunda a domingo', () {

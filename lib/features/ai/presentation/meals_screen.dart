@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:newfitness/app/widgets/meal_thumbnail.dart';
 
 import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/friendly_widgets.dart';
@@ -189,15 +190,7 @@ class _MealCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.network(
-                meal.imageUrl,
-                width: 80,
-                height: 80,
-                fit: BoxFit.cover,
-              ),
-            ),
+            MealThumbnail(url: meal.imageUrl, size: 80),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

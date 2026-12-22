@@ -37,8 +37,8 @@ void main() {
         {'uid': 'bia', 'name': 'Bia Lima', 'email': 'bia@x.com'},
       ]),
     );
-    when(() => db.watchMealPhotos('ana')).thenAnswer(
-      (_) => Stream.value([
+    when(() => db.fetchMealPhotos('ana')).thenAnswer(
+      (_) => Future.value([
         MealPhoto(
           id: 'm1',
           userId: 'ana',
@@ -48,8 +48,8 @@ void main() {
         ),
       ]),
     );
-    when(() => db.watchNutritionPlans('ana')).thenAnswer(
-      (_) => Stream.value([
+    when(() => db.fetchNutritionPlans('ana')).thenAnswer(
+      (_) => Future.value([
         NutritionPlan(
           id: 'p',
           studentUid: 'ana',
@@ -59,10 +59,10 @@ void main() {
         ),
       ]),
     );
-    when(() => db.watchMealPhotos('bia'))
-        .thenAnswer((_) => Stream.value(const []));
-    when(() => db.watchNutritionPlans('bia'))
-        .thenAnswer((_) => Stream.value(const []));
+    when(() => db.fetchMealPhotos('bia'))
+        .thenAnswer((_) => Future.value(const []));
+    when(() => db.fetchNutritionPlans('bia'))
+        .thenAnswer((_) => Future.value(const []));
   });
 
   Future<void> pump(WidgetTester tester) async {

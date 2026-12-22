@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:newfitness/features/workout/presentation/rest_notice_prompt.dart';
 import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/rename_dialog.dart';
 
@@ -287,7 +288,7 @@ class _StartWorkoutBodyState extends State<_StartWorkoutBody> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Plano do seu instrutor',
+                  'Plano do seu personal',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
@@ -473,6 +474,15 @@ class _ActiveWorkoutBody extends StatefulWidget {
 }
 
 class _ActiveWorkoutBodyState extends State<_ActiveWorkoutBody> {
+  @override
+  void initState() {
+    super.initState();
+    // Antes da primeira série: explica e pede a permissão dos avisos.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) askRestNoticePermission(context);
+    });
+  }
+
   // Biblioteca privada do instrutor (a própria, se instrutor; a do
   // instrutor vinculado, se aluno) — só para saber se um exercício é
   // unilateral e mostrar "(cada lado)" na prescrição.
@@ -1686,6 +1696,41 @@ Future<void> finishActiveWorkout(BuildContext context) async {
     if (discard != true) return;
     await provider.finishWorkout();
     return;
+  }
+
+  // Séries sugeridas e não marcadas não entram no histórico: avisa, para o
+  // personal não receber um treino quase vazio por esquecimento.
+  final unmarked = WorkoutProvider.unmarkedSuggestedSets(exercises);
+  if (unmarked > 0) {
+    final save = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        key: const Key('unmarked-sets-dialog'),
+        title: Text(
+          unmarked == 1
+              ? '1 série não foi marcada'
+              : '$unmarked séries não foram marcadas',
+        ),
+        content: Text(
+          '${unmarked == 1 ? 'Ela não vai' : 'Elas não vão'} para o '
+          'histórico nem para o seu personal. Se você fez, volte e toque no '
+          'quadradinho de cada série.',
+        ),
+        actions: [
+          TextButton(
+            key: const Key('unmarked-save-anyway'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Salvar só as marcadas'),
+          ),
+          FilledButton(
+            key: const Key('unmarked-back'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Voltar ao treino'),
+          ),
+        ],
+      ),
+    );
+    if (save != true || !context.mounted) return;
   }
 
   // Biblioteca (com arquivados) para gravar o retrato dos músculos. Se não

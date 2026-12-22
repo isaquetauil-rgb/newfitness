@@ -51,6 +51,13 @@ class LocalPrefs {
 
   /// O PAR-Q já abriu sozinho neste aparelho (o onboarding não insiste;
   /// depois disso, só o cartão da tela inicial lembra).
+  static const _restNoticeAskedKey = 'rest_notice_asked';
+
+  /// Já explicou e pediu a permissão dos avisos de descanso (uma vez só).
+  bool get restNoticeAsked => _prefs.getBool(_restNoticeAskedKey) ?? false;
+  Future<void> setRestNoticeAsked() =>
+      _prefs.setBool(_restNoticeAskedKey, true);
+
   static const _parqPromptedKey = 'parq_prompted';
   bool get parqPrompted => _prefs.getBool(_parqPromptedKey) ?? false;
   Future<void> setParqPrompted() => _prefs.setBool(_parqPromptedKey, true);

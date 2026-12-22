@@ -860,6 +860,14 @@ class WorkoutProvider extends ChangeNotifier {
       !s.completed &&
       (s.suggested || (s.reps == 0 && s.weightKg == 0 && s.seconds == 0));
 
+  /// Séries que vieram preenchidas pela sugestão e não foram marcadas como
+  /// feitas: ao finalizar, elas saem do histórico ([isEmptySet]).
+  static int unmarkedSuggestedSets(List<LoggedExercise> exercises) => [
+    for (final e in exercises)
+      for (final s in e.sets)
+        if (!s.completed && s.suggested) s,
+  ].length;
+
   /// Alguma série foi realizada? (qualquer série que não seja vazia — reps,
   /// carga, ou concluída mesmo com 0 kg, ex: peso do corpo).
   static bool hasRealizedSets(List<LoggedExercise> exercises) =>

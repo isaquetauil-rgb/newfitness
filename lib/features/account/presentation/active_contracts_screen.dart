@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:newfitness/shared/utils/format.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -89,7 +90,7 @@ class ActiveContractsScreen extends StatelessWidget {
                         icon: Icons.fitness_center,
                         title: p.title,
                         subtitle:
-                            '${p.workouts.length} treino(s) · desde '
+                            '${countOf(p.workouts.length, 'treino', 'treinos')} · desde '
                             '${formatDate(p.createdAt)}',
                         onTap: () => context.go(AppRoutes.workout),
                       ),
@@ -140,7 +141,7 @@ class ActiveContractsScreen extends StatelessWidget {
                         icon: Icons.restaurant_menu,
                         title: p.title,
                         subtitle:
-                            '${p.meals.length} refeição(ões) · desde '
+                            '${countOf(p.meals.length, 'refeição', 'refeições')} · desde '
                             '${formatDate(p.createdAt)}',
                         onTap: () => context.push(AppRoutes.nutrition),
                       ),

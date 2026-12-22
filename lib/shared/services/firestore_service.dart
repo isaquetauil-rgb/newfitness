@@ -508,6 +508,19 @@ class FirestoreService {
     );
   }
 
+  /// Leitura única para painéis: busca no servidor e só usa a cópia do
+  /// celular sem internet. `watchWorkouts(...).first` devolvia a cópia antiga
+  /// do celular, e o painel mostrava "treinou há 2 semanas" com aluno que
+  /// treinou ontem.
+  Future<List<Workout>> fetchWorkouts(String uid) {
+    return _guard('fetchWorkouts', () async {
+      final snap = await _workoutsRef(uid)
+          .orderBy('date', descending: true)
+          .get();
+      return snap.docs.map((d) => Workout.fromMap(d.id, d.data())).toList();
+    });
+  }
+
   Future<void> deleteWorkout(String uid, String workoutId) {
     return _guard(
       'deleteWorkout',
@@ -965,6 +978,16 @@ class FirestoreService {
     );
   }
 
+  /// Leitura única para painéis (ver [fetchWorkouts]).
+  Future<List<MealPhoto>> fetchMealPhotos(String uid) {
+    return _guard('fetchMealPhotos', () async {
+      final snap = await _mealPhotosRef(uid)
+          .orderBy('date', descending: true)
+          .get();
+      return snap.docs.map((d) => MealPhoto.fromMap(d.id, d.data())).toList();
+    });
+  }
+
   Future<String> addMealPhoto(MealPhoto photo) {
     return _guard('addMealPhoto', () async {
       final doc = await _mealPhotosRef(photo.userId).add(photo.toMap());
@@ -996,6 +1019,18 @@ class FirestoreService {
                 .toList(),
           ),
     );
+  }
+
+  /// Leitura única para painéis (ver [fetchWorkouts]).
+  Future<List<TrainingPlan>> fetchTrainingPlans(String studentUid) {
+    return _guard('fetchTrainingPlans', () async {
+      final snap = await _trainingPlansRef(studentUid)
+          .orderBy('createdAt', descending: true)
+          .get();
+      return snap.docs
+          .map((d) => TrainingPlan.fromMap(d.id, d.data()))
+          .toList();
+    });
   }
 
   Future<void> saveTrainingPlan(TrainingPlan plan) {
@@ -1073,6 +1108,18 @@ class FirestoreService {
                 .toList(),
           ),
     );
+  }
+
+  /// Leitura única para painéis (ver [fetchWorkouts]).
+  Future<List<NutritionPlan>> fetchNutritionPlans(String studentUid) {
+    return _guard('fetchNutritionPlans', () async {
+      final snap = await _nutritionPlansRef(studentUid)
+          .orderBy('createdAt', descending: true)
+          .get();
+      return snap.docs
+          .map((d) => NutritionPlan.fromMap(d.id, d.data()))
+          .toList();
+    });
   }
 
   Future<void> saveNutritionPlan(NutritionPlan plan) {

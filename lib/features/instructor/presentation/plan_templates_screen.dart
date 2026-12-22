@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:newfitness/shared/utils/format.dart';
 
 import 'package:newfitness/app/widgets/friendly_widgets.dart';
 import 'package:provider/provider.dart';
@@ -57,8 +58,8 @@ class PlanTemplatesScreen extends StatelessWidget {
                         leading: const Icon(Icons.fitness_center),
                         title: Text(template.title),
                         subtitle: Text(
-                          '${template.workouts.length} treino(s) · '
-                          '$exerciseCount exercício(s)',
+                          '${countOf(template.workouts.length, 'treino', 'treinos')} · '
+                          '${countOf(exerciseCount, 'exercício', 'exercícios')}',
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,

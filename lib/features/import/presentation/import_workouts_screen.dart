@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:newfitness/shared/utils/format.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -239,7 +240,8 @@ class _ImportWorkoutsScreenState extends State<ImportWorkoutsScreen> {
                 ),
               if (parsed.skippedRows > 0)
                 Text(
-                  '${parsed.skippedRows} linha(s) sem série foram ignoradas '
+                  '${countOf(parsed.skippedRows, 'linha', 'linhas')} sem série '
+                  '${parsed.skippedRows == 1 ? 'foi ignorada' : 'foram ignoradas'} '
                   '(descanso, série vazia).',
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),

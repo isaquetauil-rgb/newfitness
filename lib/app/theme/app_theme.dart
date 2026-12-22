@@ -43,18 +43,39 @@ class AppTheme {
     overlayColor: WidgetStatePropertyAll(primary.withValues(alpha: 0.08)),
   );
 
+  /// Botões preenchidos: verde claro com texto escuro (ver [_fab]).
+  static final _filled = FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: primary,
+      foregroundColor: textDark,
+      disabledBackgroundColor: primary.withValues(alpha: 0.35),
+    ),
+  );
+
+  /// Links e botões de texto no tema claro: verde forte, legível no branco.
+  static final _textLight = TextButtonThemeData(
+    style: TextButton.styleFrom(foregroundColor: primaryStrong),
+  );
+  static final _outlinedLight = OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(foregroundColor: primaryStrong),
+  );
+
+  // Texto escuro em cima do verde claro: branco dava contraste de ~2:1
+  // (o mínimo para leitura é 4,5:1); escuro dá ~9:1.
   static const _fab = FloatingActionButtonThemeData(
     backgroundColor: primary,
-    foregroundColor: Colors.white,
+    foregroundColor: textDark,
     elevation: 3,
   );
 
   static ThemeData get light {
     final base = ThemeData(
       useMaterial3: true,
+      // Cor principal das letras e ícones no claro: o verde forte (o claro
+      // some no fundo branco). Os botões continuam verde claro (abaixo).
       colorScheme: ColorScheme.fromSeed(
         seedColor: primary,
-        primary: primary,
+        primary: primaryStrong,
         secondary: secondary,
         surface: surface,
       ),
@@ -76,7 +97,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: textDark,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -130,6 +151,9 @@ class AppTheme {
         iconColor: primaryStrong,
       ),
       tabBarTheme: _tabs(dark: false),
+      filledButtonTheme: _filled,
+      textButtonTheme: _textLight,
+      outlinedButtonTheme: _outlinedLight,
       floatingActionButtonTheme: _fab,
     );
   }
@@ -163,7 +187,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: Colors.white,
+          foregroundColor: textDark,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -217,6 +241,7 @@ class AppTheme {
         iconColor: primary,
       ),
       tabBarTheme: _tabs(dark: true),
+      filledButtonTheme: _filled,
       floatingActionButtonTheme: _fab,
     );
   }

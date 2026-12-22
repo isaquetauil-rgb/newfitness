@@ -225,7 +225,7 @@ class _ExerciseTile extends StatelessWidget {
               ),
               TextSpan(
                 text: isCustom
-                    ? ' · ${exercise.equipment} · do instrutor'
+                    ? ' · ${exercise.equipment} · do personal'
                     : ' · ${exercise.equipment}',
               ),
             ],

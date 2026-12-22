@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:newfitness/shared/utils/format.dart';
+import 'package:newfitness/app/widgets/meal_thumbnail.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -121,15 +123,7 @@ class _MealHistoryTab extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.network(
-                        meal.imageUrl,
-                        width: 72,
-                        height: 72,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
+                    MealThumbnail(url: meal.imageUrl, size: 72),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -201,7 +195,9 @@ class _PlanTab extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
                   title: Text(plan.title),
-                  subtitle: Text('${plan.meals.length} refeição(ões)'),
+                  subtitle: Text(
+                    countOf(plan.meals.length, 'refeição', 'refeições'),
+                  ),
                   trailing: IconButton(
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: () => context.push(

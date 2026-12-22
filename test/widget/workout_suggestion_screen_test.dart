@@ -326,6 +326,17 @@ void main() {
     workoutProvider.skipRest();
     await tester.tap(find.text('Finalizar treino'));
     await tester.pumpAndSettle();
+    // A série sugerida e não marcada não vai para o histórico: avisa.
+    expect(find.byKey(const Key('unmarked-sets-dialog')), findsOneWidget);
+    expect(find.text('1 série não foi marcada'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('unmarked-back')));
+    await tester.pumpAndSettle();
+    expect(find.text('Treino salvo!'), findsNothing);
+    expect(workoutProvider.activeWorkout, isNotNull);
+    await tester.tap(find.text('Finalizar treino'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('unmarked-save-anyway')));
+    await tester.pumpAndSettle();
     // Primeiro recorde do histórico: aviso de conquista antes do resumo.
     expect(find.text('Conquista desbloqueada!'), findsOneWidget);
     expect(find.text('Primeiro recorde'), findsOneWidget);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:newfitness/shared/utils/format.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -47,7 +48,9 @@ class AdminExercisesScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Adicionar ${names.length} exercício(s)?'),
+        title: Text(
+          'Adicionar ${countOf(names.length, 'exercício', 'exercícios')}?',
+        ),
         content: SingleChildScrollView(child: Text(names.join('\n'))),
         actions: [
           TextButton(
@@ -65,7 +68,13 @@ class AdminExercisesScreen extends StatelessWidget {
     try {
       final added = await provider.addMissingDefaults();
       messenger.showSnackBar(
-        SnackBar(content: Text('$added exercício(s) adicionado(s).')),
+        SnackBar(
+          content: Text(
+            added == 1
+                ? '1 exercício adicionado.'
+                : '$added exercícios adicionados.',
+          ),
+        ),
       );
     } catch (_) {
       messenger.showSnackBar(

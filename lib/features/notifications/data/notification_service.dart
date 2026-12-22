@@ -118,6 +118,21 @@ class NotificationService {
     _initialized = true;
   }
 
+  /// As notificações já estão liberadas? Fora do Android não dá para saber
+  /// sem pedir: devolve `false`. Nunca lança.
+  Future<bool> areEnabled() async {
+    if (kIsWeb) return false;
+    try {
+      await init();
+      if (_isAndroid) {
+        return await _android?.areNotificationsEnabled() ?? true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Pede permissão de notificação ao usuário (Android 13+ e iOS). Em
   /// Android mais antigo a permissão já vem concedida. No Web, sempre
   /// `false`. Nunca lança: em erro devolve `false`.

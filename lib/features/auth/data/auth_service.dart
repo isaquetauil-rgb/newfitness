@@ -74,8 +74,24 @@ class AuthService {
           return 'Já existe uma conta com esse e-mail.';
         case 'weak-password':
           return 'A senha precisa ter pelo menos 6 caracteres.';
+        case 'too-many-requests':
+          return 'Muitas tentativas seguidas. Espere alguns minutos e tente '
+              'de novo.';
+        case 'network-request-failed':
+          return 'Sem conexão com a internet. Confira e tente de novo.';
+        case 'requires-recent-login':
+          return 'Por segurança, saia e entre de novo na conta para fazer '
+              'isso.';
+        case 'operation-not-allowed':
+          return 'Esse tipo de login não está liberado.';
+        case 'missing-email':
+          return 'Informe o e-mail.';
+        case 'missing-password':
+          return 'Informe a senha.';
         default:
-          return 'Erro: ${error.message ?? error.code}';
+          // O texto do Firebase vem em inglês: não mostra.
+          return 'Não foi possível concluir. Tente novamente '
+              '(código: ${error.code}).';
       }
     }
     if (error is Exception) {

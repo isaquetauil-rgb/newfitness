@@ -68,9 +68,9 @@ class _InstructorDashboardScreenState extends State<InstructorDashboardScreen> {
 
   Future<Map<String, StudentActivity?>> _loadActivity(List<String> uids) =>
       loadStudentsActivity(uids, (uid) async {
-        final workouts = await _db.watchWorkouts(uid).first;
+        final workouts = await _db.fetchWorkouts(uid);
         _workouts[uid] = workouts;
-        final plans = await _db.watchTrainingPlans(uid).first;
+        final plans = await _db.fetchTrainingPlans(uid);
         return ([for (final w in workouts) w.date], plans.isNotEmpty);
       }, _now);
 

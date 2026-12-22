@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:newfitness/shared/utils/format.dart';
 
 import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/friendly_widgets.dart';
@@ -202,7 +203,7 @@ class _SummaryTab extends StatelessWidget {
       children: [
         Text(
           'Última avaliação: ${_dateFmt.format(summary.latest!.date)} · '
-          '${summary.chronological.length} avaliação(ões) no histórico',
+          '${countOf(summary.chronological.length, 'avaliação', 'avaliações')} no histórico',
           style: TextStyle(color: context.mutedColor),
         ),
         const SizedBox(height: 12),
@@ -581,7 +582,7 @@ class _AssessmentCard extends StatelessWidget {
     ];
     final author = a.recordedBy == AssessmentSource.instructor
         ? (a.createdByName != null
-              ? 'Instrutor: ${a.createdByName}'
+              ? 'Personal: ${a.createdByName}'
               : AssessmentSource.labelOf(a.recordedBy))
         : AssessmentSource.labelOf(a.recordedBy);
 

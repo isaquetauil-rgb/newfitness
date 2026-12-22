@@ -115,7 +115,11 @@ class AuthProvider extends ChangeNotifier {
       // numa tela de erro, cria um perfil padrão automaticamente com os
       // dados já disponíveis no Firebase Auth.
       profile ??= await _createDefaultProfile(uid);
-      _profile = await _withInviteCode(profile);
+      // O perfil aparece já; o código de convite (Cloud Function, que pode
+      // demorar ou nem existir no plano gratuito) chega depois. Antes, a
+      // tela esperava a função e o personal via a tela de aluno.
+      _profile = profile;
+      unawaited(_refreshInviteCode(profile));
     } catch (e, st) {
       _log.warning('Falha ao carregar perfil de $uid', e, st);
       _profileError = _authService.friendlyError(e);
@@ -132,6 +136,14 @@ class AuthProvider extends ChangeNotifier {
   /// for exclusivo ou emite um novo se alguém tiver copiado. É idempotente.
   /// Falha não é fatal: o perfil carrega com o que tiver e tenta de novo no
   /// próximo carregamento.
+  Future<void> _refreshInviteCode(UserProfile loaded) async {
+    final updated = await _withInviteCode(loaded);
+    // Só troca se o perfil na tela ainda for o mesmo (não saiu nem mudou).
+    if (identical(updated, loaded) || !identical(_profile, loaded)) return;
+    _profile = updated;
+    notifyListeners();
+  }
+
   Future<UserProfile> _withInviteCode(UserProfile profile) async {
     final isProfessional =
         profile.role == UserRole.instructor ||

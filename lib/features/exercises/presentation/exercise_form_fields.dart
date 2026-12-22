@@ -146,7 +146,7 @@ class ExerciseFormFields extends StatelessWidget {
 
             const _SectionTitle('Prescrição padrão'),
             Text(
-              'Usada para pré-preencher a ficha do instrutor — cada plano '
+              'Usada para pré-preencher a ficha do personal — cada plano '
               'pode ajustar livremente.',
               style: TextStyle(fontSize: 12, color: context.mutedColor),
             ),

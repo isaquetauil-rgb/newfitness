@@ -71,7 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            authProvider.errorMessage ?? 'Código de instrutor inválido',
+            authProvider.errorMessage ?? 'Código de personal inválido',
           ),
         ),
       );
@@ -778,7 +778,7 @@ class _InstructorCard extends StatelessWidget {
                 const Icon(Icons.sports_gymnastics),
                 const SizedBox(width: 8),
                 const Text(
-                  'Você é instrutor',
+                  'Você é personal',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],
@@ -834,7 +834,7 @@ class _LinkedStudentCard extends StatelessWidget {
           children: [
             const Icon(Icons.check_circle, color: Colors.green),
             const SizedBox(width: 8),
-            const Expanded(child: Text('Você está vinculado a um instrutor.')),
+            const Expanded(child: Text('Você está vinculado a um personal.')),
             TextButton(
               onPressed: () =>
                   showManageLinkSheet(context, LinkedProfessional.instructor),
@@ -867,7 +867,7 @@ class _LinkInstructorCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Vincular a um instrutor',
+              'Vincular a um personal',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
@@ -878,7 +878,7 @@ class _LinkInstructorCard extends StatelessWidget {
                     controller: controller,
                     textCapitalization: TextCapitalization.characters,
                     decoration: const InputDecoration(
-                      hintText: 'Código do instrutor',
+                      hintText: 'Código do personal',
                     ),
                   ),
                 ),

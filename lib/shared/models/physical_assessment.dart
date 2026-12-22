@@ -119,7 +119,7 @@ class AssessmentSource {
 
   static String labelOf(String key) => switch (key) {
     self => 'Registrada pelo aluno',
-    instructor => 'Registrada pelo instrutor',
+    instructor => 'Registrada pelo personal',
     _ => key,
   };
 }

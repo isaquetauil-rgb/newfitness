@@ -20,6 +20,12 @@ class AdminUsersScreen extends StatefulWidget {
 class _AdminUsersScreenState extends State<AdminUsersScreen> {
   String _query = '';
 
+  // Criado uma vez: antes era recriado a cada letra da busca, e a lista
+  // piscava e lia todos os usuários de novo.
+  late final Stream<List<UserProfile>> _users = context
+      .read<AdminProvider>()
+      .watchAllUsers();
+
   @override
   Widget build(BuildContext context) {
     final adminProvider = context.watch<AdminProvider>();
@@ -40,7 +46,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           ),
           Expanded(
             child: StreamBuilder<List<UserProfile>>(
-              stream: adminProvider.watchAllUsers(),
+              stream: _users,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -94,9 +100,9 @@ class _UserTileState extends State<_UserTile> {
         builder: (ctx) => AlertDialog(
           title: Text('Mudar ${widget.user.name} para ${_roleLabel(role)}?'),
           content: const Text(
-            'Todos os alunos vinculados a este instrutor serão desvinculados '
+            'Todos os alunos vinculados a este personal serão desvinculados '
             'e ele perde o acesso aos dados deles. O histórico dos alunos '
-            'é preservado. Voltar a ser instrutor não restaura os vínculos.',
+            'é preservado. Voltar a ser personal não restaura os vínculos.',
           ),
           actions: [
             TextButton(
@@ -119,7 +125,7 @@ class _UserTileState extends State<_UserTile> {
         SnackBar(
           content: Text(
             '${widget.user.name} agora é ${_roleLabel(role)}'
-            '${revoked > 0 ? ' · $revoked aluno(s) desvinculado(s)' : ''}.',
+            '${revoked > 0 ? ' · ${revoked == 1 ? '1 aluno desvinculado' : '$revoked alunos desvinculados'}' : ''}.',
           ),
         ),
       );
@@ -170,7 +176,7 @@ class _UserTileState extends State<_UserTile> {
   String _roleLabel(UserRole role) {
     switch (role) {
       case UserRole.instructor:
-        return 'Instrutor';
+        return 'Personal';
       case UserRole.nutritionist:
         return 'Nutricionista';
       case UserRole.student:

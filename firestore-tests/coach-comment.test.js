@@ -72,5 +72,27 @@ test('personal não cria treino para o aluno', async () => {
 });
 
 test('o próprio aluno continua gravando o treino com o comentário', async () => {
+  // O personal comenta; o aluno regrava o treino com o mesmo comentário.
+  await assertSucceeds(updateDoc(w1('personal'), { coachComment: good }));
   await assertSucceeds(setDoc(w1('aluno'), { userId: 'aluno', name: 'Treino A', coachComment: good }));
+});
+
+test('aluno não forja nem altera o comentário do personal', async () => {
+  const aluno = testEnv.authenticatedContext('aluno').firestore();
+  const good = { text: 'Mandou bem', authorName: 'Personal', at: 1 };
+  // Criar já com comentário: bloqueado.
+  await assertFails(setDoc(doc(aluno, 'users/aluno/workouts/w2'), { userId: 'aluno', coachComment: good }));
+  // Pôr comentário num treino seu: bloqueado.
+  await assertFails(updateDoc(doc(aluno, 'users/aluno/workouts/w1'), { coachComment: good }));
+  // O resto do treino continua livre.
+  await assertSucceeds(setDoc(doc(aluno, 'users/aluno/workouts/w3'), { userId: 'aluno', name: 'Treino B' }));
+  await assertSucceeds(updateDoc(doc(aluno, 'users/aluno/workouts/w1'), { name: 'Treino A2' }));
+  // Com comentário do personal: alterar o texto é bloqueado; regravar o
+  // treino igual ou sem o comentário é permitido.
+  const personal = testEnv.authenticatedContext('personal').firestore();
+  await assertSucceeds(updateDoc(doc(personal, 'users/aluno/workouts/w1'), { coachComment: good }));
+  await assertFails(updateDoc(doc(aluno, 'users/aluno/workouts/w1'), { coachComment: { ...good, text: 'Aprovado!' } }));
+  await assertSucceeds(updateDoc(doc(aluno, 'users/aluno/workouts/w1'), { name: 'Treino A3' }));
+  await assertSucceeds(setDoc(doc(aluno, 'users/aluno/workouts/w1'), { userId: 'aluno', name: 'Treino A', coachComment: good }));
+  await assertSucceeds(setDoc(doc(aluno, 'users/aluno/workouts/w1'), { userId: 'aluno', name: 'Treino A' }));
 });

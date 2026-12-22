@@ -1052,8 +1052,8 @@ class _TemplatePickerSheet extends StatelessWidget {
                         title: Text(template.title),
                         subtitle: Text(
                           subtitle ??
-                              '${template.workouts.length} treino(s) · '
-                                  '$exerciseCount exercício(s)',
+                              '${countOf(template.workouts.length, 'treino', 'treinos')} · '
+                                  '${countOf(exerciseCount, 'exercício', 'exercícios')}',
                         ),
                         onTap: () => Navigator.pop(context, template),
                       ),

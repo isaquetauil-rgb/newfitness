@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:newfitness/shared/utils/format.dart';
 
 import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/friendly_widgets.dart';
@@ -163,7 +164,13 @@ class TimelineScreen extends StatelessWidget {
                                 ? null
                                 : () => timeline.toggleLike(post, uid),
                           ),
-                          Text('${post.likeUids.length} curtida(s)'),
+                          Text(
+                            countOf(
+                              post.likeUids.length,
+                              'curtida',
+                              'curtidas',
+                            ),
+                          ),
                         ],
                       ),
                     ],

@@ -37,8 +37,8 @@ class _ManageLinkSheetState extends State<_ManageLinkSheet> {
   bool _busy = false;
 
   bool get _isInstructor => widget.kind == LinkedProfessional.instructor;
-  String get _label => _isInstructor ? 'instrutor' : 'nutricionista';
-  String get _theLabel => _isInstructor ? 'o instrutor' : 'a nutricionista';
+  String get _label => _isInstructor ? 'personal' : 'nutricionista';
+  String get _theLabel => _isInstructor ? 'o personal' : 'a nutricionista';
 
   @override
   void dispose() {
@@ -161,7 +161,7 @@ class _ManageLinkSheetState extends State<_ManageLinkSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _isInstructor ? 'Seu instrutor' : 'Sua nutricionista',
+              _isInstructor ? 'Seu personal' : 'Sua nutricionista',
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),

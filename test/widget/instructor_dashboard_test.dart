@@ -48,27 +48,27 @@ void main() {
       ]),
     );
     // Ana: treinou ontem e segunda, tem plano.
-    when(() => db.watchWorkouts('ana')).thenAnswer(
-      (_) => Stream.value([
+    when(() => db.fetchWorkouts('ana')).thenAnswer(
+      (_) => Future.value([
         Workout(id: 'w1', userId: 'ana', date: DateTime(2026, 11, 24, 18)),
         Workout(id: 'w2', userId: 'ana', date: DateTime(2026, 11, 23, 18)),
       ]),
     );
-    when(() => db.watchTrainingPlans('ana'))
-        .thenAnswer((_) => Stream.value([plan('ana')]));
+    when(() => db.fetchTrainingPlans('ana'))
+        .thenAnswer((_) => Future.value([plan('ana')]));
     // Bia: parada há 20 dias, tem plano.
-    when(() => db.watchWorkouts('bia')).thenAnswer(
-      (_) => Stream.value([
+    when(() => db.fetchWorkouts('bia')).thenAnswer(
+      (_) => Future.value([
         Workout(id: 'w3', userId: 'bia', date: DateTime(2026, 11, 5)),
       ]),
     );
-    when(() => db.watchTrainingPlans('bia'))
-        .thenAnswer((_) => Stream.value([plan('bia')]));
+    when(() => db.fetchTrainingPlans('bia'))
+        .thenAnswer((_) => Future.value([plan('bia')]));
     // Caio: sem plano e sem treino.
-    when(() => db.watchWorkouts('caio'))
-        .thenAnswer((_) => Stream.value(const []));
-    when(() => db.watchTrainingPlans('caio'))
-        .thenAnswer((_) => Stream.value(const []));
+    when(() => db.fetchWorkouts('caio'))
+        .thenAnswer((_) => Future.value(const []));
+    when(() => db.fetchTrainingPlans('caio'))
+        .thenAnswer((_) => Future.value(const []));
     when(() => db.watchAppointmentsForInstructor('p1')).thenAnswer(
       (_) => Stream.value([
         Appointment(
