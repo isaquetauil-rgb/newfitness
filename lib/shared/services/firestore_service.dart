@@ -178,6 +178,17 @@ class FirestoreService {
     });
   }
 
+  /// Registra o aceite dos Termos de uso e da Política de privacidade
+  /// (contas antigas, que entraram antes do aceite no cadastro).
+  Future<void> acceptLegalTerms(String uid, int acceptedAt, int version) {
+    return _guard('acceptLegalTerms', () {
+      return _db.collection(FirestorePaths.users).doc(uid).set({
+        'legalAcceptedAt': acceptedAt,
+        'legalVersion': version,
+      }, SetOptions(merge: true));
+    });
+  }
+
   /// O personal vinculado liga/desliga o treino livre do aluno. As regras só
   /// deixam o personal vinculado (ou o admin) mudar este campo.
   Future<void> setFreeWorkoutDisabled(String studentUid, bool disabled) {

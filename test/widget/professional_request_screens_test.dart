@@ -157,6 +157,16 @@ void main() {
         find.widgetWithText(TextFormField, 'Senha'),
         '123456',
       );
+      for (final key in const ['legal-accept-terms', 'legal-accept-age']) {
+        final box = find.descendant(
+          of: find.byKey(ValueKey(key)),
+          matching: find.byType(Checkbox),
+        );
+        await tester.ensureVisible(box);
+        await tester.pumpAndSettle();
+        await tester.tap(box);
+        await tester.pump();
+      }
       final submit = find.widgetWithText(ElevatedButton, 'Criar conta');
       await tester.ensureVisible(submit);
       await tester.pumpAndSettle();

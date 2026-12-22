@@ -10,6 +10,7 @@ import 'package:newfitness/core/error/app_exception.dart';
 import 'package:newfitness/core/logging/app_logger.dart';
 import 'package:newfitness/core/network/functions_client.dart';
 import 'package:newfitness/features/auth/data/auth_service.dart';
+import 'package:newfitness/features/legal/logic/legal.dart';
 import 'package:newfitness/shared/models/parq.dart';
 import 'package:newfitness/shared/models/plan_set_adjustments.dart';
 import 'package:newfitness/shared/models/plate_setup.dart';
@@ -67,6 +68,16 @@ class AuthProvider extends ChangeNotifier {
   bool get isLoading => _loading;
   bool get isLoggedIn => _user != null;
   String? get errorMessage => _errorMessage;
+
+  /// true quando o perfil carregado ainda não aceitou a versão atual dos
+  /// Termos de uso e da Política de privacidade ([kLegalVersion]) — contas
+  /// criadas antes do aceite no cadastro, ou depois de uma nova versão. O
+  /// `redirect` do router manda para a tela de aceite (que não dá para
+  /// pular; só sair da conta). Vale para todos, admin incluído.
+  bool get needsLegalAcceptance {
+    final profile = _profile;
+    return profile != null && (profile.legalVersion ?? 0) < kLegalVersion;
+  }
 
   /// true se a conta logada já confirmou o e-mail (link de verificação).
   bool get isEmailVerified => _user?.emailVerified ?? false;
@@ -199,6 +210,10 @@ class AuthProvider extends ChangeNotifier {
   /// servidor. Um código inválido não desfaz o cadastro: só aquele vínculo
   /// específico fica pendente, e o aluno pode tentar de novo na tela de
   /// Perfil (`AuthProvider.linkToInstructor`/`linkToNutritionist`).
+  ///
+  /// A tela de cadastro só chama este método depois que a pessoa marcou o
+  /// aceite dos Termos/Política e a maioridade; por isso o perfil já nasce
+  /// com `legalAcceptedAt` e `legalVersion` ([kLegalVersion]).
   Future<bool> signUp(
     String name,
     String email,
@@ -215,7 +230,13 @@ class AuthProvider extends ChangeNotifier {
       );
       if (user == null) return;
 
-      final newProfile = UserProfile(uid: user.uid, name: name, email: email);
+      final newProfile = UserProfile(
+        uid: user.uid,
+        name: name,
+        email: email,
+        legalAcceptedAt: DateTime.now().millisecondsSinceEpoch,
+        legalVersion: kLegalVersion,
+      );
       await _firestoreService.createUserProfile(newProfile);
       _profile = newProfile;
 
@@ -325,13 +346,18 @@ class AuthProvider extends ChangeNotifier {
     if (uid != null) await _loadProfile(uid);
   }
 
-  /// Salva o PAR-Q no perfil (com a data). Devolve `false` se falhar.
+  /// Salva o PAR-Q no perfil (com a data e o consentimento para guardar
+  /// os dados de saúde — a tela só chama depois que o aluno marca a
+  /// autorização). Devolve `false` se falhar.
   Future<bool> saveParq(List<bool> answers) async {
     final profile = _profile;
     if (profile == null) return false;
+    final now = DateTime.now().millisecondsSinceEpoch;
     final parq = ParQ(
       answers: answers,
-      answeredAt: DateTime.now().millisecondsSinceEpoch,
+      answeredAt: now,
+      consentAt: now,
+      consentVersion: kLegalVersion,
     );
     try {
       await _firestoreService.saveParq(profile.uid, parq);
@@ -339,6 +365,26 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (_) {
+      return false;
+    }
+  }
+
+  /// Registra o aceite da versão atual dos Termos de uso e da Política de
+  /// privacidade (contas antigas). Devolve `false` se falhar.
+  Future<bool> acceptLegalTerms() async {
+    final profile = _profile;
+    if (profile == null) return false;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    try {
+      await _firestoreService.acceptLegalTerms(profile.uid, now, kLegalVersion);
+      _profile = profile.copyWith(
+        legalAcceptedAt: now,
+        legalVersion: kLegalVersion,
+      );
+      notifyListeners();
+      return true;
+    } catch (e, st) {
+      _log.warning('Falha ao registrar o aceite legal', e, st);
       return false;
     }
   }

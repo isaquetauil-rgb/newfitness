@@ -44,6 +44,9 @@ import 'package:newfitness/features/nutrition/presentation/nutritionist_dashboar
 import 'package:newfitness/features/professional/presentation/professional_request_screen.dart';
 import 'package:newfitness/features/import/presentation/import_workouts_screen.dart';
 import 'package:newfitness/features/integrations/presentation/integrations_screen.dart';
+import 'package:newfitness/features/legal/logic/legal.dart';
+import 'package:newfitness/features/legal/presentation/legal_accept_screen.dart';
+import 'package:newfitness/features/legal/presentation/legal_document_screen.dart';
 import 'package:newfitness/features/profile/presentation/privacy_screen.dart';
 import 'package:newfitness/features/profile/presentation/profile_screen.dart';
 import 'package:newfitness/features/progress/presentation/body_progress_screen.dart';
@@ -84,8 +87,26 @@ GoRouter buildAppRouter(AuthProvider authProvider) {
           state.matchedLocation == AppRoutes.register ||
           state.matchedLocation == AppRoutes.forgotPassword;
 
-      if (!loggedIn && !loggingIn) return AppRoutes.login;
+      // Termos e Política: abrem com ou sem login, e também durante o
+      // aceite obrigatório.
+      final legalDoc =
+          state.matchedLocation == AppRoutes.privacyPolicy ||
+          state.matchedLocation == AppRoutes.termsOfUse;
+      final onLegalAccept = state.matchedLocation == AppRoutes.legalAccept;
+
+      if (!loggedIn && !loggingIn && !legalDoc) return AppRoutes.login;
       if (loggedIn && (loggingIn || onWelcome)) return AppRoutes.home;
+
+      // Conta que ainda não aceitou a versão atual dos Termos/Política
+      // (criada antes do aceite no cadastro): tudo leva à tela de aceite,
+      // que não dá para pular (só sair da conta). Aceitou: sai de lá.
+      if (loggedIn) {
+        final needsLegal = authProvider.needsLegalAcceptance;
+        if (needsLegal && !onLegalAccept && !legalDoc) {
+          return AppRoutes.legalAccept;
+        }
+        if (!needsLegal && onLegalAccept) return AppRoutes.home;
+      }
 
       // Painel admin: mesmo escondido da barra de navegação para quem não
       // é dono do app, um link direto não pode dar acesso.
@@ -114,6 +135,26 @@ GoRouter buildAppRouter(AuthProvider authProvider) {
         path: AppRoutes.forgotPassword,
         pageBuilder: (context, state) =>
             _fadeThrough(state, const ForgotPasswordScreen()),
+      ),
+
+      GoRoute(
+        path: AppRoutes.privacyPolicy,
+        pageBuilder: (context, state) => _fadeThrough(
+          state,
+          const LegalDocumentScreen(document: LegalDocument.privacy),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.termsOfUse,
+        pageBuilder: (context, state) => _fadeThrough(
+          state,
+          const LegalDocumentScreen(document: LegalDocument.terms),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.legalAccept,
+        pageBuilder: (context, state) =>
+            _fadeThrough(state, const LegalAcceptScreen()),
       ),
 
       // Itens do menu lateral sem aba própria — telas cheias com seta de

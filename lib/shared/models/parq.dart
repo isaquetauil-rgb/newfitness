@@ -10,6 +10,8 @@ class ParQ {
     required this.answers,
     required this.answeredAt,
     this.version = parqVersion,
+    this.consentAt,
+    this.consentVersion,
   });
 
   /// Uma resposta por pergunta de [parqQuestions]; `true` = sim.
@@ -18,6 +20,13 @@ class ParQ {
   /// Milissegundos desde a época.
   final int answeredAt;
   final int version;
+
+  /// Quando o aluno autorizou guardar estas respostas de saúde e mostrá-las
+  /// ao profissional vinculado (ms desde a época). Respostas antigas não têm.
+  final int? consentAt;
+
+  /// Versão dos Termos/Política vigente no consentimento (`kLegalVersion`).
+  final int? consentVersion;
 
   /// Algum "sim": recomendar liberação médica.
   bool get needsMedicalClearance => answers.contains(true);
@@ -33,6 +42,8 @@ class ParQ {
     'answers': answers,
     'answeredAt': answeredAt,
     'version': version,
+    'consentAt': ?consentAt,
+    'consentVersion': ?consentVersion,
   };
 
   static ParQ? fromMap(Object? raw) {
@@ -46,6 +57,8 @@ class ParQ {
       answers: answers,
       answeredAt: (map['answeredAt'] as num?)?.toInt() ?? 0,
       version: (map['version'] as num?)?.toInt() ?? 0,
+      consentAt: (map['consentAt'] as num?)?.toInt(),
+      consentVersion: (map['consentVersion'] as num?)?.toInt(),
     );
   }
 }

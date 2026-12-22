@@ -11,6 +11,13 @@ class AppRoutes {
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
 
+  /// Textos legais: abrem também sem login (links do cadastro).
+  static const privacyPolicy = '/legal/privacy';
+  static const termsOfUse = '/legal/terms';
+
+  /// Aceite obrigatório da versão atual dos Termos/Política (contas antigas).
+  static const legalAccept = '/legal/accept';
+
   static const home = '/home';
   static const workout = '/workout';
   static const workoutExercisePicker = '/workout/exercise-picker';

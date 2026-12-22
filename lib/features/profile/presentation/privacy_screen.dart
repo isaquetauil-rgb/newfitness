@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:newfitness/core/error/app_exception.dart';
 import 'package:newfitness/core/network/functions_client.dart';
 import 'package:newfitness/features/account/presentation/account_deletion_card.dart';
+import 'package:newfitness/features/legal/logic/legal.dart';
+import 'package:newfitness/features/legal/presentation/legal_document_screen.dart';
 
 /// Resultado da Cloud Function `exportMyData`.
 class DataExport {
@@ -235,6 +237,21 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             requester: widget.deletionRequester,
             deleter: widget.accountDeleter,
           ),
+          const SizedBox(height: 24),
+          const Divider(),
+          for (final doc in LegalDocument.values)
+            ListTile(
+              key: ValueKey('privacy-legal-${doc.name}'),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                doc == LegalDocument.privacy
+                    ? Icons.privacy_tip_outlined
+                    : Icons.description_outlined,
+              ),
+              title: Text(doc.title),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => LegalDocumentScreen.open(context, doc),
+            ),
         ],
       ),
     );

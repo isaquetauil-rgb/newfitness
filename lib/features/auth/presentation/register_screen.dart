@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
+import 'package:newfitness/features/legal/presentation/legal_consent_fields.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -19,6 +20,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _instructorCodeCtrl = TextEditingController();
   final _nutritionistCodeCtrl = TextEditingController();
 
+  // Aceite obrigatório (Termos + Política e maioridade/autorização).
+  bool _acceptedTerms = false;
+  bool _confirmedAge = false;
+  bool _showLegalError = false;
+
   @override
   void dispose() {
     _nameCtrl.dispose();
@@ -30,7 +36,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _submit(AuthProvider auth) async {
-    if (!_formKey.currentState!.validate()) return;
+    final formOk = _formKey.currentState!.validate();
+    final legalOk = _acceptedTerms && _confirmedAge;
+    if (!legalOk) {
+      setState(() => _showLegalError = true);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(legalConsentMissingMessage)));
+    }
+    if (!formOk || !legalOk) return;
     final ok = await auth.signUp(
       _nameCtrl.text.trim(),
       _emailCtrl.text,
@@ -146,7 +160,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
+                LegalConsentFields(
+                  acceptedTerms: _acceptedTerms,
+                  confirmedAge: _confirmedAge,
+                  showError: _showLegalError,
+                  onTermsChanged: (v) => setState(() => _acceptedTerms = v),
+                  onAgeChanged: (v) => setState(() => _confirmedAge = v),
+                ),
+                const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: auth.isLoading ? null : () => _submit(auth),
                   child: auth.isLoading
@@ -160,6 +182,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         )
                       : const Text('Criar conta'),
                 ),
+                const SizedBox(height: 24),
               ],
             ),
           ),

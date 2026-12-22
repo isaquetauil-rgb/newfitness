@@ -6,6 +6,13 @@ import 'package:newfitness/app/routes/app_routes.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/shared/models/parq.dart';
 
+/// Texto do consentimento específico para guardar as respostas de saúde
+/// (dado sensível, LGPD art. 11, I).
+const String parqConsentText =
+    'Autorizo o NewFitness a guardar estas respostas de saúde e a mostrá-las '
+    'ao personal ou nutricionista que eu vincular, para montar meu treino com '
+    'segurança. Posso apagar quando quiser excluindo a conta.';
+
 /// PAR-Q do onboarding do aluno: 7 perguntas de "sim" ou "não". Com algum
 /// "sim", recomenda liberação médica antes de treinar, sem bloquear nada.
 class ParqScreen extends StatefulWidget {
@@ -18,6 +25,8 @@ class ParqScreen extends StatefulWidget {
 class _ParqScreenState extends State<ParqScreen> {
   late final List<bool?> _answers = List.filled(parqQuestions.length, null);
   bool _saving = false;
+  bool _consent = false;
+  bool _showConsentError = false;
 
   bool get _complete => !_answers.contains(null);
 
@@ -30,6 +39,10 @@ class _ParqScreenState extends State<ParqScreen> {
   }
 
   Future<void> _submit() async {
+    if (!_consent) {
+      setState(() => _showConsentError = true);
+      return;
+    }
     setState(() => _saving = true);
     final answers = [for (final a in _answers) a!];
     final ok = await context.read<AuthProvider>().saveParq(answers);
@@ -100,6 +113,27 @@ class _ParqScreenState extends State<ParqScreen> {
             ),
             const SizedBox(height: 16),
           ],
+          CheckboxListTile(
+            key: const ValueKey('parq-consent'),
+            value: _consent,
+            onChanged: (v) => setState(() {
+              _consent = v ?? false;
+              if (_consent) _showConsentError = false;
+            }),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
+            title: const Text(parqConsentText),
+          ),
+          if (_showConsentError)
+            Padding(
+              key: const ValueKey('parq-consent-error'),
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                'Para salvar, marque a autorização acima.',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          const SizedBox(height: 8),
           FilledButton(
             key: const ValueKey('parq-submit'),
             onPressed: _complete && !_saving ? _submit : null,

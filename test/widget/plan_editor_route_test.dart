@@ -29,6 +29,7 @@ void main() {
     final auth = _MockAuth();
     when(() => auth.isLoggedIn).thenReturn(true);
     when(() => auth.isAdmin).thenReturn(false);
+    when(() => auth.needsLegalAcceptance).thenReturn(false);
     router = buildAppRouter(auth);
   });
 

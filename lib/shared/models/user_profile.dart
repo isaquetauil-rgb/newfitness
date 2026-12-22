@@ -62,6 +62,13 @@ class UserProfile {
   /// (ms desde a época). Opcional.
   final int? freeWorkoutTermsAcceptedAt;
 
+  /// Quando aceitou os Termos de uso e a Política de privacidade (ms desde
+  /// a época). Opcional: contas antigas não têm e aceitam ao entrar.
+  final int? legalAcceptedAt;
+
+  /// Versão dos Termos/Política aceita (ver `kLegalVersion`). Opcional.
+  final int? legalVersion;
+
   /// O personal vinculado desativou o treino livre deste aluno. Só o
   /// personal vinculado (ou o admin) muda — ver `firestore.rules`. Só vale
   /// enquanto há personal vinculado ([freeWorkoutBlocked]).
@@ -119,6 +126,8 @@ class UserProfile {
     this.plateSetup,
     this.parq,
     this.freeWorkoutTermsAcceptedAt,
+    this.legalAcceptedAt,
+    this.legalVersion,
     this.freeWorkoutDisabled,
     this.weeklyGoal,
     this.achievements,
@@ -156,6 +165,8 @@ class UserProfile {
       parq: ParQ.fromMap(map['parq']),
       freeWorkoutTermsAcceptedAt: (map['freeWorkoutTermsAcceptedAt'] as num?)
           ?.toInt(),
+      legalAcceptedAt: (map['legalAcceptedAt'] as num?)?.toInt(),
+      legalVersion: (map['legalVersion'] as num?)?.toInt(),
       freeWorkoutDisabled: map['freeWorkoutDisabled'] as bool?,
       weeklyGoal: (map['weeklyGoal'] as num?)?.toInt(),
       achievements: map['achievements'] is Map
@@ -197,6 +208,8 @@ class UserProfile {
       'plateSetup': ?plateSetup?.toMap(),
       'parq': ?parq?.toMap(),
       'freeWorkoutTermsAcceptedAt': ?freeWorkoutTermsAcceptedAt,
+      'legalAcceptedAt': ?legalAcceptedAt,
+      'legalVersion': ?legalVersion,
       'freeWorkoutDisabled': ?freeWorkoutDisabled,
       'weeklyGoal': ?weeklyGoal,
       'achievements': ?achievements,
@@ -218,6 +231,8 @@ class UserProfile {
     PlateSetup? plateSetup,
     ParQ? parq,
     int? freeWorkoutTermsAcceptedAt,
+    int? legalAcceptedAt,
+    int? legalVersion,
     bool? freeWorkoutDisabled,
     int? weeklyGoal,
     Map<String, int>? achievements,
@@ -242,6 +257,8 @@ class UserProfile {
       parq: parq ?? this.parq,
       freeWorkoutTermsAcceptedAt:
           freeWorkoutTermsAcceptedAt ?? this.freeWorkoutTermsAcceptedAt,
+      legalAcceptedAt: legalAcceptedAt ?? this.legalAcceptedAt,
+      legalVersion: legalVersion ?? this.legalVersion,
       freeWorkoutDisabled: freeWorkoutDisabled ?? this.freeWorkoutDisabled,
       weeklyGoal: weeklyGoal ?? this.weeklyGoal,
       achievements: achievements ?? this.achievements,

@@ -7,6 +7,7 @@ import 'package:newfitness/core/di/injector.dart';
 import 'package:newfitness/features/account/presentation/account_widgets.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/finance/logic/subscription_labels.dart';
+import 'package:newfitness/features/legal/logic/legal.dart';
 import 'package:newfitness/shared/models/professional_request.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
 import 'package:newfitness/shared/services/firestore_service.dart';
@@ -47,9 +48,22 @@ class DocumentsScreen extends StatelessWidget {
                       AccountTile(
                         key: const ValueKey('doc-privacy'),
                         icon: Icons.privacy_tip_outlined,
-                        title: 'Termos de uso e privacidade',
-                        subtitle: 'Leia como seus dados são usados.',
-                        onTap: () => context.push(AppRoutes.privacy),
+                        title: 'Política de privacidade',
+                        subtitle: _legalSubtitle(
+                          profile,
+                          'Leia como seus dados são usados.',
+                        ),
+                        onTap: () => context.push(AppRoutes.privacyPolicy),
+                      ),
+                      AccountTile(
+                        key: const ValueKey('doc-terms'),
+                        icon: Icons.description_outlined,
+                        title: 'Termos de uso',
+                        subtitle: _legalSubtitle(
+                          profile,
+                          'Regras de uso do app e da sua conta.',
+                        ),
+                        onTap: () => context.push(AppRoutes.termsOfUse),
                       ),
                     ],
                   ),
@@ -102,6 +116,14 @@ class DocumentsScreen extends StatelessWidget {
           '${parq.needsMedicalClearance ? ' · procure liberação médica antes de treinar pesado' : ''}',
       onTap: () => context.push(AppRoutes.parq),
     );
+  }
+
+  /// "Versão 1 aceita em dd/mm/aaaa" quando há aceite registrado.
+  static String _legalSubtitle(UserProfile profile, String fallback) {
+    final at = profile.legalAcceptedAt;
+    if (at == null) return fallback;
+    return 'Versão ${profile.legalVersion ?? kLegalVersion} aceita em '
+        '${formatDate(DateTime.fromMillisecondsSinceEpoch(at))}';
   }
 
   Widget _freeWorkoutTerm(UserProfile profile) {
