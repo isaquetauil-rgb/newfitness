@@ -314,22 +314,26 @@ class _BodyMapPainter extends CustomPainter {
         b.height * t.scale,
       );
 
-      // Sombra oval no chão (gradiente, sem blur).
-      final floor = Rect.fromCenter(
-        center: Offset(drawn.center.dx, drawn.bottom - 2),
-        width: drawn.width * 0.8,
-        height: (drawn.height * 0.045).clamp(6, 18),
-      );
+      // Sombra oval no chão (gradiente, sem blur): um círculo com degradê
+      // achatado na horizontal.
+      final floorW = drawn.width * 0.7;
+      final floorH = (drawn.height * 0.05).clamp(6.0, 20.0);
+      final floorCenter = Offset(drawn.center.dx, drawn.bottom - floorH * 0.3);
+      canvas.save();
+      canvas.translate(floorCenter.dx, floorCenter.dy);
+      canvas.scale(floorW / floorH, 1);
+      final circle = Rect.fromCircle(center: Offset.zero, radius: floorH / 2);
       canvas.drawOval(
-        floor,
+        circle,
         Paint()
           ..shader = RadialGradient(
             colors: [
-              Colors.black.withValues(alpha: 0.22),
+              Colors.black.withValues(alpha: 0.20),
               Colors.black.withValues(alpha: 0),
             ],
-          ).createShader(floor),
+          ).createShader(circle),
       );
+      canvas.restore();
 
       // Corpo numa camada própria, para a luz pegar só nele.
       canvas.saveLayer(drawn.inflate(2), Paint());

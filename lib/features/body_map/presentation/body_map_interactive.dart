@@ -72,7 +72,11 @@ class _InteractiveBodyMapState extends State<InteractiveBodyMap> {
       _zoom.value = Matrix4.identity();
       return;
     }
-    final f = focus ?? _zoom.toScene(size.center(Offset.zero));
+    // Foco: o ponto pedido; senão o músculo tocado; senão o meio da tela.
+    final f =
+        focus ??
+        (_selected != null ? _tapScene : null) ??
+        _zoom.toScene(size.center(Offset.zero));
     // Mantém o foco no centro da área, sem sair das bordas.
     var dx = size.width / 2 - f.dx * s;
     var dy = size.height / 2 - f.dy * s;
