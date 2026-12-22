@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:newfitness/features/workout/presentation/coach_sees_notice.dart';
 import 'package:newfitness/features/workout/presentation/rest_notice_prompt.dart';
 import 'package:newfitness/app/theme/muted_color.dart';
 import 'package:newfitness/app/widgets/rename_dialog.dart';
@@ -641,9 +642,16 @@ class _ActiveWorkoutBodyState extends State<_ActiveWorkoutBody> {
       }
     }
 
+    final profile = context.read<AuthProvider>().profile;
+    final followsCoachPlan =
+        profile?.role == UserRole.student &&
+        (profile?.instructorId ?? '').isNotEmpty &&
+        exercises.any((e) => e.prescription != null);
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
       children: [
+        if (followsCoachPlan) const CoachSeesNotice(),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Text(

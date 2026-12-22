@@ -58,6 +58,13 @@ class LocalPrefs {
   Future<void> setRestNoticeAsked() =>
       _prefs.setBool(_restNoticeAskedKey, true);
 
+  static const _coachSeesNoticeKey = 'coach_sees_notice_shown';
+
+  /// Já avisou o aluno de que o personal vê o que ele muda no treino.
+  bool get coachSeesNoticeShown => _prefs.getBool(_coachSeesNoticeKey) ?? false;
+  Future<void> setCoachSeesNoticeShown() =>
+      _prefs.setBool(_coachSeesNoticeKey, true);
+
   static const _parqPromptedKey = 'parq_prompted';
   bool get parqPrompted => _prefs.getBool(_parqPromptedKey) ?? false;
   Future<void> setParqPrompted() => _prefs.setBool(_parqPromptedKey, true);
