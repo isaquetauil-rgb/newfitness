@@ -503,6 +503,10 @@ class StudentNewsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (news.isEmpty) return const SizedBox.shrink();
+    // Laranja escuro no tema claro, para ler bem sobre o fundo branco.
+    final noticeColor = Theme.of(context).brightness == Brightness.dark
+        ? DashboardColors.orange
+        : const Color(0xFFB45309);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -535,7 +539,34 @@ class StudentNewsPanel extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: Text(n.subtitle(now)),
+                subtitle: n.changeNotice == null
+                    ? Text(n.subtitle(now))
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(n.subtitle(now)),
+                          Row(
+                            key: ValueKey('change-notice-${n.workout.id}'),
+                            children: [
+                              Icon(
+                                Icons.compare_arrows,
+                                size: 14,
+                                color: noticeColor,
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  n.changeNotice!,
+                                  style: TextStyle(
+                                    color: noticeColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => onOpen(n.uid),
               ),

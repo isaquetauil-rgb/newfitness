@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:newfitness/features/professional/logic/workout_deviations.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/models/workout_set.dart';
 import 'package:newfitness/shared/utils/format.dart';
@@ -25,9 +26,18 @@ String describeSet(WorkoutSet s) {
 /// Detalhes de um treino do histórico: exercícios, séries (com distância,
 /// tempo, RPE) e anotações.
 class WorkoutDetails extends StatelessWidget {
-  const WorkoutDetails({super.key, required this.workout, this.onComment});
+  const WorkoutDetails({
+    super.key,
+    required this.workout,
+    this.onComment,
+    this.showDeviations = false,
+  });
 
   final Workout workout;
+
+  /// Tela do personal: mostra no topo o cartão "O que o aluno mudou no
+  /// treino" (prescrito x realizado). O aluno não vê.
+  final bool showDeviations;
 
   /// Quando informado (tela do personal), mostra o botão "Comentar".
   final VoidCallback? onComment;
@@ -42,6 +52,7 @@ class WorkoutDetails extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (showDeviations) WorkoutDeviationsCard(workout: workout),
           for (final e in workout.exercises) ...[
             const SizedBox(height: 8),
             Text(
@@ -132,6 +143,96 @@ class CoachCommentCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(comment.text),
         ],
+      ),
+    );
+  }
+}
+
+/// "O que o aluno mudou no treino": as diferenças entre o prescrito e o
+/// realizado, no máximo 5 linhas (com "Ver todas"). Não aparece em treino
+/// sem prescrição (livre ou antigo).
+class WorkoutDeviationsCard extends StatefulWidget {
+  const WorkoutDeviationsCard({super.key, required this.workout});
+
+  final Workout workout;
+
+  @override
+  State<WorkoutDeviationsCard> createState() => _WorkoutDeviationsCardState();
+}
+
+class _WorkoutDeviationsCardState extends State<WorkoutDeviationsCard> {
+  static const _max = 5;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = workoutDeviations(widget.workout);
+    if (!d.hasPrescription) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    if (d.isEmpty) {
+      return Padding(
+        key: const ValueKey('deviations-none'),
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(
+          children: [
+            Icon(Icons.check_circle_outline, size: 18, color: scheme.primary),
+            const SizedBox(width: 6),
+            const Expanded(child: Text('Fez tudo como você passou')),
+          ],
+        ),
+      );
+    }
+    final shown = _all ? d.items : d.items.take(_max).toList();
+    return Card(
+      key: const ValueKey('deviations-card'),
+      margin: const EdgeInsets.only(top: 8, bottom: 4),
+      color: scheme.tertiaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.compare_arrows,
+                  size: 18,
+                  color: scheme.onTertiaryContainer,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'O que o aluno mudou no treino',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onTertiaryContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            for (final item in shown)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  '• ${item.text}',
+                  style: TextStyle(color: scheme.onTertiaryContainer),
+                ),
+              ),
+            if (d.items.length > _max)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  key: const ValueKey('deviations-toggle'),
+                  onPressed: () => setState(() => _all = !_all),
+                  child: Text(
+                    _all ? 'Ver menos' : 'Ver todas (${d.items.length})',
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

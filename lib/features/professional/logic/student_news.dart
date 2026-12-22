@@ -8,6 +8,7 @@ import '../../../shared/utils/format.dart';
 import '../../progress/logic/volume_series.dart';
 import '../../workout/logic/workout_summary.dart';
 import 'student_activity.dart';
+import 'workout_deviations.dart';
 
 class StudentNews {
   const StudentNews({
@@ -15,6 +16,7 @@ class StudentNews {
     required this.name,
     required this.workout,
     required this.comparison,
+    this.changeNotice,
   });
 
   final String uid;
@@ -23,6 +25,10 @@ class StudentNews {
 
   /// `null` quando é a primeira vez do aluno com esse treino.
   final LastTimeComparison? comparison;
+
+  /// Aviso do que o aluno mudou do prescrito ("Mudou 2 exercícios", "Fez
+  /// 60% do treino"); `null` quando não pulou, não trocou nem parou antes.
+  final String? changeNotice;
 
   /// Evoluiu bem (5% ou mais de peso movido que na última vez)?
   bool get isHighlight => (comparison?.percent ?? 0) >= 5;
@@ -74,6 +80,7 @@ List<StudentNews> recentStudentNews({
           name: name == null || name.isEmpty ? 'Aluno' : name.split(' ').first,
           workout: w,
           comparison: compareWithLastTime(w, workouts),
+          changeNotice: workoutDeviations(w).panelText,
         ),
       );
     }

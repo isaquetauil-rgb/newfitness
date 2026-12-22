@@ -519,6 +519,7 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                           WorkoutDetails(
                             workout: w,
                             onComment: () => _editComment(w),
+                            showDeviations: true,
                           ),
                         ],
                       ),

@@ -57,6 +57,28 @@ const pe = (exerciseId, exerciseName, targetSets, targetReps, restSeconds = 60) 
   replacedExerciseId: null, replacedExerciseName: null,
 });
 
+// Treino A com a prescrição do plano: um igual ao prescrito e um com
+// mudanças, para o cartão "O que o aluno mudou no treino".
+const withPlan = (exercise, plan) => ({ ...exercise, prescription: plan });
+const PLAN_A = {
+  bench: { ...pe('bench_press', 'Supino reto', 3, '8-12', 90), targetWeightsKg: '40' },
+  pull: pe('lat_pulldown', 'Puxada frontal', 3, '10-12'),
+  plank: pe('plank', 'Prancha abdominal', 3, '30-45 s'),
+};
+const TREINO_A_PRESCRITO = [
+  withPlan(TREINO_A[0], PLAN_A.bench),
+  withPlan(TREINO_A[1], PLAN_A.pull),
+  withPlan({ ...TREINO_A[2], sets: Array.from({ length: 3 }, () => ({ reps: 0, weightKg: 0, seconds: 40, completed: true, type: 'normal' })) }, PLAN_A.plank),
+];
+const TREINO_A_MUDOU = [
+  withPlan(logged('bench_press', 'Supino reto', 'Peito', ['Tríceps braquial', 'Deltoide anterior'], 32, 10), PLAN_A.bench),
+  withPlan(logged('lat_pulldown', 'Puxada frontal', 'Costas', ['Bíceps braquial', 'Romboides'], 35, 11, 2), PLAN_A.pull),
+  withPlan({ ...TREINO_A[2], sets: [] }, PLAN_A.plank),
+];
+const REST_A_MUDOU = [
+  { exerciseId: 'bench_press', exerciseName: 'Supino reto', plannedSeconds: 90, addedSeconds: 0, removedSeconds: 0, skips: 3, skippedSeconds: 180 },
+];
+
 async function main() {
   const db = admin.firestore();
   for (const a of ACCOUNTS) {
@@ -71,12 +93,13 @@ async function main() {
   // Treinos da Aluno Teste: dois nesta semana (se a semana já começou) e dois
   // na passada.
   const workouts = [
-    [1, 'Treino A', TREINO_A], [3, 'Treino B', TREINO_B],
-    [8, 'Treino A', TREINO_A], [10, 'Treino B', TREINO_B],
+    [1, 'Treino A', TREINO_A_MUDOU, REST_A_MUDOU], [3, 'Treino B', TREINO_B],
+    [8, 'Treino A', TREINO_A_PRESCRITO], [10, 'Treino B', TREINO_B],
   ];
-  for (const [daysAgo, name, exercises] of workouts) {
+  for (const [daysAgo, name, exercises, restAdjustments] of workouts) {
     await db.collection('users/local-aluno/workouts').add({
       userId: 'local-aluno', date: at(daysAgo, 18), name, exercises, durationSeconds: 3000,
+      ...(restAdjustments ? { restAdjustments } : {}),
     });
   }
 
