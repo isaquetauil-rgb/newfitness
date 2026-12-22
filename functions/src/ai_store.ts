@@ -46,6 +46,28 @@ export function mealPhotoStoragePath(uid: string, imageUrl: unknown): string | n
 }
 
 /**
+ * Caminho da foto de um documento de `meal_photos`: o `storagePath` (fotos
+ * novas, sem link com token) ou, nas antigas, o tirado da `imageUrl`. Em
+ * ambos os casos só vale a pasta de refeições do próprio usuário.
+ */
+export function mealPhotoPathFromDoc(
+  uid: string,
+  storagePath: unknown,
+  imageUrl: unknown
+): string | null {
+  if (typeof storagePath === "string" && storagePath.length > 0) {
+    if (
+      !storagePath.startsWith(`users/${uid}/meal_photos/`) ||
+      storagePath.includes("..")
+    ) {
+      return null;
+    }
+    return storagePath;
+  }
+  return mealPhotoStoragePath(uid, imageUrl);
+}
+
+/**
  * Baixa a foto da refeição do bucket padrão (Admin SDK), validando tipo
  * (jpeg/png/webp) e tamanho (até 5 MB) ANTES do download.
  */

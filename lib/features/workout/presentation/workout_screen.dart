@@ -646,7 +646,11 @@ class _ActiveWorkoutBodyState extends State<_ActiveWorkoutBody> {
     final followsCoachPlan =
         profile?.role == UserRole.student &&
         (profile?.instructorId ?? '').isNotEmpty &&
-        exercises.any((e) => e.prescription != null);
+        exercises.any((e) => e.prescription != null) &&
+        !(provider.activeWorkout!.source?.planId.startsWith(
+              templatePlanPrefix,
+            ) ??
+            false);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),

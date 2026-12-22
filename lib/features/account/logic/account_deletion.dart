@@ -1,9 +1,9 @@
 /// Pedido de exclusão de conta. Lógica pura: sem Flutter e sem Firebase.
 ///
-/// Sem as Cloud Functions publicadas, o app não pode apagar um perfil
-/// sozinho (as regras não deixam). O pedido vai pelo canal de apoio, como
+/// Com a Cloud Function `deleteMyAccount` no ar, o app apaga tudo na hora.
+/// Sem ela (ainda não publicada), o pedido vai pelo canal de apoio, como
 /// uma mensagem que começa com [accountDeletionMarker]; o admin vê o pedido
-/// destacado no painel e roda `tool/excluir_conta.js`, que apaga tudo.
+/// destacado no painel e roda `tool/excluir_conta.js`.
 library;
 
 /// Começo fixo da mensagem: é como o painel do admin reconhece o pedido.

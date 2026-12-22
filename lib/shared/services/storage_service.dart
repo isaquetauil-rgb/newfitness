@@ -73,16 +73,31 @@ class StorageService {
     }
   }
 
-  /// Envia uma foto de refeição e retorna a URL pública de download.
-  /// JPEG até 5 MB (limite de `storage.rules`).
+  /// Envia uma foto de refeição e retorna o CAMINHO no Storage (não uma
+  /// URL de download), como nas fotos do corpo: o link com token abria a
+  /// foto para sempre, até para a nutricionista desvinculada. JPEG até
+  /// 5 MB (limite de `storage.rules`).
   Future<String> uploadMealPhoto(String uid, Uint8List bytes) async {
     final problem = UploadLimits.mealPhotoProblem(bytes.length);
     if (problem != null) throw ValidationException(problem);
-    return _upload(
-      'users/$uid/meal_photos',
-      bytes,
-      rejectedMessage: UploadLimits.mealPhotoRejected,
-    );
+    final path =
+        'users/$uid/meal_photos/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    try {
+      await _storage
+          .ref()
+          .child(path)
+          .putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
+      return path;
+    } on FirebaseException catch (e, st) {
+      _log.warning('Falha ao enviar foto de refeição', e, st);
+      throw e.code == 'unauthorized'
+          ? ValidationException(UploadLimits.mealPhotoRejected)
+          : NetworkException(
+              'Não foi possível enviar o arquivo. Tente novamente.',
+              cause: e,
+              stackTrace: st,
+            );
+    }
   }
 
   /// Envia o vídeo próprio de um exercício gravado/selecionado pelo

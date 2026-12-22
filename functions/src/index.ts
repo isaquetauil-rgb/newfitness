@@ -21,3 +21,4 @@ export {
   suggestTrainingPlan,
 } from "./ai";
 export { exportMyData } from "./export";
+export { deleteMyAccount } from "./account";

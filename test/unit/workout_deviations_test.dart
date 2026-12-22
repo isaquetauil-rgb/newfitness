@@ -6,6 +6,7 @@ import 'package:newfitness/shared/models/rest_adjustment.dart';
 import 'package:newfitness/shared/models/training_plan.dart';
 import 'package:newfitness/shared/models/workout.dart';
 import 'package:newfitness/shared/models/workout_set.dart';
+import 'package:newfitness/shared/models/workout_templates.dart';
 
 PlanExercise _p(
   String id,
@@ -231,7 +232,7 @@ void main() {
         ],
       );
       expect(_texts(w), [
-        'Supino: descansou 44% menos (você pediu 1 min 30 s)',
+        'Supino: descansou 67% menos (você pediu 1 min 30 s)',
       ]);
     });
 
@@ -265,5 +266,24 @@ void main() {
       );
       expect(_texts(w), isEmpty);
     });
+  });
+
+  test('treino pronto do catálogo não é comparado', () {
+    final w = Workout(
+      id: 'w',
+      userId: 'u',
+      date: DateTime(2026, 12, 20),
+      source: WorkoutSource(
+        planId: '${templatePlanPrefix}abc',
+        planTitle: 'Iniciante',
+        subWorkoutLabel: 'A',
+      ),
+      exercises: [
+        _e('cru', 'Crucifixo', [_s(12, 14)], p: _p('cru', 'Crucifixo')),
+      ],
+    );
+    final d = workoutDeviations(w);
+    expect(d.hasPrescription, isFalse);
+    expect(d.isEmpty, isTrue);
   });
 }

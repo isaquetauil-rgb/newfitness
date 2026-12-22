@@ -123,7 +123,11 @@ class _MealHistoryTab extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    MealThumbnail(url: meal.imageUrl, size: 72),
+                    MealThumbnail(
+                      url: meal.imageUrl,
+                      storagePath: meal.storagePath,
+                      size: 72,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

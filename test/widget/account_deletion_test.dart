@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 
 import 'package:newfitness/features/account/logic/account_deletion.dart';
+import 'package:newfitness/features/account/presentation/account_deletion_card.dart';
 import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/profile/presentation/privacy_screen.dart';
 import 'package:newfitness/shared/models/user_profile.dart';
@@ -53,13 +54,16 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    final sent = <(String, String)>[];
+    final sent = <(String, String, String)>[];
     await tester.pumpWidget(
       ChangeNotifierProvider<AuthProvider>.value(
         value: auth,
         child: MaterialApp(
           home: PrivacyScreen(
-            deletionRequester: (p, reason) async => sent.add((p.uid, reason)),
+            accountDeleter: (p, password, reason) async {
+              sent.add((p.uid, password, reason));
+              return AccountDeletionOutcome.deleted;
+            },
           ),
         ),
       ),
@@ -70,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Excluir a conta?'), findsOneWidget);
 
-    // Sem marcar "entendo", não dá para pedir.
+    // Sem marcar "entendo" e sem a senha, não dá para excluir.
     final confirm = find.byKey(const ValueKey('delete-confirm'));
     expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
 
@@ -80,11 +84,17 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('delete-understood')));
     await tester.pump();
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    await tester.enterText(
+      find.byKey(const ValueKey('delete-password')),
+      'minha-senha',
+    );
+    await tester.pump();
     await tester.tap(confirm);
     await tester.pumpAndSettle();
 
-    expect(sent, [('u1', 'Parei de treinar')]);
-    expect(find.textContaining('Pedido enviado'), findsOneWidget);
+    expect(sent, [('u1', 'minha-senha', 'Parei de treinar')]);
+    expect(find.textContaining('foram apagados'), findsOneWidget);
   });
 
   testWidgets('cancelar não envia nada', (tester) async {
@@ -110,7 +120,12 @@ void main() {
       ChangeNotifierProvider<AuthProvider>.value(
         value: auth,
         child: MaterialApp(
-          home: PrivacyScreen(deletionRequester: (_, _) async => calls++),
+          home: PrivacyScreen(
+            accountDeleter: (_, _, _) async {
+              calls++;
+              return AccountDeletionOutcome.deleted;
+            },
+          ),
         ),
       ),
     );

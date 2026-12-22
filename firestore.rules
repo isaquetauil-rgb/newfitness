@@ -302,9 +302,31 @@ service cloud.firestore {
         // pela Cloud Function `analyzeMealPhoto` (Admin SDK), e o app não
         // edita a foto depois de criada (nem `imageUrl`, que a Function usa
         // para achar o arquivo).
+        //
+        // Campos fechados. A foto é apontada pelo CAMINHO na pasta do
+        // próprio aluno (`storagePath`), lido pelo SDK sob as regras do
+        // Storage — nada de link com token que vale para sempre. Apps
+        // antigos ainda gravam `imageUrl`: só aceita link do Firebase
+        // Storage para a pasta do próprio aluno (nada de URL externa, que o
+        // app da nutricionista carregaria).
         allow create: if request.auth != null && request.auth.uid == userId &&
+          request.resource.data.keys().hasOnly(
+            ['userId', 'date', 'mealType', 'storagePath', 'imageUrl',
+             'aiAnalysis', 'aiAnalysisError']) &&
           request.resource.data.get('aiAnalysis', null) == null &&
-          request.resource.data.get('aiAnalysisError', null) == null;
+          request.resource.data.get('aiAnalysisError', null) == null &&
+          request.resource.data.get('userId', userId) == userId &&
+          (
+            (request.resource.data.get('storagePath', null) is string &&
+             request.resource.data.storagePath.matches(
+               'users/' + userId + '/meal_photos/[^/]+') &&
+             !('imageUrl' in request.resource.data)) ||
+            (!('storagePath' in request.resource.data) &&
+             request.resource.data.get('imageUrl', null) is string &&
+             request.resource.data.imageUrl.matches(
+               'https://firebasestorage[.]googleapis[.]com/v0/b/[^/]+/o/users%2F'
+               + userId + '%2Fmeal_photos%2F.*'))
+          );
         allow update: if false;
         allow delete: if request.auth != null && request.auth.uid == userId;
       }

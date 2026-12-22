@@ -20,6 +20,13 @@ class MealPhoto {
   final String userId;
   final DateTime date;
   final MealType mealType;
+
+  /// Caminho no Storage (`users/{uid}/meal_photos/...`). Fotos novas só
+  /// têm isto: a leitura passa pelas regras a cada acesso (sem link com
+  /// token que vale para sempre).
+  final String? storagePath;
+
+  /// URL de download antiga (com token). Só em fotos de antes da mudança.
   final String imageUrl;
   final String? aiAnalysis;
 
@@ -32,7 +39,8 @@ class MealPhoto {
     required this.userId,
     required this.date,
     required this.mealType,
-    required this.imageUrl,
+    this.imageUrl = '',
+    this.storagePath,
     this.aiAnalysis,
     this.aiAnalysisError,
   });
@@ -49,6 +57,9 @@ class MealPhoto {
         orElse: () => MealType.snack,
       ),
       imageUrl: map['imageUrl'] as String? ?? '',
+      storagePath: (map['storagePath'] as String?)?.trim().isEmpty ?? true
+          ? null
+          : map['storagePath'] as String,
       aiAnalysis: map['aiAnalysis'] as String?,
       aiAnalysisError: map['aiAnalysisError'] as String?,
     );
@@ -59,7 +70,8 @@ class MealPhoto {
       'userId': userId,
       'date': date.millisecondsSinceEpoch,
       'mealType': mealType.name,
-      'imageUrl': imageUrl,
+      if (storagePath != null) 'storagePath': storagePath,
+      if (storagePath == null && imageUrl.isNotEmpty) 'imageUrl': imageUrl,
       'aiAnalysis': aiAnalysis,
       'aiAnalysisError': aiAnalysisError,
     };

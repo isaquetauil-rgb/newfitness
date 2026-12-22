@@ -289,6 +289,22 @@ describe('Validação de entrada e histórico', () => {
     assert.equal(calls[0].messages.at(-1).content, 'y'.repeat(2000));
   });
 
+  test('V1b. foto nova pelo caminho (storagePath, sem link): a IA analisa', async () => {
+    await uploadMeal('aluno', 'caminho.jpg');
+    await adminDb.doc('users/aluno/meal_photos/m1').set({
+      userId: 'aluno', date: 1, mealType: 'lunch', storagePath: 'users/aluno/meal_photos/caminho.jpg',
+      aiAnalysis: null, aiAnalysisError: null,
+    });
+    await run(analyzeMealPhoto, 'aluno', { photoId: 'm1' });
+    const snap = await adminDb.doc('users/aluno/meal_photos/m1').get();
+    assert.ok(snap.get('aiAnalysis'));
+    // Caminho de outro usuário é recusado.
+    await adminDb.doc('users/aluno/meal_photos/m2').set({
+      userId: 'aluno', date: 1, mealType: 'lunch', storagePath: 'users/outro/meal_photos/x.jpg',
+    });
+    await assert.rejects(run(analyzeMealPhoto, 'aluno', { photoId: 'm2' }));
+  });
+
   test('V2. mealType fora do enum: recusado, erro registrado na foto, sem IA', async () => {
     const url = await uploadMeal('aluno', 'tipo.jpg');
     await seedMeal('aluno', 'm1', url, { mealType: 'ceia' });
@@ -394,7 +410,14 @@ describe('Gravação pelo servidor', () => {
 
   test('S4. regras de meal_photos: cliente cria sem análise, não edita a foto e nunca grava aiAnalysis/aiAnalysisError', async () => {
     const db = testEnv.authenticatedContext('aluno', { email_verified: true }).firestore();
-    const base = { userId: 'aluno', date: 1, mealType: 'lunch', imageUrl: 'x' };
+    const base = { userId: 'aluno', date: 1, mealType: 'lunch', storagePath: 'users/aluno/meal_photos/1.jpg' };
+    const legacyUrl = 'https://firebasestorage.googleapis.com/v0/b/b.appspot.com/o/users%2Faluno%2Fmeal_photos%2F2.jpg?alt=media&token=t';
+    // Caminho da pasta do próprio aluno; link antigo só do Firebase e da pasta dele.
+    await assertSucceeds(setDoc(doc(db, 'users/aluno/meal_photos/antigo'), { userId: 'aluno', date: 1, mealType: 'lunch', imageUrl: legacyUrl }));
+    await assertFails(setDoc(doc(db, 'users/aluno/meal_photos/externa'), { userId: 'aluno', date: 1, mealType: 'lunch', imageUrl: 'https://rastreio.example/x.jpg' }));
+    await assertFails(setDoc(doc(db, 'users/aluno/meal_photos/outra'), { ...base, storagePath: 'users/outro/meal_photos/1.jpg' }));
+    await assertFails(setDoc(doc(db, 'users/aluno/meal_photos/extra'), { ...base, qualquer: true }));
+    await assertFails(setDoc(doc(db, 'users/aluno/meal_photos/dois'), { ...base, imageUrl: legacyUrl }));
     await assertSucceeds(setDoc(doc(db, 'users/aluno/meal_photos/novo'), { ...base, aiAnalysis: null, aiAnalysisError: null }));
     await assertSucceeds(setDoc(doc(db, 'users/aluno/meal_photos/semcampo'), base));
     await assertFails(setDoc(doc(db, 'users/aluno/meal_photos/forjada'), { ...base, aiAnalysis: 'Refeição perfeita!' }));

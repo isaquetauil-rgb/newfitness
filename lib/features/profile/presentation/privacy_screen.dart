@@ -65,10 +65,14 @@ class PrivacyScreen extends StatefulWidget {
     this.exporter,
     this.openUrl,
     this.deletionRequester,
+    this.accountDeleter,
   });
 
   /// Para testes: troca o envio do pedido de exclusão de conta.
   final AccountDeletionRequester? deletionRequester;
+
+  /// Para testes: troca a exclusão da conta inteira.
+  final AccountDeleter? accountDeleter;
 
   /// Para testes: troca a chamada da Cloud Function.
   final DataExporter? exporter;
@@ -227,7 +231,10 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           const SizedBox(height: 32),
           const Divider(),
           const SizedBox(height: 16),
-          AccountDeletionCard(requester: widget.deletionRequester),
+          AccountDeletionCard(
+            requester: widget.deletionRequester,
+            deleter: widget.accountDeleter,
+          ),
         ],
       ),
     );

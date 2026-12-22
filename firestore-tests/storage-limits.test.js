@@ -86,7 +86,7 @@ describe('meal_photos (Firestore): o cliente não edita', () => {
 
   test('F2. o dono continua criando (sem análise) e apagando', async () => {
     await assertSucceeds(
-      setDoc(photo('aluno', 'nova'), { userId: 'aluno', date: 1, mealType: 'lunch', imageUrl: 'x', aiAnalysis: null }),
+      setDoc(photo('aluno', 'nova'), { userId: 'aluno', date: 1, mealType: 'lunch', storagePath: 'users/aluno/meal_photos/nova.jpg', aiAnalysis: null }),
     );
     await assertSucceeds(deleteDoc(photo('aluno', 'nova')));
     await assertSucceeds(deleteDoc(photo('aluno')));

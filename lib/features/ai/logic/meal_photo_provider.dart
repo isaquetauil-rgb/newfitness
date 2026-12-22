@@ -47,13 +47,13 @@ class MealPhotoProvider extends ChangeNotifier {
       final problem = UploadLimits.mealPhotoProblem(await file.length());
       if (problem != null) throw ValidationException(problem);
       final bytes = await file.readAsBytes();
-      final url = await _storageService.uploadMealPhoto(uid, bytes);
+      final path = await _storageService.uploadMealPhoto(uid, bytes);
       final photo = MealPhoto(
         id: '',
         userId: uid,
         date: DateTime.now(),
         mealType: mealType,
-        imageUrl: url,
+        storagePath: path,
       );
       final id = await _firestoreService.addMealPhoto(photo);
       _uploading = false;
@@ -80,7 +80,12 @@ class MealPhotoProvider extends ChangeNotifier {
   }
 
   Future<void> deletePhoto(MealPhoto photo) async {
-    await _storageService.deleteByUrl(photo.imageUrl);
+    final path = photo.storagePath;
+    if (path != null) {
+      await _storageService.deleteByPath(path);
+    } else if (photo.imageUrl.isNotEmpty) {
+      await _storageService.deleteByUrl(photo.imageUrl);
+    }
     await _firestoreService.deleteMealPhoto(photo.userId, photo.id);
   }
 }

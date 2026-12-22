@@ -190,7 +190,11 @@ class _MealCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            MealThumbnail(url: meal.imageUrl, size: 80),
+            MealThumbnail(
+              url: meal.imageUrl,
+              storagePath: meal.storagePath,
+              size: 80,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

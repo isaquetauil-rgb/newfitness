@@ -7,6 +7,7 @@ library;
 import '../../../shared/models/logged_exercise.dart';
 import '../../../shared/models/workout.dart';
 import '../../../shared/models/workout_set.dart';
+import '../../../shared/models/workout_templates.dart';
 import '../../../shared/utils/format.dart';
 
 /// Carga média 10% ou mais longe da prescrita vira desvio.
@@ -124,7 +125,15 @@ List<WorkoutSet> _normalSets(LoggedExercise e) => [
     if (s.type == SetType.normal && !s.isTimed) s,
 ];
 
+/// O treino veio de um treino pronto do catálogo (não do personal)?
+bool isTemplateWorkout(Workout workout) =>
+    workout.source?.planId.startsWith(templatePlanPrefix) ?? false;
+
 WorkoutDeviations workoutDeviations(Workout workout) {
+  // Treino pronto do catálogo: não foi o personal que passou.
+  if (isTemplateWorkout(workout)) {
+    return const WorkoutDeviations(items: [], hasPrescription: false);
+  }
   final items = <Deviation>[];
   var plannedSets = 0;
   var doneSets = 0;
@@ -239,7 +248,9 @@ WorkoutDeviations workoutDeviations(Workout workout) {
             ),
           );
         } else {
-          final total = planned * e.sets.length;
+          // Descansos = séries - 1 (depois da última não há descanso).
+          final rests = e.sets.length > 1 ? e.sets.length - 1 : 1;
+          final total = planned * rests;
           final cut = r.removedSeconds + r.skippedSeconds - r.addedSeconds;
           if (total > 0 && cut / total >= kRestCutRatio) {
             items.add(

@@ -14,7 +14,7 @@ import {
   withAiQuota,
 } from "./ai_guard";
 import { saveNutritionReply } from "./nutrition";
-import { loadMealImage, mealPhotoStoragePath, saveChatReply } from "./ai_store";
+import { loadMealImage, mealPhotoPathFromDoc, saveChatReply } from "./ai_store";
 
 /**
  * Functions de IA. Todas: login + e-mail verificado + papel permitido +
@@ -242,7 +242,11 @@ export const analyzeMealPhoto = onCall(
 
     try {
       const mealLabel = validateMealType(photo.get("mealType"));
-      const path = mealPhotoStoragePath(caller.uid, photo.get("imageUrl"));
+      const path = mealPhotoPathFromDoc(
+        caller.uid,
+        photo.get("storagePath"),
+        photo.get("imageUrl")
+      );
       if (!path) {
         throw new HttpsError("invalid-argument", "Foto inválida.");
       }
