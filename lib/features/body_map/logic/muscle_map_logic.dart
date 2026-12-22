@@ -369,3 +369,64 @@ MuscleMapData computeMuscleMap(
     hasHistory: hasHistory,
   );
 }
+
+/// Texto do balão ao tocar num músculo no [mode]. [coach]: o personal vendo
+/// o mapa do aluno (tom neutro, sem "Hora de voltar!").
+String muscleBalloonText(
+  MuscleRegion region,
+  BodyMapMode mode,
+  MuscleMapData data,
+  DateTime now, {
+  bool coach = false,
+}) {
+  final name = region.label;
+  final last = data.lastTrained[region];
+  String ago(DateTime at) {
+    final d = now.difference(at);
+    if (d.inHours < 1) return 'agora há pouco';
+    if (d.inHours < 48) return 'há ${d.inHours} h';
+    return 'há ${d.inDays} dias';
+  }
+
+  switch (mode) {
+    case BodyMapMode.weekVolume:
+      final sets = data.weekSets[region] ?? 0;
+      if (sets <= 0) return '$name · nenhuma série nesta semana';
+      final text = sets == sets.roundToDouble()
+          ? sets.toStringAsFixed(0)
+          : sets.toStringAsFixed(1).replaceAll('.', ',');
+      return '$name · $text ${sets == 1 ? 'série' : 'séries'} nesta semana';
+    case BodyMapMode.recovering:
+      if (last == null) return '$name · ainda sem treino';
+      final d = now.difference(last);
+      if (!d.isNegative && d < recoveryWindow) {
+        return '$name · treinado ${ago(last)}, '
+            '${coach ? 'em recuperação' : 'ainda recuperando'}';
+      }
+      return '$name · treinado ${ago(last)}, já recuperado';
+    case BodyMapMode.forgotten:
+      if (last == null) {
+        return coach
+            ? '$name · ainda sem treino'
+            : '$name · ainda sem treino. Bora começar!';
+      }
+      final days = now.difference(last).inDays;
+      if (now.difference(last) >= forgottenAfter) {
+        return coach
+            ? '$name · $days dias sem treino'
+            : '$name · $days dias sem treino. Hora de voltar!';
+      }
+      return '$name · treinado ${ago(last)}';
+  }
+}
+
+/// Ordem em que os músculos "enchem" de cor: do mais forte para o mais
+/// fraco (empate: ordem do enum, para ser sempre igual).
+List<MuscleRegion> fillOrder(Map<MuscleRegion, double> intensities) {
+  final list = intensities.entries.where((e) => e.value > 0).toList()
+    ..sort((a, b) {
+      final c = b.value.compareTo(a.value);
+      return c != 0 ? c : a.key.index.compareTo(b.key.index);
+    });
+  return [for (final e in list) e.key];
+}

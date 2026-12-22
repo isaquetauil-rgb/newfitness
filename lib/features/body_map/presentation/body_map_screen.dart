@@ -7,6 +7,8 @@ import 'package:newfitness/features/auth/logic/auth_provider.dart';
 import 'package:newfitness/features/body_map/logic/missing_muscle_groups.dart';
 import 'package:newfitness/features/body_map/logic/muscle_map_logic.dart';
 import 'package:newfitness/features/body_map/presentation/complete_muscle_groups_screen.dart';
+import 'package:newfitness/features/body_map/presentation/body_map_interactive.dart';
+import 'package:newfitness/features/body_map/presentation/body_map_share.dart';
 import 'package:newfitness/features/body_map/presentation/body_map_view.dart';
 import 'package:newfitness/features/exercises/logic/exercise_pool.dart';
 import 'package:newfitness/features/exercises/logic/exercise_similarity.dart';
@@ -68,6 +70,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
   late final Future<Exercise? Function(String)> _lookup;
   BodyMapMode _mode = BodyMapMode.weekVolume;
   bool _female = false;
+  MuscleMapData? _data; // último cálculo, para o compartilhar
 
   LocalPrefs? get _prefs =>
       getIt.isRegistered<LocalPrefs>() && getIt.isReadySync<LocalPrefs>()
@@ -96,6 +99,24 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
       appBar: AppBar(
         title: Text(title),
         actions: [
+          // Só o dono compartilha o próprio mapa (o personal não posta o
+          // mapa do aluno).
+          if (widget.args == null)
+            IconButton(
+              key: const Key('body-map-share'),
+              tooltip: 'Compartilhar mapa',
+              icon: const Icon(Icons.share_outlined),
+              onPressed: () {
+                final data = _data;
+                if (data == null) return;
+                openBodyMapShare(
+                  context,
+                  data: data,
+                  now: DateTime.now(),
+                  female: _female,
+                );
+              },
+            ),
           IconButton(
             tooltip: _female ? 'Ver desenho masculino' : 'Ver desenho feminino',
             icon: Icon(_female ? Icons.female : Icons.male),
@@ -123,6 +144,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
               }
               final now = DateTime.now();
               final data = computeMuscleMap(snap.data!, now, lookupSnap.data!);
+              _data = data;
               final color = bodyMapColor(_mode, scheme);
               // Só o dono completa (o personal vendo o aluno não mexe).
               final missing = widget.args == null
@@ -155,10 +177,20 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                   const SizedBox(height: 12),
                   SizedBox(
                     height: 380,
-                    child: BodyMapView(
+                    child: InteractiveBodyMap(
                       intensities: data.intensities(_mode, now),
                       color: color,
                       female: _female,
+                      semanticLabel:
+                          'Mapa muscular, frente e costas. '
+                          'Toque num músculo para ver os detalhes.',
+                      balloonFor: (region) => muscleBalloonText(
+                        region,
+                        _mode,
+                        data,
+                        now,
+                        coach: widget.args != null,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
